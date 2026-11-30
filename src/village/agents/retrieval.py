@@ -16,8 +16,8 @@ _STOPWORDS = frozenset(
 
 def keyword_overlap(query: str, text: str) -> float:
     """Share of the query's keywords found in the text, between 0 and 1."""
-    wanted = _keywords(query)
-    return len(wanted & _keywords(text)) / len(wanted) if wanted else 0.0
+    wanted = keywords(query)
+    return len(wanted & keywords(text)) / len(wanted) if wanted else 0.0
 
 
 def score(
@@ -53,5 +53,6 @@ def retrieve(
     return ranked[: settings.top_k]
 
 
-def _keywords(text: str) -> set[str]:
+def keywords(text: str) -> set[str]:
+    """Lower-case words of a text, without the common ones."""
     return set(re.findall(r"[a-z]+", text.lower())) - _STOPWORDS

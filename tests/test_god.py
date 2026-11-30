@@ -250,3 +250,37 @@ def test_seed_passes_through_a_gathering_trigger(sim):
     assert warned.tick == 10
     assert [t["type"] for t in warned.payload["triggers"]] == ["gathering"]
     assert warned.payload["seed_ids"] == ["seed_1"]
+
+
+@pytest.mark.parametrize("cites, carried", [(True, ["seed_1"]), (False, [])])
+def test_routine_actions_carry_seeds_only_through_an_intention(sim, cites, carried):
+    _inspire(sim)
+    sim.state.npcs["tom"].location = "inn"
+    intention = "int_mara_1_1" if cites else None
+    sim.controller.actions["mara"] = [
+        Action(type="work", duration=2, intention_id=intention)
+    ]
+    run_ticks(sim, 1)
+    action = next(e for e in events_of(sim, "action") if e.actors == ["mara"])
+    assert action.payload["seed_ids"] == ["seed_1"]  # the trigger is still logged
+    (own,) = (
+        m for m in sim.state.npcs["mara"].memories.entries if m.kind == "own_action"
+    )
+    (seen,) = (
+        m
+        for m in sim.state.npcs["tom"].memories.entries
+        if m.content.startswith("Mara is at work")
+    )
+    assert own.seed_ids == seen.seed_ids == carried
+
+
+def test_a_gift_still_carries_the_seed_of_its_trigger(sim):
+    _inspire(sim)
+    sim.state.npcs["tom"].location = "inn"
+    sim.controller.actions["mara"] = [
+        Action(type="give_item", item="ale_cask", target="tom")
+    ]
+    run_ticks(sim, 1)
+    entries = sim.state.npcs["tom"].memories.entries
+    memory = next(m for m in entries if m.content.startswith("Mara gave"))
+    assert memory.seed_ids == ["seed_1"]

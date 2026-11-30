@@ -1,5 +1,5 @@
 locations:
-  - {id: square, name: the village square, description: "The open heart of the village, with an old oak and a notice board."}
+  - {id: square, name: the village square, description: "The open heart of the village, with an old oak, a notice board and a bakehouse."}
   - {id: market, name: the market stall, description: "A covered stall stacked with cloth, salt and tools."}
   - {id: inn, name: the Copper Kettle inn, description: "A smoky common room with long tables and a warm hearth."}
   - {id: forge, name: the forge, description: "Hot, loud, and full of half-finished iron."}
@@ -16,6 +16,12 @@ edges:
 items:
   - {id: ale_cask, name: a cask of strong ale}
   - {id: silver_ring, name: a silver ring}
+  - {id: debt_ledger, name: a ledger of debts}
   - {id: iron_dagger, name: an iron dagger}
   - {id: coin_purse, name: a heavy coin purse}
+  - {id: elder_seal, name: the elder's seal}
+  - {id: herb_pouch, name: a pouch of healing herbs}
+  - {id: honey_cake, name: a honey cake}
+  - {id: carved_bird, name: a carved wooden bird}
+  - {id: forge_hammer, name: a hammer with the forge's mark}
   - {id: old_bucket, name: an old bucket, location: well}

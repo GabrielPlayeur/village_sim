@@ -1,0 +1,11 @@
+name: rumor
+description: The flagship story. A rumor is whispered to the innkeeper, and we watch it spread.
+seed: 1
+days: 5
+cast: [mara, aldric, tom, greta, osric, lena, bram, finn]
+interventions:
+  - kind: whisper
+    day: 1
+    tick_of_day: 3
+    target: mara
+    message: "Aldric the guard takes silver from smugglers to look away at night."

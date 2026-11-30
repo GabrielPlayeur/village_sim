@@ -1,0 +1,13 @@
+name: conflict
+description: An event pits the merchant and the blacksmith against each other.
+seed: 1
+days: 5
+cast: [mara, aldric, tom, greta, osric, lena, bram, finn]
+interventions:
+  - kind: event
+    day: 1
+    tick_of_day: 4
+    location: market
+    description: "Tom's stall has been smashed. A hammer with the forge's mark lies in the wreck."
+    witnesses: [tom, greta]
+    add_items: [forge_hammer]

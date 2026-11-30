@@ -6,6 +6,8 @@ from village.models.provenance import Provenance, merge, provenance
 from village.models.social import Intention
 from village.world.state import NpcState
 
+ROUTINE_ACTIONS = ("go_to", "work", "rest")
+
 
 def of_decision(npc: NpcState, context: DecideContext, action: Action) -> Provenance:
     """Causes: the intention served, and whatever triggered the decision."""
@@ -21,6 +23,18 @@ def of_decision(npc: NpcState, context: DecideContext, action: Action) -> Proven
         if trigger.gathering_id in gatherings:
             causes += gatherings[trigger.gathering_id].seed_ids
     return provenance(causes, visible)
+
+
+def carried_seeds(npc: NpcState, action: Action, origin: Provenance) -> list[str]:
+    """Seeds an executed action passes on to the memories it creates.
+
+    Routine actions only carry the seeds of the intention they serve. Otherwise a nap
+    taken after a whisper would mark everybody who saw it, and soon the whole village.
+    """
+    if action.type not in ROUTINE_ACTIONS:
+        return origin.seed_ids
+    served = [i for i in npc.intentions if i.id == action.intention_id]
+    return merge(*[intention.seed_ids for intention in served])
 
 
 def of_intention(

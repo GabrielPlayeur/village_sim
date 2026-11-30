@@ -2,7 +2,8 @@
 
 A headless village simulation where NPCs are driven by an LLM. Every run is fully logged,
 so a separate viewer can replay it and the LLM calls can be reused for fine-tuning.
-The project plan is in [docs/plan.md](docs/plan.md).
+The project plan is in [docs/plan.md](docs/plan.md), and the code is explained in
+[docs/architecture.md](docs/architecture.md).
 
 ## Install
 
@@ -40,6 +41,27 @@ python -m village.run --scenario config/scenarios/smoke.yaml --backend openai \
   different model for one task. Per-task keys: `VILLAGE_DECIDE_API_KEY`, `VILLAGE_SPEAK_API_KEY`,
   `VILLAGE_REFLECT_API_KEY`.
 
+## Scenarios
+
+| File in `config/scenarios/` | Story |
+|---|---|
+| `smoke.yaml` | 4 NPCs, 2 days, one god seed of each kind: checks that the engine works |
+| `no_seed.yaml` | no god intervention: the emergence baseline |
+| `rumor.yaml` | flagship: a rumor is whispered to the innkeeper on day 1 |
+| `inspire_party.yaml` | someone is inspired to throw a party |
+| `conflict.yaml` | an event pits the merchant and the blacksmith against each other |
+
+A scenario lists its interventions. `day` starts at 1 and `tick_of_day` at 0 (dawn):
+
+```yaml
+interventions:
+  - {kind: whisper, day: 1, tick_of_day: 3, target: mara, message: "..."}
+  - {kind: inspire, day: 1, tick_of_day: 2, target: mara, desire: "You want to ..."}
+  - {kind: event, day: 1, tick_of_day: 4, location: market, description: "...",
+     witnesses: [tom], add_items: [forge_hammer], remove_items: []}
+  - {kind: give, day: 2, tick_of_day: 0, target: aldric, item: old_bucket}
+```
+
 ## Output
 
 Each run creates `runs/<timestamp>_<scenario>_<model>_<seed>/`:
@@ -56,3 +78,13 @@ Each run creates `runs/<timestamp>_<scenario>_<model>_<seed>/`:
 
 In `action` events, `illegal` means the model chose something impossible in the state it saw.
 `conflict` means it was possible, but another NPC acted first.
+
+## Scripts
+
+```
+# Rebuild the dataset in another prompt style, from the logs alone
+python scripts/rerender.py runs/* --style short --out data/short.jsonl
+
+# How much do several runs of one scenario diverge?
+python scripts/compare_runs.py runs/*_no_seed_*
+```

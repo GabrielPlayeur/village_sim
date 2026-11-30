@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 from village.agents.contexts import decide_context
 from village.agents.controller import Decision
-from village.agents.provenance import of_decision
+from village.agents.provenance import carried_seeds, of_decision
 from village.models.activity import Trigger
 from village.models.llm_io import Action
 from village.models.provenance import Provenance
@@ -161,7 +161,7 @@ def _apply(
         return
     if action.type in ("work", "rest", "give_item", "go_to"):
         effect = execute(sim.state, npc, action)
-        seeds = provenance.seed_ids
+        seeds = carried_seeds(npc, action, provenance)
         remember(sim, npc, "own_action", effect.own_memory, npc.id, seed_ids=seeds)
         for location, text in effect.witnessed:
             witness(sim, location, text, npc.id, (npc.id,), seed_ids=seeds)

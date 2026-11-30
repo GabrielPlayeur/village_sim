@@ -33,6 +33,8 @@ def load_config(scenario_path: Path, config_dir: Path | None = None) -> Resolved
     unknown = [npc for npc in scenario.cast if npc not in by_id]
     if unknown:
         raise ValueError(f"cast members without a card: {unknown}")
+    for card in cards:
+        _require(f"relationships of {card.id}", card.relationships, set(by_id))
     cast = [by_id[npc] for npc in scenario.cast]
     # People outside the cast do not exist in this run, so nobody knows them.
     for card in cast:

@@ -1,0 +1,192 @@
+# Architecture
+
+The engine has no UI. It reads YAML, runs a tick loop, calls an LLM, and writes logs.
+Everything else (viewer, training, evaluation) works from those logs.
+
+## One tick
+
+```
+   config/*.yaml                                             runs/<run>/
+        |                                                         ^
+        v                                                         |
+  +-----------+                                          events.jsonl, calls.jsonl,
+  | WorldState|  clock, graph, NPCs, gatherings, rumors  snapshots/, summary.json
+  +-----------+                                                   |
+        |                                                         |
+        |   1  finish activities whose time is up                 |
+        |   2  close and open gatherings                          |
+        |   3  god interventions of this tick                     |
+        v                                                         |
+   is it night? --yes--> first night tick: reflect (LLM batch)    |
+        |                then walk home, sleep ------------------>|
+        no                                                        |
+        |   4  collect triggers: who must decide, and why         |
+        |   5  decide (LLM batch), check, execute in random order |
+        |   6  conversations: speak (one LLM batch per turn)      |
+        |   7  record who is at the gatherings                    |
+        +-------------------------------------------------------->|
+```
+
+The loop is `run_tick` in `sim/engine.py`. The only concurrency is inside an LLM batch, so
+the rest reads like ordinary sequential code and same-seed mock runs are identical.
+
+Consequences of a tick (an arrival, an important memory) trigger decisions at the **next**
+tick, so nothing cascades within a tick.
+
+## The day cycle
+
+A day has `ticks_per_day` ticks (24 by default) in four equal periods.
+
+| Period | What happens |
+|---|---|
+| morning, afternoon, evening | activities, decisions, conversations, gatherings |
+| night, first tick | every NPC makes one `reflect` call; the affinity matrix is saved |
+| rest of the night | NPCs walk home one edge per tick, then sleep; no LLM call |
+| dawn | everybody wakes up and decides; the plan written last night applies |
+
+## When does an NPC decide?
+
+Activities last several ticks. A running activity costs no LLM call. `sim/triggers.py` asks
+an NPC to decide only for these reasons:
+
+| Trigger | Condition |
+|---|---|
+| `important_memory` | a memory with importance >= `interrupt_importance` |
+| `gathering` | a known gathering starts soon, or starts where the NPC is |
+| `plan_slot` | a slot of today's plan starts |
+| `arrival` | someone relevant arrived, and the cooldown is over |
+| `activity_ended` | nothing to do |
+
+An arrival is relevant if |affinity| >= `arrival_min_affinity`, or the person is named in an
+active intention or the current plan slot, or a known gathering is involved (the person hosts
+it, or it is going on here).
+
+A call with several triggers is counted once in the metrics, under the first type of this table.
+
+## What becomes of an action
+
+`world/actions.py` holds the whole catalogue. Each choice is checked twice:
+
+1. against the state the model saw. If it fails, it is `illegal`: the model's fault;
+2. again when its turn comes. If it fails now, it is a `conflict`: someone acted first.
+
+| Outcome | Meaning | Effect |
+|---|---|---|
+| `executed` | valid | the action happens |
+| `illegal` | impossible from the start | rest for one tick |
+| `conflict` | lost a race | keep the current activity, or rest one tick |
+| `interrupted` | drawn into a conversation first | same |
+
+## Memory and social life
+
+- **Memories** (`agents/memory.py`) are ranked by recency + importance + relevance
+  (`agents/retrieval.py`). Pass another `relevance` function to use embeddings.
+- **Opinions** (affinity and note), **intentions** and **plans** are changed only by `reflect`
+  (`agents/reflection.py`). Invalid ids are dropped and counted.
+- **Rumors** (`agents/rumors.py`): each NPC keeps the first version it heard, so the spread is a
+  tree. Speakers retell their own version, not the original.
+- **Gatherings** (`sim/gatherings.py`): the host knows first; others hear through
+  `mentions_gathering`. Attending means being there at the end of a tick of the window.
+- Bystanders see a conversation but do not overhear it. A confrontation is heard by everybody.
+
+## Provenance: seeded, exposed or emergent
+
+Every god intervention is a seed (`seed_1`, `seed_2`, ...). Intentions, actions, gatherings and
+confrontations are classified in three buckets (`models/provenance.py`):
+
+- **seeded**: a seed is a traced cause. For an intention, a cited memory or the intention it
+  continues. For an action, the intention it serves or what triggered the decision.
+- **exposed**: a seed was visible in the prompt but is not a traced cause.
+- **emergent**: neither.
+
+Seeds travel through memories: what is said about a tagged rumor or gathering, the initiator's
+lines in a seeded conversation, and what people see. Routine actions (`go_to`, `work`, `rest`)
+pass a seed on only when they serve a seeded intention.
+
+Limits to state in the report: influence through opinion notes, or through lines where the model
+did not tag the rumor or gathering, is not traced. Exposure also grows over time. The `no_seed`
+scenario is the clean baseline.
+
+## Prompts and the dataset
+
+`agents/contexts.py` gathers everything an NPC may know into a context. `agents/prompts/` turns a
+context into messages with the pure function `render(task, context, style)`. Contexts are saved in
+`calls.jsonl`, so `scripts/rerender.py` can rebuild any prompt in either style. Only the `full`
+style lists the legal actions: a student trained on `short` must learn the rules.
+
+## Where things live
+
+| Concept | File |
+|---|---|
+| YAML models, god interventions | `models/content.py`, `config.py` |
+| LLM outputs and JSON Schemas | `models/llm_io.py` |
+| Prompt contexts | `models/contexts.py`, `agents/contexts.py` |
+| Prompt texts | `agents/prompts/` |
+| Clock, graph, state, actions | `world/` |
+| Triggers, activities | `sim/triggers.py`, `sim/activities.py` |
+| Decide step | `sim/deciding.py` |
+| Conversations, spoken lines | `sim/conversation.py`, `sim/speech.py` |
+| Reflection | `sim/reflecting.py` (batch), `agents/reflection.py` (rules) |
+| Night | `sim/night.py` |
+| Gatherings | `sim/gatherings.py` |
+| God | `sim/god.py` |
+| Seed tracing | `agents/provenance.py` |
+| Everything that enters a memory | `sim/perception.py` |
+| Who chooses (LLM today, human later) | `agents/controller.py` |
+| Retry, fallback, call logging | `llm/caller.py`, `llm/parsing.py` |
+| Backends | `llm/mock.py`, `llm/openai_compat.py` |
+| Logs and metrics | `recording/` |
+
+All paths are under `src/village/`.
+
+## Events
+
+Every line of `events.jsonl` has `seq`, `tick`, `type`, `actors` and `payload`. There is no
+wall-clock value. `call_id` links to `calls.jsonl`.
+
+| Type | Payload |
+|---|---|
+| `run_started` | scenario, seed, ticks |
+| `run_ended` | ticks |
+| `tick_started` | day, time_of_day, positions, activities (at the start of the tick) |
+| `activity_started`, `activity_ended` | activity |
+| `activity_interrupted` | activity, remaining, triggers, continued |
+| `action` | triggers, was_interrupted, requested, executed, outcome, reason, thought, call_id, intention_id, dropped, seed_ids, exposed_seed_ids |
+| `conversation_started` | conversation_id, location, is_confrontation |
+| `confront_start` | conversation_id, topic, witnesses, intention_id, seed_ids, exposed_seed_ids |
+| `utterance` | conversation_id, turn, text, emotion, mentions_rumor, mentions_gathering, dropped, call_id |
+| `conversation_ended` | conversation_id, turns, why (`ended_by_speaker` or `turn_limit`), ended_by |
+| `memory_added` | memory (the full entry) |
+| `rumor_learned` | version (rumor_id, holder, text, learned_from, tick) |
+| `gathering_proposed` | gathering (the full model) |
+| `gathering_heard` | gathering_id, learned_from, call_id |
+| `gathering_started` | gathering_id, present |
+| `gathering_ended` | gathering_id, attendees (npc, ticks_present, knew_about_it), absent |
+| `reflect` | call_id, valid, opinion_changes, intentions, plan, dropped |
+| `sleep_started` | location |
+| `god_whisper` | seed_id, rumor_id, message |
+| `god_inspire` | seed_id, desire, intention |
+| `god_event` | seed_id, location, description, add_items, remove_items |
+| `god_give` | seed_id, item |
+
+## Metric definitions
+
+- **Decide calls `if_every_tick`**: NPCs x waking ticks, for comparison.
+- **Plan slot followed**: the NPC ends at least half of the slot's ticks at its location. The
+  activity text cannot be checked.
+- **Gathering held**: at least 2 people were there. **Attendance rate**: guests who came / guests
+  who knew, without the host. People there by accident are counted apart.
+- **Intention acted on**: at least one executed action names it, `continue` excluded.
+  Intentions formed during the last night are left out.
+- **Affinity change**: mean absolute change per day over all directed pairs.
+- **Invalid outputs**: failed attempts by error type, and calls that ended in a fallback.
+  **Invalid references**: well-formed outputs that named something that does not exist.
+
+## How to...
+
+- **add an action**: `ActionType` in `models/llm_io.py`, then `_CHECKS`, `legal_actions` and
+  `execute` in `world/actions.py`, `_apply` in `sim/deciding.py`, the rules in
+  `agents/prompts/decide.py`, and the mock.
+- **change a prompt**: edit the text in `agents/prompts/`. Old logs then re-render in the new form.
+- **add a god intervention**: a model in `models/content.py`, a case in `sim/god.py`.
+- **add a metric**: a function in `recording/metrics.py`, called in `recording/summary.py`.
