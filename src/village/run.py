@@ -15,6 +15,7 @@ from village.llm.mock import MockLLM
 from village.llm.openai_compat import JsonMode, OpenAICompatClient
 from village.models.content import PromptStyle, ResolvedConfig
 from village.models.llm_io import Task
+from village.recording.report import format_summary
 from village.recording.run_dir import create_run_dir
 from village.sim.engine import run_simulation
 
@@ -105,7 +106,7 @@ def main(argv: list[str] | None = None) -> None:
         summary = asyncio.run(run_simulation(config, clients, run_dir))
     except BackendDown as error:
         sys.exit(f"Aborted, partial logs in {run_dir}: {error}")
-    print(json.dumps(summary, indent=2))
+    print(format_summary(summary))
     print(f"Logs: {run_dir}")
 
 

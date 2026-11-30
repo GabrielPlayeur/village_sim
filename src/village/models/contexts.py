@@ -36,6 +36,26 @@ class PersonView(Named):
     note: str
 
 
+class RumorView(BaseModel):
+    """A rumor in the version the speaker knows. The seed is not shown in prompts."""
+
+    id: str
+    text: str
+    seed_id: str
+
+
+class GatheringView(BaseModel):
+    """A gathering the NPC knows about. Its seeds are not shown in prompts."""
+
+    id: str
+    host: Named
+    purpose: str
+    location: Named
+    day: int
+    time_of_day: str
+    seed_ids: list[str]
+
+
 class Line(BaseModel):
     """One line of a conversation."""
 
@@ -59,6 +79,7 @@ class DecideContext(BaseModel):
     location_description: str
     neighbors: list[Named]
     workplace: Named
+    places: list[Named]
     present: list[PersonView]
     inventory: list[Named]
     items_here: list[Named]
@@ -68,6 +89,7 @@ class DecideContext(BaseModel):
     triggers: list[Trigger]
     intentions: list[Intention]
     plan_slot: PlanSlot | None
+    gatherings: list[GatheringView]
     next_steps: list[NextStep]
     legal_actions: list[Action]
 
@@ -81,8 +103,12 @@ class SpeakContext(BaseModel):
     partner: PersonView
     transcript: list[Line]
     turns_left: int  # including this one
+    is_confrontation: bool
+    topic: str | None
     memories: list[MemoryEntry]
     intentions: list[Intention]
+    rumors: list[RumorView]
+    gatherings: list[GatheringView]
 
 
 class ReflectContext(BaseModel):
@@ -93,6 +119,7 @@ class ReflectContext(BaseModel):
     memories: list[MemoryEntry]  # everything since the last reflection
     people: list[PersonView]
     intentions: list[Intention]
+    gatherings: list[GatheringView]
     locations: list[Named]
 
 

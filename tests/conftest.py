@@ -11,8 +11,6 @@ from village.models.llm_io import Action, ReflectOutput, SpeakOutput
 from village.recording.event_log import EventLog
 from village.sim.engine import run_tick
 from village.sim.simulation import Simulation
-from village.world.clock import Clock
-from village.world.graph import LocationGraph
 from village.world.state import initial_state
 
 SMOKE = Path(__file__).parent.parent / "config" / "scenarios" / "smoke.yaml"
@@ -67,8 +65,10 @@ class ScriptedController:
         return [c.card.id for c in self.decide_calls if c.clock.tick == tick]
 
 
-def say(text: str, end: bool = False) -> SpeakOutput:
-    return SpeakOutput(utterance=text, emotion="neutral", end_conversation=end)
+def say(text: str, end: bool = False, **mentions: str) -> SpeakOutput:
+    return SpeakOutput(
+        utterance=text, emotion="neutral", end_conversation=end, **mentions
+    )
 
 
 def run_ticks(sim: Simulation, count: int) -> None:
@@ -84,7 +84,10 @@ def events_of(sim: Simulation, type: str):
 
 @pytest.fixture
 def config():
-    return load_config(SMOKE)
+    """The smoke scenario without its god seeds: tests plant their own."""
+    loaded = load_config(SMOKE)
+    loaded.scenario.interventions = []
+    return loaded
 
 
 @pytest.fixture
@@ -93,8 +96,6 @@ def sim(config, tmp_path):
     simulation = Simulation(
         config=config,
         state=initial_state(config),
-        graph=LocationGraph(config.world),
-        clock=Clock(config.scenario.settings.ticks_per_day),
         controller=ScriptedController(),
         events=EventLog(tmp_path),
         run_dir=tmp_path,

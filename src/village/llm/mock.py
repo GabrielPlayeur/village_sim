@@ -5,6 +5,7 @@ import random
 from village.llm.client import LLMRequest, LLMResponse
 from village.models.contexts import DecideContext, ReflectContext, SpeakContext
 from village.models.llm_io import (
+    Action,
     DecideOutput,
     IntentionUpdate,
     OpinionUpdate,
@@ -21,6 +22,8 @@ _LINES = [
     "Between us, {partner}, not everyone here is honest.",
     "I would rather not speak of it, {partner}.",
 ]
+_RARE_ACTIONS = ("propose_gathering", "confront")
+_RARE = 0.2
 _EMOTIONS = ["neutral", "happy", "curious", "suspicious", "amused"]
 
 
@@ -47,11 +50,18 @@ def _answer(request: LLMRequest) -> str:
 
 def _decide(context: DecideContext, rng: random.Random) -> str:
     # Choosing the type first keeps frequent templates (gifts) from dominating.
-    kind = rng.choice(sorted({action.type for action in context.legal_actions}))
+    kinds = sorted({action.type for action in context.legal_actions})
+    # Always legal, so without this the village would drown in gatherings.
+    weights = [_RARE if kind in _RARE_ACTIONS else 1 for kind in kinds]
+    kind = rng.choices(kinds, weights)[0]
     action = rng.choice([a for a in context.legal_actions if a.type == kind])
     if kind in ("work", "rest"):
         duration = rng.randint(MIN_DURATION, MAX_DURATION)
         action = action.model_copy(update={"duration": duration})
+    if kind == "confront":
+        action = action.model_copy(update={"purpose": "what you did"})
+    if kind == "propose_gathering":
+        action = _gathering(context, rng)
     intentions = [None, *[intention.id for intention in context.intentions]]
     action = action.model_copy(update={"intention_id": rng.choice(intentions)})
     return DecideOutput(
@@ -59,10 +69,42 @@ def _decide(context: DecideContext, rng: random.Random) -> str:
     ).model_dump_json()
 
 
+def _gathering(context: DecideContext, rng: random.Random) -> Action:
+    """A gathering on one of the next two days that does not clash with another."""
+    mine = {
+        (g.location.id, g.day, g.time_of_day)
+        for g in context.gatherings
+        if g.host.id == context.card.id
+    }
+    options = [
+        Action(
+            type="propose_gathering",
+            location=place.id,
+            when_day=delay,
+            when_time=period,
+            purpose="a small feast",
+        )
+        for place in context.places
+        for delay in (1, 2)
+        for period in ("morning", "afternoon", "evening")
+        if (place.id, context.clock.day + delay, period) not in mine
+    ]
+    return rng.choice(options)
+
+
 def _speak(context: SpeakContext, rng: random.Random) -> str:
+    rumor = rng.choice([None, *context.rumors])
+    gathering = rng.choice([None, *context.gatherings])
+    line = rng.choice(_LINES).format(partner=context.partner.name)
+    if rumor is not None:
+        line = rumor.text
+    elif gathering is not None:
+        line = f"There will be {gathering.purpose}."
     return SpeakOutput(
-        utterance=rng.choice(_LINES).format(partner=context.partner.name),
+        utterance=line,
         emotion=rng.choice(_EMOTIONS),
+        mentions_rumor=rumor and rumor.id,
+        mentions_gathering=gathering and gathering.id,
         end_conversation=bool(context.transcript) and rng.random() < 0.3,
     ).model_dump_json()
 

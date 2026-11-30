@@ -7,7 +7,6 @@ from village.agents.controller import Controller
 from village.models.content import ResolvedConfig, SimSettings
 from village.recording.event_log import EventLog
 from village.world.clock import Clock
-from village.world.graph import LocationGraph
 from village.world.state import WorldState
 
 
@@ -17,14 +16,25 @@ class Simulation:
 
     config: ResolvedConfig
     state: WorldState
-    graph: LocationGraph
-    clock: Clock
     controller: Controller
     events: EventLog
     run_dir: Path
-    tick: int = 0
 
     @property
     def settings(self) -> SimSettings:
         """Shortcut to the scenario settings."""
         return self.config.scenario.settings
+
+    @property
+    def clock(self) -> Clock:
+        """Shortcut to the clock."""
+        return self.state.clock
+
+    @property
+    def tick(self) -> int:
+        """Shortcut to the current tick."""
+        return self.state.tick
+
+    @tick.setter
+    def tick(self, value: int) -> None:
+        self.state.tick = value

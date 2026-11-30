@@ -6,10 +6,12 @@ one wrong id should not cost an NPC its entire night of thinking.
 
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 
+from village.agents.provenance import of_intention
 from village.models.contexts import ReflectContext
 from village.models.llm_io import PlanItem, ReflectOutput
+from village.models.provenance import Provenance
 from village.models.social import Intention, Opinion, PlanSlot
 from village.world.clock import PERIODS, Clock
 from village.world.state import NpcState
@@ -80,13 +82,16 @@ def _apply_intentions(
         cited = [m for m in update.because_memory_ids if m in shown_memories]
         result.dropped["unknown_memory"] += len(update.because_memory_ids) - len(cited)
         intention = previous.pop(update.continues or "", None)
+        origin = of_intention(context, cited, intention)
         if intention is None:
             result.dropped["unknown_continued_intention"] += (
                 update.continues is not None
             )
-            intention = new_intention(npc, update.text, context.clock.day)
+            intention = new_intention(npc, update.text, context.clock.day, origin)
         intention.active = True
         intention.text = update.text
+        intention.seed_ids = origin.seed_ids
+        intention.exposed_seed_ids = origin.exposed_seed_ids
         intention.because_memory_ids = list(
             dict.fromkeys(intention.because_memory_ids + cited)
         )
@@ -94,11 +99,22 @@ def _apply_intentions(
     return references
 
 
-def new_intention(npc: NpcState, text: str, day: int) -> Intention:
+def new_intention(
+    npc: NpcState,
+    text: str,
+    day: int,
+    provenance: Provenance,
+    origin: Literal["reflect", "inspired"] = "reflect",
+) -> Intention:
     """Create an intention with the next free id of that day."""
     number = 1 + sum(intention.day == day for intention in npc.intentions)
     intention = Intention(
-        id=f"int_{npc.id}_{day}_{number}", npc=npc.id, text=text, day=day
+        id=f"int_{npc.id}_{day}_{number}",
+        npc=npc.id,
+        text=text,
+        day=day,
+        origin=origin,
+        **provenance.model_dump(),
     )
     npc.intentions.append(intention)
     return intention

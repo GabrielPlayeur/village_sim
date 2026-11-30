@@ -8,8 +8,16 @@ from village.models.llm_io import ActionType
 
 ActivityType = Literal[ActionType, "sleep"]
 # Ordered by priority: the first one present is the "primary" trigger in metrics.
-TRIGGER_PRIORITY = ("important_memory", "plan_slot", "arrival", "activity_ended")
-TriggerType = Literal["important_memory", "plan_slot", "arrival", "activity_ended"]
+TRIGGER_PRIORITY = (
+    "important_memory",
+    "gathering",
+    "plan_slot",
+    "arrival",
+    "activity_ended",
+)
+TriggerType = Literal[
+    "important_memory", "gathering", "plan_slot", "arrival", "activity_ended"
+]
 
 
 class Activity(BaseModel):
@@ -38,6 +46,7 @@ class Trigger(BaseModel):
     detail: str
     npc: str | None = None
     memory_id: str | None = None
+    gathering_id: str | None = None
 
 
 def primary_trigger(triggers: list[Trigger]) -> str:

@@ -3,9 +3,12 @@
 from dataclasses import dataclass, field
 
 from village.agents.memory import MemoryStore
+from village.agents.rumors import RumorBook
 from village.models.activity import Activity, Trigger
 from village.models.content import Character, ResolvedConfig, World
-from village.models.social import Intention, Opinion, PlanSlot
+from village.models.social import Gathering, Intention, Opinion, PlanSlot
+from village.world.clock import Clock
+from village.world.graph import LocationGraph
 
 
 @dataclass
@@ -51,11 +54,16 @@ class NpcState:
 
 @dataclass
 class WorldState:
-    """Positions, inventories and activities of the whole village."""
+    """The whole village at the current tick."""
 
     world: World
+    graph: LocationGraph
+    clock: Clock
     npcs: dict[str, NpcState]
     location_items: dict[str, list[str]]
+    gatherings: dict[str, Gathering] = field(default_factory=dict)
+    rumors: RumorBook = field(default_factory=RumorBook)
+    tick: int = 0
 
     def at(self, location: str, exclude: tuple[str, ...] = ()) -> list[NpcState]:
         """NPCs at a location, in cast order."""
@@ -63,6 +71,18 @@ class WorldState:
             npc
             for npc in self.npcs.values()
             if npc.location == location and npc.id not in exclude
+        ]
+
+    def start_tick(self, gathering: Gathering) -> int:
+        """First tick of a gathering's window."""
+        return self.clock.period_start(gathering.day, gathering.time_of_day)
+
+    def known_gatherings(self, npc_id: str) -> list[Gathering]:
+        """Gatherings an NPC has heard of that are not over yet."""
+        return [
+            gathering
+            for gathering in self.gatherings.values()
+            if npc_id in gathering.known_by and gathering.status != "ended"
         ]
 
     def location_name(self, location: str) -> str:
@@ -83,7 +103,13 @@ def initial_state(config: ResolvedConfig) -> WorldState:
     for item in config.world.items:
         if item.location is not None:
             location_items[item.location].append(item.id)
-    return WorldState(config.world, npcs, location_items)
+    return WorldState(
+        world=config.world,
+        graph=LocationGraph(config.world),
+        clock=Clock(config.scenario.settings.ticks_per_day),
+        npcs=npcs,
+        location_items=location_items,
+    )
 
 
 def _initial_npc(card: Character, config: ResolvedConfig) -> NpcState:

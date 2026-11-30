@@ -8,7 +8,7 @@ from village.models.activity import Activity
 from village.models.content import PromptStyle
 from village.models.llm_io import Task
 from village.models.memory import MemoryEntry
-from village.models.social import Intention, Opinion, PlanSlot
+from village.models.social import Gathering, Intention, Opinion, PlanSlot
 
 EventType = Literal[
     "run_started",
@@ -20,7 +20,17 @@ EventType = Literal[
     "conversation_started",
     "utterance",
     "conversation_ended",
+    "confront_start",
     "memory_added",
+    "rumor_learned",
+    "gathering_proposed",
+    "gathering_heard",
+    "gathering_started",
+    "gathering_ended",
+    "god_whisper",
+    "god_inspire",
+    "god_event",
+    "god_give",
     "reflect",
     "sleep_started",
     "run_ended",
@@ -86,4 +96,5 @@ class Snapshot(BaseModel):
     day: int
     time_of_day: str
     npcs: dict[str, NpcSnapshot]
+    gatherings: list[Gathering]
     location_items: dict[str, list[str]]

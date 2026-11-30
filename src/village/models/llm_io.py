@@ -6,7 +6,16 @@ from pydantic import BaseModel, ConfigDict, Field
 
 Task = Literal["decide", "speak", "reflect"]
 DayPeriod = Literal["morning", "afternoon", "evening"]
-ActionType = Literal["continue", "go_to", "talk_to", "work", "give_item", "rest"]
+ActionType = Literal[
+    "continue",
+    "go_to",
+    "talk_to",
+    "work",
+    "give_item",
+    "rest",
+    "propose_gathering",
+    "confront",
+]
 Emotion = Literal[
     "neutral", "happy", "angry", "afraid", "sad", "curious", "suspicious", "amused"
 ]
@@ -21,6 +30,9 @@ class Action(BaseModel):
     item: str | None = None
     duration: int | None = None
     intention_id: str | None = None
+    when_day: int | None = None  # 0 = today
+    when_time: DayPeriod | None = None
+    purpose: str | None = None  # of a gathering, or topic of a confrontation
 
 
 class DecideOutput(BaseModel):
@@ -35,6 +47,8 @@ class SpeakOutput(BaseModel):
 
     utterance: str
     emotion: Emotion
+    mentions_rumor: str | None = None
+    mentions_gathering: str | None = None
     end_conversation: bool
 
 

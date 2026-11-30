@@ -256,9 +256,7 @@ def test_opinions_and_intentions_reach_the_prompts(sim):
         ),
     )
     sim.state.npcs["tom"].location = mara.location
-    context = decide_context(
-        sim.state, sim.graph, sim.clock, sim.settings, mara, [], sim.tick
-    )
+    context = decide_context(sim.state, sim.settings, mara, [])
     for style in ("full", "short"):
         text = render("decide", context, style)[1].content
         assert "affinity +5. A dear fellow." in text

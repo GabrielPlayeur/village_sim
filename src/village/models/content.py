@@ -1,8 +1,8 @@
 """Models for the YAML content: world, characters and scenarios."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 PromptStyle = Literal["full", "short"]
 
@@ -83,6 +83,7 @@ class SimSettings(Content):
     max_turns: int = Field(default=4, ge=1)
     interrupt_importance: int = Field(default=7, ge=1, le=10)
     arrival_cooldown_ticks: int = Field(default=3, ge=0)
+    gathering_lead_ticks: int = Field(default=2, ge=0)
     arrival_min_affinity: int = Field(default=3, ge=0, le=5)
     prompt_style: PromptStyle = "full"
     temperature: float = 0.7
@@ -99,6 +100,54 @@ class SimSettings(Content):
         return value
 
 
+class _Timed(Content):
+    """Common fields of god interventions."""
+
+    day: int = Field(ge=1)
+    tick_of_day: int = Field(ge=0)
+    seed_id: str = ""  # filled by Scenario
+
+
+class Whisper(_Timed):
+    """Plant a rumor in one NPC's ear."""
+
+    kind: Literal["whisper"]
+    target: str
+    message: str
+
+
+class Inspire(_Timed):
+    """Give one NPC an inner desire, written as "You want to ..."."""
+
+    kind: Literal["inspire"]
+    target: str
+    desire: str
+
+
+class WorldEvent(_Timed):
+    """Something happens at a location, or everywhere if location is null."""
+
+    kind: Literal["event"]
+    description: str
+    location: str | None = None
+    witnesses: list[str] = []  # told in any case, even if they are elsewhere
+    add_items: list[str] = []
+    remove_items: list[str] = []
+
+
+class Give(_Timed):
+    """Put an item in one NPC's hands."""
+
+    kind: Literal["give"]
+    target: str
+    item: str
+
+
+Intervention = Annotated[
+    Whisper | Inspire | WorldEvent | Give, Field(discriminator="kind")
+]
+
+
 class Scenario(Content):
     """One run to simulate."""
 
@@ -107,7 +156,14 @@ class Scenario(Content):
     seed: int = 0
     days: int = Field(default=5, ge=1)
     cast: list[str]
+    interventions: list[Intervention] = []
     settings: SimSettings = SimSettings()
+
+    @model_validator(mode="after")
+    def _number_the_seeds(self) -> "Scenario":
+        for number, intervention in enumerate(self.interventions, start=1):
+            intervention.seed_id = f"seed_{number}"
+        return self
 
 
 class ResolvedConfig(Content):

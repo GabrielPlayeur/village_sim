@@ -1,0 +1,43 @@
+"""A short readable version of the summary, printed at the end of a run."""
+
+from typing import Any
+
+
+def format_summary(summary: dict[str, Any]) -> str:
+    """A few lines for the terminal. summary.json has everything."""
+    calls, decide = summary["llm_calls"], summary["decide_calls"]
+    gatherings, intentions = summary["gatherings"], summary["intentions"]
+    lines = [
+        f"Ticks run:       {summary['ticks_run']}",
+        f"LLM calls:       {_counts(calls)}",
+        f"Decide calls:    {decide['total']} instead of {decide['if_every_tick']} "
+        f"({_counts(decide['by_trigger'])})",
+        f"Continue share:  {decide['continue_share']} "
+        f"({decide['continue_share_when_interrupted']} when interrupted)",
+        f"Illegal actions: {_counts(summary['illegal_actions'])}",
+        f"Conflicts:       {_counts(summary['conflicts'])}",
+        f"Conversations:   {summary['conversations']['count']}",
+        f"Confrontations:  {_counts(summary['confrontations']['by_origin'])}",
+        f"Gatherings:      {_counts(gatherings['by_origin'])}; held "
+        f"{gatherings['held']}, attendance {gatherings['attendance_rate']}",
+        f"Intentions:      {_counts(intentions['by_origin'])}; acted on "
+        f"{intentions['acted_on_share']}",
+        f"Plan adherence:  {summary['plans']['adherence']}",
+        f"Affinity change: "
+        f"{summary['affinity']['mean_absolute_change_per_day']} per day and pair",
+    ]
+    for rumor_id, rumor in summary["rumors"].items():
+        path = ", ".join(
+            f"{step['npc']} (tick {step['tick']}, from {step['from']})"
+            for step in rumor["spread"]
+        )
+        lines.append(f"{rumor_id}: reached {rumor['reached']}: {path}")
+    for task, errors in summary["invalid_outputs"].items():
+        bad = {reason: n for reason, n in errors.items() if n}
+        if bad:
+            lines.append(f"Invalid {task} outputs: {_counts(bad)}")
+    return "\n".join(lines)
+
+
+def _counts(counts: dict[str, int]) -> str:
+    return ", ".join(f"{n} {name}" for name, n in counts.items()) or "none"

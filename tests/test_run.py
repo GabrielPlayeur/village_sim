@@ -111,7 +111,7 @@ def test_command_line(tmp_path, capsys):
             str(tmp_path),
         ]
     )
-    assert '"ticks_run": 24' in capsys.readouterr().out
+    assert "Ticks run:       24" in capsys.readouterr().out
     run_dir = next(tmp_path.iterdir())
     names = {path.name for path in run_dir.iterdir()}
     assert names == {

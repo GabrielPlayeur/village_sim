@@ -10,10 +10,7 @@ from village.world.state import NpcState
 async def reflect_step(sim: Simulation) -> None:
     """One batched reflect call per NPC, then save the social graph."""
     npcs = list(sim.state.npcs.values())
-    contexts = [
-        reflect_context(sim.state, sim.clock, sim.settings, npc, sim.tick)
-        for npc in npcs
-    ]
+    contexts = [reflect_context(sim.state, sim.settings, npc) for npc in npcs]
     reflections = await sim.controller.reflect(contexts)
     for npc, context, reflection in zip(npcs, contexts, reflections):
         if reflection.valid:

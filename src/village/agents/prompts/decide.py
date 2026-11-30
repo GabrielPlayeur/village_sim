@@ -3,6 +3,7 @@
 from village.agents.prompts.sections import (
     card_section,
     clock_line,
+    gathering_lines,
     intentions_section,
     memories_section,
     named,
@@ -22,18 +23,24 @@ Actions:
 - work: do your job, only at your workplace (set duration, 1-8 hours)
 - give_item: give something you own to someone here (set item and target)
 - rest: take a break (set duration, 1-8 hours)
+- propose_gathering: plan to host a gathering, then tell people about it (set location, \
+when_day: 0 today, 1 tomorrow, 2 the day after, when_time: morning, afternoon or evening, \
+and purpose)
+- confront: have a tense talk with someone here (set target and purpose)
 Set intention_id to the intention this action serves, or null.
 Your plan is a guide: you may deviate from it.
 Use the ids in parentheses. Set the fields you do not need to null."""
 
 _RULES_SHORT = """\
-Choose your next action: continue, go_to, talk_to, work, give_item or rest.
+Choose your next action: continue, go_to, talk_to, work, give_item, rest,
+propose_gathering or confront.
 Use the ids in parentheses, null for unused fields."""
 
 _FORMAT = """\
 Answer with JSON only:
 {"reason": "<max 20 words>", "action": {"type": "...", "target": null, \
-"location": null, "item": null, "duration": null, "intention_id": null}}"""
+"location": null, "item": null, "duration": null, "intention_id": null, \
+"when_day": null, "when_time": null, "purpose": null}}"""
 
 
 def render_decide(context: DecideContext, style: PromptStyle) -> tuple[str, str]:
@@ -60,6 +67,7 @@ def _situation(context: DecideContext) -> str:
             clock_line(context.clock),
             f"You are at {named(context.location)}. {context.location_description}",
             f"Neighboring places: {named_list(context.neighbors)}",
+            f"All places: {named_list(context.places)}",
             f"Your workplace: {named(context.workplace)}",
             f"You carry: {named_list(context.inventory)}",
             f"Lying here: {named_list(context.items_here)}",
@@ -73,6 +81,7 @@ def _intentions_and_plan(context: DecideContext) -> str:
         slot = context.plan_slot
         company = f" with {slot.with_npc}" if slot.with_npc else ""
         lines.append(f"Your plan now: {slot.activity}{company}, at {slot.location}.")
+    lines += gathering_lines(context.gatherings, context.clock)
     for hint in context.next_steps:
         lines.append(f"To reach {named(hint.goal)}, go to {named(hint.step)} next.")
     return "\n".join(lines)
@@ -97,5 +106,9 @@ def _describe(action: Action) -> str:
     fields = action.model_dump(exclude={"type"}, exclude_none=True)
     if action.type in ("work", "rest"):
         fields["duration"] = "1-8"
+    if action.type == "propose_gathering":
+        fields |= {"location": "any place", "when_day": "0-2", "when_time": "..."}
+    if action.type in ("propose_gathering", "confront"):
+        fields["purpose"] = "..."
     details = ", ".join(f"{name}={value}" for name, value in fields.items())
     return f"{action.type}({details})"

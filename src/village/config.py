@@ -5,7 +5,15 @@ from typing import Any
 
 import yaml
 
-from village.models.content import Character, ResolvedConfig, Scenario, World
+from village.models.content import (
+    Character,
+    Give,
+    Intervention,
+    ResolvedConfig,
+    Scenario,
+    World,
+    WorldEvent,
+)
 from village.world.graph import LocationGraph
 
 
@@ -56,6 +64,30 @@ def check_config(config: ResolvedConfig) -> None:
             _require(f"location of {item.id}", [item.location], locations)
             if item.id in owned:
                 raise ValueError(f"item {item.id} is both owned and lying somewhere")
+
+    ticks_per_day = config.scenario.settings.ticks_per_day
+    cast = set(config.scenario.cast)
+    for intervention in config.scenario.interventions:
+        _check_intervention(intervention, cast, locations, items)
+        if intervention.tick_of_day >= ticks_per_day:
+            raise ValueError(f"{intervention.seed_id}: tick_of_day is out of range")
+
+
+def _check_intervention(
+    intervention: Intervention, cast: set[str], locations: set[str], items: set[str]
+) -> None:
+    label = f"intervention {intervention.seed_id}"
+    if not isinstance(intervention, WorldEvent):
+        _require(label, [intervention.target], cast)
+        if isinstance(intervention, Give):
+            _require(label, [intervention.item], items)
+        return
+    _require(label, intervention.witnesses, cast)
+    _require(label, intervention.add_items + intervention.remove_items, items)
+    if intervention.location is not None:
+        _require(label, [intervention.location], locations)
+    elif intervention.add_items:
+        raise ValueError(f"{label}: add_items needs a location")
 
 
 def _read_yaml(path: Path) -> Any:

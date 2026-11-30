@@ -20,7 +20,7 @@ async def run_night_tick(sim: Simulation) -> None:
 
 
 def _head_home(sim: Simulation, npc: NpcState) -> None:
-    step = sim.graph.next_step(npc.location, npc.card.home)
+    step = sim.state.graph.next_step(npc.location, npc.card.home)
     if step is None:
         start_activity(sim, npc, "sleep", sim.clock.next_dawn(sim.tick) - sim.tick)
         sim.events.emit(sim.tick, "sleep_started", [npc.id], location=npc.location)

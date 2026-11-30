@@ -31,15 +31,26 @@ def test_ticks_per_day_must_split_in_four():
 
 
 def test_next_step_follows_shortest_path(sim):
-    assert sim.graph.next_step("inn", "inn") is None
-    assert sim.graph.next_step("inn", "square") == "square"
-    assert sim.graph.next_step("inn", "guard_post") == "square"
+    assert sim.state.graph.next_step("inn", "inn") is None
+    assert sim.state.graph.next_step("inn", "square") == "square"
+    assert sim.state.graph.next_step("inn", "guard_post") == "square"
 
 
 def test_unknown_ids_in_config_are_rejected(config):
     config.characters[0].home = "castle"
     with pytest.raises(ValueError, match="castle"):
         check_config(config)
+
+
+def _gathering(**changes):
+    fields = {
+        "type": "propose_gathering",
+        "location": "well",
+        "when_day": 1,
+        "when_time": "evening",
+        "purpose": "a feast",
+    }
+    return Action(**(fields | changes))
 
 
 @pytest.mark.parametrize(
@@ -66,33 +77,50 @@ def test_unknown_ids_in_config_are_rejected(config):
         (Action(type="give_item", target="tom"), "missing_item"),
         (Action(type="give_item", item="silver_ring", target="tom"), "item_not_owned"),
         (Action(type="give_item", item="ale_cask", target="greta"), "target_not_here"),
+        (Action(type="confront", target="tom", purpose="the price"), None),
+        (Action(type="confront", target="tom"), "missing_purpose"),
+        (Action(type="confront", purpose="x"), "missing_target"),
+        (Action(type="confront", target="greta", purpose="x"), "target_not_here"),
+        (_gathering(), None),
+        (_gathering(location=None), "missing_location"),
+        (_gathering(location="moon"), "unknown_location"),
+        (_gathering(purpose=None), "missing_purpose"),
+        (_gathering(when_time=None), "missing_when"),
+        (_gathering(when_day=3), "bad_when_day"),
+        (_gathering(when_day=-1), "bad_when_day"),
+        (_gathering(when_day=0, when_time="morning"), "window_already_started"),
+        (_gathering(when_day=0, when_time="evening"), None),
     ],
 )
 def test_action_validation(sim, action, reason):
     sim.state.npcs["tom"].location = "inn"
-    assert check(sim.state, sim.graph, sim.state.npcs["mara"], action) == reason
+    assert check(sim.state, sim.state.npcs["mara"], action) == reason
 
 
 def test_work_needs_the_workplace(sim):
     mara = sim.state.npcs["mara"]
     mara.location = "square"
     action = Action(type="work", duration=2)
-    assert check(sim.state, sim.graph, mara, action) == "not_at_workplace"
+    assert check(sim.state, mara, action) == "not_at_workplace"
 
 
 def test_continue_is_legal_only_with_a_running_activity(sim):
     mara = sim.state.npcs["mara"]
     mara.activity = Activity(type="work", location="inn", start_tick=0, duration=4)
-    assert check(sim.state, sim.graph, mara, Action(type="continue")) is None
+    assert check(sim.state, mara, Action(type="continue")) is None
 
 
 def test_every_listed_legal_action_passes_validation(sim):
     sim.state.npcs["tom"].location = "inn"
     mara = sim.state.npcs["mara"]
-    for action in legal_actions(sim.state, sim.graph, mara):
+    for action in legal_actions(sim.state, mara):
         if action.type in ("work", "rest"):
             action.duration = 2
-        assert check(sim.state, sim.graph, mara, action) is None
+        if action.type in ("confront", "propose_gathering"):
+            action.purpose = "a quarrel"
+        if action.type == "propose_gathering":
+            action = _gathering()
+        assert check(sim.state, mara, action) is None
 
 
 def test_give_item_moves_the_item(sim):

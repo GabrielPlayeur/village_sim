@@ -3,6 +3,7 @@
 from village.agents.prompts.sections import (
     card_section,
     clock_line,
+    gathering_lines,
     intentions_section,
     named_list,
     person_line,
@@ -35,6 +36,8 @@ def render_reflect(context: ReflectContext, style: PromptStyle) -> tuple[str, st
     """System and user text of a reflect call."""
     rules = _RULES_FULL if style == "full" else _RULES_SHORT
     system = "\n\n".join([card_section(context.card, style), rules, _FORMAT])
+    known = gathering_lines(context.gatherings, context.clock)
+    gatherings = ["\n".join(known)] if known else []
     user = "\n\n".join(
         [
             clock_line(context.clock),
@@ -46,6 +49,7 @@ def render_reflect(context: ReflectContext, style: PromptStyle) -> tuple[str, st
                 ]
             ),
             intentions_section(context.intentions),
+            *gatherings,
             f"Places: {named_list(context.locations)}",
             "What do you make of it all?",
         ]

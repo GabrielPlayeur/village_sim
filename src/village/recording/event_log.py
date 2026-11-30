@@ -5,7 +5,6 @@ from typing import Any
 
 from village.models.records import Event, EventType, NpcSnapshot, Snapshot
 from village.models.social import AffinitySnapshot
-from village.world.clock import Clock
 from village.world.state import WorldState
 
 
@@ -34,8 +33,9 @@ class EventLog:
         self._file.close()
 
 
-def write_snapshot(run_dir: Path, state: WorldState, clock: Clock, tick: int) -> None:
+def write_snapshot(run_dir: Path, state: WorldState) -> None:
     """Save the full world state, so the viewer can jump without replaying."""
+    tick, clock = state.tick, state.clock
     snapshot = Snapshot(
         tick=tick,
         day=clock.day(tick),
@@ -52,6 +52,7 @@ def write_snapshot(run_dir: Path, state: WorldState, clock: Clock, tick: int) ->
             )
             for npc in state.npcs.values()
         },
+        gatherings=list(state.gatherings.values()),
         location_items=state.location_items,
     )
     path = run_dir / "snapshots" / f"tick_{tick:05d}.json"

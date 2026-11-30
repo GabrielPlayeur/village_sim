@@ -13,11 +13,11 @@ from village.recording.summary import build_summary
 from village.sim.activities import finish_due_activities
 from village.sim.conversation import run_conversations
 from village.sim.deciding import decide_step
+from village.sim.gatherings import open_and_close, record_presence
+from village.sim.god import apply_interventions
 from village.sim.night import run_night_tick
 from village.sim.simulation import Simulation
 from village.sim.triggers import collect
-from village.world.clock import Clock
-from village.world.graph import LocationGraph
 from village.world.state import initial_state
 
 
@@ -30,8 +30,6 @@ async def run_simulation(
     sim = Simulation(
         config=config,
         state=initial_state(config),
-        graph=LocationGraph(config.world),
-        clock=Clock(settings.ticks_per_day),
         controller=LLMController(LLMCaller(clients, calls), settings, seed),
         events=events,
         run_dir=run_dir,
@@ -66,7 +64,7 @@ async def run_ticks(sim: Simulation) -> None:
         sim.tick = tick
         await run_tick(sim)
         if tick % scenario.settings.snapshot_every == 0 or tick == total - 1:
-            write_snapshot(sim.run_dir, sim.state, sim.clock, tick)
+            write_snapshot(sim.run_dir, sim.state)
     sim.events.emit(sim.tick, "run_ended", list(sim.state.npcs), ticks=total)
 
 
@@ -74,12 +72,15 @@ async def run_tick(sim: Simulation) -> None:
     """One tick. Consequences of this tick trigger decisions at the next one."""
     finish_due_activities(sim)
     _emit_tick_started(sim)
+    open_and_close(sim)  # before the night, so that reflections remember the evening
+    apply_interventions(sim)
     if sim.clock.is_night(sim.tick):
         await run_night_tick(sim)
         return
     triggers = collect(sim)
     meetings = await decide_step(sim, triggers)
     await run_conversations(sim, meetings)
+    record_presence(sim)
 
 
 def _emit_tick_started(sim: Simulation) -> None:

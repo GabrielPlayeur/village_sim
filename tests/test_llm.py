@@ -38,15 +38,7 @@ class FakeClient:
 
 def _context(sim):
     triggers = [Trigger(type="activity_ended", detail="You are free now.")]
-    return decide_context(
-        sim.state,
-        sim.graph,
-        sim.clock,
-        sim.settings,
-        sim.state.npcs["mara"],
-        triggers,
-        0,
-    )
+    return decide_context(sim.state, sim.settings, sim.state.npcs["mara"], triggers)
 
 
 def _decide(sim, tmp_path, client, times=1):
