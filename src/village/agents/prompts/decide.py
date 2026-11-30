@@ -3,6 +3,7 @@
 from village.agents.prompts.sections import (
     card_section,
     clock_line,
+    intentions_section,
     memories_section,
     named,
     named_list,
@@ -21,6 +22,8 @@ Actions:
 - work: do your job, only at your workplace (set duration, 1-8 hours)
 - give_item: give something you own to someone here (set item and target)
 - rest: take a break (set duration, 1-8 hours)
+Set intention_id to the intention this action serves, or null.
+Your plan is a guide: you may deviate from it.
 Use the ids in parentheses. Set the fields you do not need to null."""
 
 _RULES_SHORT = """\
@@ -30,7 +33,7 @@ Use the ids in parentheses, null for unused fields."""
 _FORMAT = """\
 Answer with JSON only:
 {"reason": "<max 20 words>", "action": {"type": "...", "target": null, \
-"location": null, "item": null, "duration": null}}"""
+"location": null, "item": null, "duration": null, "intention_id": null}}"""
 
 
 def render_decide(context: DecideContext, style: PromptStyle) -> tuple[str, str]:
@@ -41,6 +44,7 @@ def render_decide(context: DecideContext, style: PromptStyle) -> tuple[str, str]
         _situation(context),
         people_section(context.present),
         memories_section(context.memories, context.clock),
+        _intentions_and_plan(context),
         _why_now(context),
     ]
     # Only the teacher's style lists legal actions: the student must learn the rules.
@@ -61,6 +65,17 @@ def _situation(context: DecideContext) -> str:
             f"Lying here: {named_list(context.items_here)}",
         ]
     )
+
+
+def _intentions_and_plan(context: DecideContext) -> str:
+    lines = [intentions_section(context.intentions)]
+    if context.plan_slot is not None:
+        slot = context.plan_slot
+        company = f" with {slot.with_npc}" if slot.with_npc else ""
+        lines.append(f"Your plan now: {slot.activity}{company}, at {slot.location}.")
+    for hint in context.next_steps:
+        lines.append(f"To reach {named(hint.goal)}, go to {named(hint.step)} next.")
+    return "\n".join(lines)
 
 
 def _why_now(context: DecideContext) -> str:

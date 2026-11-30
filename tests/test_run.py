@@ -12,7 +12,7 @@ from village.llm.mock import MockLLM
 from village.models.contexts import CONTEXT_MODELS
 from village.models.records import CallRecord, Event
 from village.recording.run_dir import create_run_dir
-from village.run import main
+from village.run import TASKS, main
 from village.sim.engine import run_simulation
 
 
@@ -22,7 +22,7 @@ def _run(root, seed=1, style="full"):
     config.scenario.settings.prompt_style = style
     run_dir = create_run_dir(root, config, "mock")
     mock = MockLLM()
-    asyncio.run(run_simulation(config, {"decide": mock, "speak": mock}, run_dir))
+    asyncio.run(run_simulation(config, dict.fromkeys(TASKS, mock), run_dir))
     return run_dir
 
 
@@ -50,7 +50,7 @@ def test_logged_calls_rerender_exactly(tmp_path, style):
         context = CONTEXT_MODELS[record.task].model_validate(record.context)
         assert render(record.task, context, record.prompt_style) == record.messages
         tasks.add(record.task)
-    assert tasks == {"decide", "speak"}
+    assert tasks == {"decide", "speak", "reflect"}
 
 
 def test_mock_outputs_are_always_legal(tmp_path):
@@ -75,6 +75,14 @@ def test_no_decision_or_conversation_at_night(tmp_path):
     ]
 
 
+def test_affinity_snapshots_every_night(tmp_path):
+    snapshots = _run(tmp_path) / "snapshots"
+    days = [json.loads(p.read_text()) for p in sorted(snapshots.glob("affinity_*"))]
+    assert [day["day"] for day in days] == [0, 1, 2]
+    assert days[0]["affinity"]["greta"]["tom"] == -4
+    assert days[0]["affinity"] != days[2]["affinity"]
+
+
 def test_event_call_ids_match_the_call_log(tmp_path):
     run_dir = _run(tmp_path)
     calls = {
@@ -82,7 +90,11 @@ def test_event_call_ids_match_the_call_log(tmp_path):
         for x in (run_dir / "calls.jsonl").open()
     }
     events = [Event.model_validate_json(x) for x in (run_dir / "events.jsonl").open()]
-    used = [e.payload["call_id"] for e in events if e.type in ("action", "utterance")]
+    used = [
+        e.payload["call_id"]
+        for e in events
+        if e.type in ("action", "utterance", "reflect")
+    ]
     assert len(used) == len(set(used)) and set(used) == calls
 
 

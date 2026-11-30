@@ -4,7 +4,7 @@ import pytest
 from conftest import events_of, run_ticks
 
 from village.models.llm_io import Action
-from village.models.memory import Opinion
+from village.models.social import Opinion
 from village.sim.perception import remember
 
 
@@ -118,6 +118,16 @@ def test_losing_a_race_is_a_conflict_and_keeps_the_activity(sim):
     assert actions[loser]["reason"] == "target_busy"
     assert actions[loser]["executed"]["type"] == "continue"
     assert sim.state.npcs[loser].activity.remaining(sim.tick) > 0
+    memories = {m.content: m for m in sim.state.npcs[loser].memories.entries}
+    memory = memories["I looked for Greta, who was busy with someone else."]
+    assert memory.importance < sim.settings.interrupt_importance
+
+
+def test_illegal_attempts_are_not_remembered(sim):
+    """Remembering them would help weak models and blur the legality metric."""
+    sim.controller.actions["mara"] = [Action(type="go_to", location="forge")]
+    run_ticks(sim, 1)
+    assert sim.state.npcs["mara"].memories.entries == []
 
 
 def test_mutual_talk_gives_one_conversation(sim):

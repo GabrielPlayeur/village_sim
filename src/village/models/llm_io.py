@@ -2,9 +2,10 @@
 
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
-Task = Literal["decide", "speak"]
+Task = Literal["decide", "speak", "reflect"]
+DayPeriod = Literal["morning", "afternoon", "evening"]
 ActionType = Literal["continue", "go_to", "talk_to", "work", "give_item", "rest"]
 Emotion = Literal[
     "neutral", "happy", "angry", "afraid", "sad", "curious", "suspicious", "amused"
@@ -19,6 +20,7 @@ class Action(BaseModel):
     location: str | None = None
     item: str | None = None
     duration: int | None = None
+    intention_id: str | None = None
 
 
 class DecideOutput(BaseModel):
@@ -36,9 +38,46 @@ class SpeakOutput(BaseModel):
     end_conversation: bool
 
 
+class OpinionUpdate(BaseModel):
+    """A changed opinion about one NPC."""
+
+    npc: str
+    note: str
+    affinity: int
+
+
+class IntentionUpdate(BaseModel):
+    """A new or continued intention."""
+
+    text: str
+    continues: str | None = None
+    because_memory_ids: list[str]
+
+
+class PlanItem(BaseModel):
+    """One slot of tomorrow's plan. `with` is a Python keyword, hence the alias."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    time_of_day: DayPeriod
+    location: str
+    activity: str
+    with_npc: str | None = Field(default=None, alias="with")
+    intention_id: str | None = None
+
+
+class ReflectOutput(BaseModel):
+    """Output of the `reflect` task. Array limits are enforced in code."""
+
+    opinions: list[OpinionUpdate]
+    intentions: list[IntentionUpdate]
+    plan: list[PlanItem]
+
+
 OUTPUT_MODELS: dict[str, type[BaseModel]] = {
     "decide": DecideOutput,
     "speak": SpeakOutput,
+    "reflect": ReflectOutput,
 }
 
 # Used when a model fails twice: harmless, and never mistaken for a real choice
@@ -48,6 +87,7 @@ FALLBACKS: dict[str, BaseModel] = {
     "speak": SpeakOutput(
         utterance="Hm. I must be going.", emotion="neutral", end_conversation=True
     ),
+    "reflect": ReflectOutput(opinions=[], intentions=[], plan=[]),
 }
 
 

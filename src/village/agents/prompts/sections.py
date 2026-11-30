@@ -3,6 +3,7 @@
 from village.models.content import Character, PromptStyle
 from village.models.contexts import ClockView, Named, PersonView
 from village.models.memory import MemoryEntry
+from village.models.social import Intention
 
 
 def card_section(card: Character, style: PromptStyle) -> str:
@@ -63,6 +64,14 @@ def memories_section(memories: list[MemoryEntry], now: ClockView) -> str:
         f"- ({_age(memory.tick, now.tick)}) {memory.content}" for memory in memories
     ]
     return "\n".join(["What you remember:", *lines])
+
+
+def intentions_section(intentions: list[Intention]) -> str:
+    """What the NPC means to do, with ids."""
+    if not intentions:
+        return "You have no particular intention."
+    lines = [f"- ({intention.id}) {intention.text}" for intention in intentions]
+    return "\n".join(["Your intentions:", *lines])
 
 
 def _age(then: int, now: int) -> str:

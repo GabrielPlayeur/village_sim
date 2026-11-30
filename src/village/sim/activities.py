@@ -6,13 +6,21 @@ from village.world.state import NpcState
 
 
 def start_activity(
-    sim: Simulation, npc: NpcState, type: ActivityType, duration: int = 1
+    sim: Simulation,
+    npc: NpcState,
+    type: ActivityType,
+    duration: int = 1,
+    intention_id: str | None = None,
 ) -> None:
     """Replace the NPC's activity. Work and rest stop at nightfall."""
     if type in ("work", "rest"):
         duration = min(duration, max(1, sim.clock.ticks_until_night(sim.tick)))
     npc.activity = Activity(
-        type=type, location=npc.location, start_tick=sim.tick, duration=duration
+        type=type,
+        location=npc.location,
+        start_tick=sim.tick,
+        duration=duration,
+        intention_id=intention_id,
     )
     sim.events.emit(
         sim.tick, "activity_started", [npc.id], activity=npc.activity.model_dump()

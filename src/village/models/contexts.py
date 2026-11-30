@@ -10,6 +10,7 @@ from village.models.activity import Activity, Trigger
 from village.models.content import Character
 from village.models.llm_io import Action
 from village.models.memory import MemoryEntry
+from village.models.social import Intention, PlanSlot
 
 
 class ClockView(BaseModel):
@@ -42,6 +43,13 @@ class Line(BaseModel):
     text: str
 
 
+class NextStep(BaseModel):
+    """A travel hint: which neighbor leads to a place the NPC has reasons to go to."""
+
+    goal: Named
+    step: Named
+
+
 class DecideContext(BaseModel):
     """Input of a `decide` prompt."""
 
@@ -58,6 +66,9 @@ class DecideContext(BaseModel):
     activity: Activity | None
     activity_remaining: int
     triggers: list[Trigger]
+    intentions: list[Intention]
+    plan_slot: PlanSlot | None
+    next_steps: list[NextStep]
     legal_actions: list[Action]
 
 
@@ -71,11 +82,24 @@ class SpeakContext(BaseModel):
     transcript: list[Line]
     turns_left: int  # including this one
     memories: list[MemoryEntry]
+    intentions: list[Intention]
 
 
-Context = DecideContext | SpeakContext
+class ReflectContext(BaseModel):
+    """Input of a `reflect` prompt."""
+
+    clock: ClockView
+    card: Character
+    memories: list[MemoryEntry]  # everything since the last reflection
+    people: list[PersonView]
+    intentions: list[Intention]
+    locations: list[Named]
+
+
+Context = DecideContext | SpeakContext | ReflectContext
 
 CONTEXT_MODELS: dict[str, type[BaseModel]] = {
     "decide": DecideContext,
     "speak": SpeakContext,
+    "reflect": ReflectContext,
 }

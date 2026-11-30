@@ -8,7 +8,9 @@ from village.models.contexts import (
     DecideContext,
     Line,
     Named,
+    NextStep,
     PersonView,
+    ReflectContext,
     SpeakContext,
 )
 from village.models.memory import MemoryEntry
@@ -49,6 +51,9 @@ def decide_context(
         activity=npc.activity,
         activity_remaining=npc.activity.remaining(tick) if npc.activity else 0,
         triggers=triggers,
+        intentions=npc.active_intentions,
+        plan_slot=npc.plan_slot(tick),
+        next_steps=_next_steps(state, graph, npc, tick),
         legal_actions=legal_actions(state, graph, npc),
     )
 
@@ -80,7 +85,39 @@ def speak_context(
         transcript=list(transcript),
         turns_left=turns_left,
         memories=_memories(npc, query, tick, settings, earlier),
+        intentions=npc.active_intentions,
     )
+
+
+def reflect_context(
+    state: WorldState, clock: Clock, settings: SimSettings, npc: NpcState, tick: int
+) -> ReflectContext:
+    """Everything an NPC knows when it looks back on its day."""
+    new = npc.memories.entries[npc.reflected_count :]
+    # Keep the most important ones (newest first on ties), then restore the order.
+    ranked = sorted(new, key=lambda m: (m.importance, m.tick), reverse=True)
+    kept = {memory.id for memory in ranked[: settings.reflect_memory_limit]}
+    return ReflectContext(
+        clock=_clock_view(clock, tick),
+        card=npc.card,
+        memories=[memory for memory in new if memory.id in kept],
+        people=[_person(npc, o) for o in state.npcs.values() if o.id != npc.id],
+        intentions=npc.active_intentions,
+        locations=[_location(state, loc.id) for loc in state.world.locations],
+    )
+
+
+def _next_steps(
+    state: WorldState, graph: LocationGraph, npc: NpcState, tick: int
+) -> list[NextStep]:
+    """Moves are one edge at a time: point the way instead of testing pathfinding."""
+    slot = npc.plan_slot(tick)
+    goals = [slot.location] if slot else []
+    return [
+        NextStep(goal=_location(state, goal), step=_location(state, step))
+        for goal in goals
+        if (step := graph.next_step(npc.location, goal)) is not None
+    ]
 
 
 def _memories(

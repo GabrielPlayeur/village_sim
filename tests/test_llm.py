@@ -71,7 +71,7 @@ def _assert_strict(node):
             _assert_strict(child)
 
 
-@pytest.mark.parametrize("task", ["decide", "speak"])
+@pytest.mark.parametrize("task", ["decide", "speak", "reflect"])
 def test_schemas_are_strict(task):
     _assert_strict(output_schema(task))
 

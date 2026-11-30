@@ -22,6 +22,7 @@ def build_summary(events: list[Event], calls: list[CallRecord]) -> dict[str, Any
             a.payload["outcome"] == "interrupted" for a in actions
         ),
         "invalid_outputs": invalid_outputs(calls),
+        "invalid_references": invalid_references(events),
         "conversations": {
             "count": len(ended),
             "turns": sum(event.payload["turns"] for event in ended),
@@ -55,6 +56,17 @@ def invalid_outputs(calls: list[CallRecord]) -> dict[str, dict[str, int]]:
         counter = result.setdefault(call.task, Counter())
         counter.update(call.errors)
         counter["fallbacks"] += not call.valid
+    return {task: dict(counter) for task, counter in result.items()}
+
+
+def invalid_references(events: list[Event]) -> dict[str, dict[str, int]]:
+    """Valid outputs that pointed at things that do not exist, by task and reason."""
+    tasks = {"action": "decide", "reflect": "reflect"}
+    result: dict[str, Counter[str]] = {}
+    for event in events:
+        if event.type in tasks:
+            counter = result.setdefault(tasks[event.type], Counter())
+            counter.update(event.payload["dropped"])
     return {task: dict(counter) for task, counter in result.items()}
 
 

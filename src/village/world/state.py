@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from village.agents.memory import MemoryStore
 from village.models.activity import Activity, Trigger
 from village.models.content import Character, ResolvedConfig, World
-from village.models.memory import Opinion
+from village.models.social import Intention, Opinion, PlanSlot
 
 
 @dataclass
@@ -17,6 +17,9 @@ class NpcState:
     inventory: list[str]
     opinions: dict[str, Opinion]
     memories: MemoryStore = field(default_factory=MemoryStore)
+    intentions: list[Intention] = field(default_factory=list)  # inactive ones too
+    plan: list[PlanSlot] = field(default_factory=list)
+    reflected_count: int = 0  # how many memories were already reflected upon
     activity: Activity | None = None
     pending_triggers: list[Trigger] = field(default_factory=list)
     last_arrival_trigger: int | None = None  # tick, for the cooldown
@@ -30,6 +33,15 @@ class NpcState:
     def name(self) -> str:
         """Shortcut to the display name."""
         return self.card.name
+
+    @property
+    def active_intentions(self) -> list[Intention]:
+        """What the NPC currently means to do."""
+        return [intention for intention in self.intentions if intention.active]
+
+    def plan_slot(self, tick: int) -> PlanSlot | None:
+        """The slot of the plan that is running now."""
+        return next((slot for slot in self.plan if slot.is_current(tick)), None)
 
     @property
     def is_asleep(self) -> bool:

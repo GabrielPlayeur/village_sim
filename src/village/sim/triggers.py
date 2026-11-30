@@ -1,5 +1,7 @@
 """Decides who must make a `decide` call this tick, and why."""
 
+import re
+
 from village.models.activity import Trigger
 from village.sim.simulation import Simulation
 from village.world.state import NpcState
@@ -18,6 +20,7 @@ def collect(sim: Simulation) -> dict[str, list[Trigger]]:
     result = {}
     for npc in sim.state.npcs.values():
         triggers = [t for t in npc.pending_triggers if t.type != "arrival"]
+        triggers += _plan_slots(sim, npc)
         triggers += _arrivals(sim, npc)
         npc.pending_triggers.clear()
         if npc.activity is None:
@@ -29,8 +32,32 @@ def collect(sim: Simulation) -> dict[str, list[Trigger]]:
 
 def is_relevant_arrival(sim: Simulation, npc: NpcState, mover_id: str) -> bool:
     """Only people the NPC cares about are worth an interruption."""
-    opinion = npc.opinions[mover_id]
-    return abs(opinion.affinity) >= sim.settings.arrival_min_affinity
+    if abs(npc.opinions[mover_id].affinity) >= sim.settings.arrival_min_affinity:
+        return True
+    texts = [intention.text for intention in npc.active_intentions]
+    slot = npc.plan_slot(sim.tick)
+    if slot is not None:
+        texts.append(slot.activity)
+        if slot.with_npc == mover_id:
+            return True
+    return any(_mentions(text, sim.state.npcs[mover_id]) for text in texts)
+
+
+def _mentions(text: str, npc: NpcState) -> bool:
+    """Whole words only, so that "Tom" is not found in "tomorrow"."""
+    names = "|".join(re.escape(name) for name in (npc.id, npc.name))
+    return re.search(rf"\b({names})\b", text, re.IGNORECASE) is not None
+
+
+def _plan_slots(sim: Simulation, npc: NpcState) -> list[Trigger]:
+    return [
+        Trigger(
+            type="plan_slot",
+            detail=f"It is time for your plan: {slot.activity} at {slot.location}.",
+        )
+        for slot in npc.plan
+        if slot.start_tick == sim.tick and slot.is_current(sim.tick)
+    ]
 
 
 def _arrivals(sim: Simulation, npc: NpcState) -> list[Trigger]:

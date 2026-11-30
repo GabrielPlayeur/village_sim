@@ -36,8 +36,9 @@ python -m village.run --scenario config/scenarios/smoke.yaml --backend openai \
   backends that only support JSON mode, or `none`.
 - `--extra-body '{"key": "value"}'` adds backend-specific options to every call.
 - `--prompt-style full|short` picks the prompt style.
-- `--decide-model`, `--decide-base-url`, `--decide-backend` (and the same with `speak`) use a
-  different model for one task. Per-task keys: `VILLAGE_DECIDE_API_KEY`, `VILLAGE_SPEAK_API_KEY`.
+- `--decide-model`, `--decide-base-url`, `--decide-backend` (and the same with `speak` and `reflect`) use a
+  different model for one task. Per-task keys: `VILLAGE_DECIDE_API_KEY`, `VILLAGE_SPEAK_API_KEY`,
+  `VILLAGE_REFLECT_API_KEY`.
 
 ## Output
 
@@ -48,7 +49,7 @@ Each run creates `runs/<timestamp>_<scenario>_<model>_<seed>/`:
 | `config.json` | the resolved configuration |
 | `events.jsonl` | everything that happened, one event per line (for the viewer) |
 | `calls.jsonl` | every LLM call with its context, prompt and output (for the dataset) |
-| `snapshots/` | the full world state, every few ticks |
+| `snapshots/` | the full world state every few ticks, and the affinity matrix every night |
 | `summary.json` | the metrics of the run |
 
 `action` and `utterance` events carry the `call_id` of the call that produced them.

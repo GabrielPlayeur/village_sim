@@ -8,7 +8,7 @@ from village.llm.caller import LLMCaller
 from village.llm.client import LLMClient
 from village.models.content import ResolvedConfig
 from village.recording.call_log import CallLog
-from village.recording.event_log import EventLog, write_snapshot
+from village.recording.event_log import EventLog, write_affinity, write_snapshot
 from village.recording.summary import build_summary
 from village.sim.activities import finish_due_activities
 from village.sim.conversation import run_conversations
@@ -61,6 +61,7 @@ async def run_ticks(sim: Simulation) -> None:
         seed=scenario.seed,
         ticks=total,
     )
+    write_affinity(sim.run_dir, sim.state, day=0)
     for tick in range(total):
         sim.tick = tick
         await run_tick(sim)
@@ -74,7 +75,7 @@ async def run_tick(sim: Simulation) -> None:
     finish_due_activities(sim)
     _emit_tick_started(sim)
     if sim.clock.is_night(sim.tick):
-        run_night_tick(sim)
+        await run_night_tick(sim)
         return
     triggers = collect(sim)
     meetings = await decide_step(sim, triggers)

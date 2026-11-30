@@ -87,7 +87,7 @@ class LLMCaller:
                 context=request.context.model_dump(mode="json"),
                 messages=request.messages,
                 raw_output=item.response.text,
-                parsed_output=output.model_dump(mode="json"),
+                parsed_output=output.model_dump(mode="json", by_alias=True),
                 valid=valid,
                 errors=item.errors,
                 retry_count=len(item.errors) if valid else len(item.errors) - 1,

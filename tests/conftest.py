@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from village.agents.controller import Decision, Speech
+from village.agents.controller import Decision, Reflection, Speech
 from village.config import load_config
-from village.models.llm_io import Action, SpeakOutput
+from village.models.llm_io import Action, ReflectOutput, SpeakOutput
 from village.recording.event_log import EventLog
 from village.sim.engine import run_tick
 from village.sim.simulation import Simulation
@@ -26,6 +26,9 @@ class ScriptedController:
         self.lines: list[SpeakOutput] = []
         self.decide_calls = []
         self.speak_calls = []
+        self.reflect_calls = []
+        self.reflections: dict[str, ReflectOutput] = {}  # used every night
+        self.reflections_valid = True
 
     async def decide(self, contexts):
         decisions = []
@@ -45,6 +48,20 @@ class ScriptedController:
             line = self.lines.pop(0) if self.lines else say("Bye.", end=True)
             speeches.append(Speech(line, f"s{len(self.speak_calls)}", True))
         return speeches
+
+    async def reflect(self, contexts):
+        empty = ReflectOutput(opinions=[], intentions=[], plan=[])
+        results = []
+        for context in contexts:
+            self.reflect_calls.append(context)
+            output = self.reflections.get(context.card.id, empty)
+            call_id = f"r{len(self.reflect_calls)}"
+            results.append(
+                Reflection(
+                    output.model_copy(deep=True), call_id, self.reflections_valid
+                )
+            )
+        return results
 
     def who_decided(self, tick: int) -> list[str]:
         return [c.card.id for c in self.decide_calls if c.clock.tick == tick]

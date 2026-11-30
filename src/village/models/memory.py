@@ -24,10 +24,3 @@ class MemoryEntry(BaseModel):
     content: str
     source: str
     importance: int = Field(ge=1, le=10)
-
-
-class Opinion(BaseModel):
-    """What an NPC currently thinks of another one."""
-
-    affinity: int = Field(ge=-5, le=5)
-    note: str

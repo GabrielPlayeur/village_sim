@@ -87,6 +87,8 @@ class SimSettings(Content):
     prompt_style: PromptStyle = "full"
     temperature: float = 0.7
     max_tokens: int = 512
+    reflect_max_tokens: int = 1200  # its output is much longer
+    reflect_memory_limit: int = Field(default=40, ge=1)
     retrieval: RetrievalSettings = RetrievalSettings()
 
     @field_validator("ticks_per_day")

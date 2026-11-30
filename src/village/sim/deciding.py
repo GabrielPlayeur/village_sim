@@ -49,6 +49,10 @@ async def decide_step(
         for npc in npcs
     ]
     decisions = await sim.controller.decide(contexts)
+    dropped = {
+        npc.id: _drop_unknown_intention(npc, decision.action)
+        for npc, decision in zip(npcs, decisions)
+    }
     # Judge every choice against the state its author saw, before anything moves:
     # only then is an invalid action the model's own fault.
     jobs = [
@@ -58,7 +62,7 @@ async def decide_step(
     random.Random(f"{sim.config.scenario.seed}|order|{sim.tick}").shuffle(jobs)
     tick = _Tick()
     for npc, decision, illegal in jobs:
-        _resolve(sim, tick, npc, decision, illegal, triggers[npc.id])
+        _resolve(sim, tick, npc, decision, illegal, triggers[npc.id], dropped[npc.id])
     return tick.meetings
 
 
@@ -69,6 +73,7 @@ def _resolve(
     decision: Decision,
     illegal: str | None,
     triggers: list[Trigger],
+    dropped: dict[str, int],
 ) -> None:
     """Settle one decision: executed, illegal, conflict or interrupted."""
     previous, requested = npc.activity, decision.action
@@ -105,8 +110,30 @@ def _resolve(
         reason=reason,
         thought=decision.reason,
         call_id=decision.call_id,
+        intention_id=executed.intention_id,
+        dropped=dropped,
     )
+    if outcome == "conflict":
+        _remember_conflict(sim, npc, requested, reason)
     _apply(sim, tick, npc, executed, silent=outcome != "executed")
+
+
+def _drop_unknown_intention(npc: NpcState, action: Action) -> dict[str, int]:
+    """A wrong intention id does not invalidate the action itself."""
+    known = {intention.id for intention in npc.active_intentions}
+    if action.intention_id is None or action.intention_id in known:
+        return {}
+    action.intention_id = None
+    return {"unknown_intention": 1}
+
+
+def _remember_conflict(
+    sim: Simulation, npc: NpcState, action: Action, reason: str | None
+) -> None:
+    """Without this, an NPC would not know why its attempt led to nothing."""
+    why = "busy with someone else" if reason == "target_busy" else "already gone"
+    target = sim.state.npcs[action.target].name
+    remember(sim, npc, "own_action", f"I looked for {target}, who was {why}.", npc.id)
 
 
 def _resume(npc: NpcState) -> Action:
@@ -131,7 +158,7 @@ def _apply(
     if action.type == "continue":
         return
     effect = execute(sim.state, npc, action)
-    start_activity(sim, npc, action.type, action.duration or 1)
+    start_activity(sim, npc, action.type, action.duration or 1, action.intention_id)
     if action.type == "talk_to":
         tick.meetings.append(Meeting(npc.id, action.target))
         tick.engaged |= {npc.id, action.target}

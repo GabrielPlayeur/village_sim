@@ -7,7 +7,8 @@ from pydantic import BaseModel
 from village.models.activity import Activity
 from village.models.content import PromptStyle
 from village.models.llm_io import Task
-from village.models.memory import MemoryEntry, Opinion
+from village.models.memory import MemoryEntry
+from village.models.social import Intention, Opinion, PlanSlot
 
 EventType = Literal[
     "run_started",
@@ -20,6 +21,7 @@ EventType = Literal[
     "utterance",
     "conversation_ended",
     "memory_added",
+    "reflect",
     "sleep_started",
     "run_ended",
 ]
@@ -73,6 +75,8 @@ class NpcSnapshot(BaseModel):
     activity: Activity | None
     memories: list[MemoryEntry]
     opinions: dict[str, Opinion]
+    intentions: list[Intention]
+    plan: list[PlanSlot]
 
 
 class Snapshot(BaseModel):

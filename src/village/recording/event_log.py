@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from village.models.records import Event, EventType, NpcSnapshot, Snapshot
+from village.models.social import AffinitySnapshot
 from village.world.clock import Clock
 from village.world.state import WorldState
 
@@ -46,10 +47,29 @@ def write_snapshot(run_dir: Path, state: WorldState, clock: Clock, tick: int) ->
                 activity=npc.activity,
                 memories=npc.memories.entries,
                 opinions=npc.opinions,
+                intentions=npc.intentions,
+                plan=npc.plan,
             )
             for npc in state.npcs.values()
         },
         location_items=state.location_items,
     )
     path = run_dir / "snapshots" / f"tick_{tick:05d}.json"
+    path.write_text(snapshot.model_dump_json(indent=2), encoding="utf-8")
+
+
+def write_affinity(run_dir: Path, state: WorldState, day: int) -> None:
+    """Save who likes whom, as one step of the social graph over time."""
+    npcs = state.npcs.values()
+    snapshot = AffinitySnapshot(
+        day=day,
+        affinity={
+            npc.id: {other: o.affinity for other, o in npc.opinions.items()}
+            for npc in npcs
+        },
+        notes={
+            npc.id: {other: o.note for other, o in npc.opinions.items()} for npc in npcs
+        },
+    )
+    path = run_dir / "snapshots" / f"affinity_day_{day:02d}.json"
     path.write_text(snapshot.model_dump_json(indent=2), encoding="utf-8")

@@ -7,8 +7,14 @@ from village.agents.prompts import render
 from village.llm.caller import LLMCaller
 from village.llm.client import LLMRequest
 from village.models.content import SimSettings
-from village.models.contexts import Context, DecideContext, SpeakContext
-from village.models.llm_io import Action, DecideOutput, SpeakOutput, output_schema
+from village.models.contexts import Context, DecideContext, ReflectContext, SpeakContext
+from village.models.llm_io import (
+    Action,
+    DecideOutput,
+    ReflectOutput,
+    SpeakOutput,
+    output_schema,
+)
 
 
 @dataclass
@@ -30,6 +36,15 @@ class Speech:
     valid: bool
 
 
+@dataclass
+class Reflection:
+    """A night's thoughts and the call they came from."""
+
+    output: ReflectOutput
+    call_id: str
+    valid: bool
+
+
 class Controller(Protocol):
     """Chooses for a batch of NPCs at once, so LLM calls can run concurrently."""
 
@@ -39,6 +54,10 @@ class Controller(Protocol):
 
     async def speak(self, contexts: list[SpeakContext]) -> list[Speech]:
         """One line per context, in the same order."""
+        ...
+
+    async def reflect(self, contexts: list[ReflectContext]) -> list[Reflection]:
+        """One reflection per context, in the same order."""
         ...
 
 
@@ -79,8 +98,22 @@ class LLMController:
             speeches.append(Speech(result.output, request.call_id, result.valid))
         return speeches
 
+    async def reflect(self, contexts: list[ReflectContext]) -> list[Reflection]:
+        """See Controller."""
+        requests = [
+            self._request("reflect", ctx, f"reflect-{ctx.clock.tick}-{ctx.card.id}")
+            for ctx in contexts
+        ]
+        reflections = []
+        for request, result in zip(requests, await self._caller.call(requests)):
+            assert isinstance(result.output, ReflectOutput)
+            reflections.append(Reflection(result.output, request.call_id, result.valid))
+        return reflections
+
     def _request(self, task: str, context: Context, call_id: str) -> LLMRequest:
-        style = self._settings.prompt_style
+        settings = self._settings
+        style = settings.prompt_style
+        is_reflect = task == "reflect"
         return LLMRequest(
             call_id=call_id,
             task=task,
@@ -90,7 +123,9 @@ class LLMController:
             context=context,
             messages=render(task, context, style),
             json_schema=output_schema(task),
-            temperature=self._settings.temperature,
-            max_tokens=self._settings.max_tokens,
+            temperature=settings.temperature,
+            max_tokens=settings.reflect_max_tokens
+            if is_reflect
+            else settings.max_tokens,
             seed=self._seed,
         )

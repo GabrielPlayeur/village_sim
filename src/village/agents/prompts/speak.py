@@ -3,6 +3,7 @@
 from village.agents.prompts.sections import (
     card_section,
     clock_line,
+    intentions_section,
     memories_section,
     named,
     person_line,
@@ -32,6 +33,7 @@ def render_speak(context: SpeakContext, style: PromptStyle) -> tuple[str, str]:
             f"{clock_line(context.clock)} You are at {named(context.location)}.",
             f"You are talking with {person_line(context.partner)}",
             memories_section(context.memories, context.clock),
+            intentions_section(context.intentions),
             _transcript(context),
             f"Lines left in this conversation, including yours: {context.turns_left}",
         ]

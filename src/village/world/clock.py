@@ -36,6 +36,12 @@ class Clock:
         """First tick of the next day."""
         return self.day(tick) * self.ticks_per_day
 
+    def period_start(self, day: int, period: str) -> int:
+        """First tick of a period of a given day."""
+        return (day - 1) * self.ticks_per_day + PERIODS.index(
+            period
+        ) * self.period_length
+
     def ticks_until_night(self, tick: int) -> int:
         """Ticks left before the night, or 0 at night."""
         return max(0, 3 * self.period_length - tick % self.ticks_per_day)
