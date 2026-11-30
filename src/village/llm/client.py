@@ -1,0 +1,46 @@
+"""The LLM client interface."""
+
+from typing import Any, Protocol
+
+from pydantic import BaseModel, SerializeAsAny
+
+from village.models.content import PromptStyle
+from village.models.llm_io import Task
+from village.models.records import Message
+
+
+class LLMRequest(BaseModel):
+    """One call to make. `context` is used by the mock and by the call log only."""
+
+    call_id: str
+    task: Task
+    npc: str
+    tick: int
+    prompt_style: PromptStyle
+    context: SerializeAsAny[BaseModel]
+    messages: list[Message]
+    json_schema: dict[str, Any]
+    temperature: float
+    max_tokens: int
+    seed: int
+    attempt: int = 0
+
+
+class LLMResponse(BaseModel):
+    """What the backend returned. `error` is set when the call itself failed."""
+
+    text: str = ""
+    error: str | None = None
+    latency_s: float = 0.0
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+
+
+class LLMClient(Protocol):
+    """Anything that can answer a batch of requests."""
+
+    model: str
+
+    async def complete(self, requests: list[LLMRequest]) -> list[LLMResponse]:
+        """Answer all requests concurrently, in order. Must not raise on one failure."""
+        ...

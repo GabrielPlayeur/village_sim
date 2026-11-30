@@ -1,0 +1,55 @@
+"""events.jsonl and world snapshots."""
+
+from pathlib import Path
+from typing import Any
+
+from village.models.records import Event, EventType, NpcSnapshot, Snapshot
+from village.world.clock import Clock
+from village.world.state import WorldState
+
+
+class EventLog:
+    """Writes events as they happen and keeps them in memory for the summary."""
+
+    def __init__(self, run_dir: Path) -> None:
+        self._path = run_dir / "events.jsonl"
+        self._file = self._path.open("w", encoding="utf-8")
+        self.events: list[Event] = []
+
+    def emit(
+        self, tick: int, type: EventType, actors: list[str], **payload: Any
+    ) -> Event:
+        """Append one event."""
+        event = Event(
+            seq=len(self.events), tick=tick, type=type, actors=actors, payload=payload
+        )
+        self.events.append(event)
+        self._file.write(event.model_dump_json() + "\n")
+        self._file.flush()
+        return event
+
+    def close(self) -> None:
+        """Close the file."""
+        self._file.close()
+
+
+def write_snapshot(run_dir: Path, state: WorldState, clock: Clock, tick: int) -> None:
+    """Save the full world state, so the viewer can jump without replaying."""
+    snapshot = Snapshot(
+        tick=tick,
+        day=clock.day(tick),
+        time_of_day=clock.time_of_day(tick),
+        npcs={
+            npc.id: NpcSnapshot(
+                location=npc.location,
+                inventory=npc.inventory,
+                activity=npc.activity,
+                memories=npc.memories.entries,
+                opinions=npc.opinions,
+            )
+            for npc in state.npcs.values()
+        },
+        location_items=state.location_items,
+    )
+    path = run_dir / "snapshots" / f"tick_{tick:05d}.json"
+    path.write_text(snapshot.model_dump_json(indent=2), encoding="utf-8")

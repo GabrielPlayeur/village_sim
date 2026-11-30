@@ -1,0 +1,5 @@
+name: smoke
+description: A short run to check that the engine works.
+seed: 1
+days: 2
+cast: [mara, aldric, tom, greta]

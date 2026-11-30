@@ -1,0 +1,96 @@
+"""The "state -> action" interface. A HumanController can implement it later."""
+
+from dataclasses import dataclass
+from typing import Protocol
+
+from village.agents.prompts import render
+from village.llm.caller import LLMCaller
+from village.llm.client import LLMRequest
+from village.models.content import SimSettings
+from village.models.contexts import Context, DecideContext, SpeakContext
+from village.models.llm_io import Action, DecideOutput, SpeakOutput, output_schema
+
+
+@dataclass
+class Decision:
+    """A chosen action and the call it came from."""
+
+    action: Action
+    reason: str
+    call_id: str
+    valid: bool
+
+
+@dataclass
+class Speech:
+    """A spoken line and the call it came from."""
+
+    output: SpeakOutput
+    call_id: str
+    valid: bool
+
+
+class Controller(Protocol):
+    """Chooses for a batch of NPCs at once, so LLM calls can run concurrently."""
+
+    async def decide(self, contexts: list[DecideContext]) -> list[Decision]:
+        """One decision per context, in the same order."""
+        ...
+
+    async def speak(self, contexts: list[SpeakContext]) -> list[Speech]:
+        """One line per context, in the same order."""
+        ...
+
+
+class LLMController:
+    """Controller backed by an LLM."""
+
+    def __init__(self, caller: LLMCaller, settings: SimSettings, seed: int) -> None:
+        self._caller = caller
+        self._settings = settings
+        self._seed = seed
+
+    async def decide(self, contexts: list[DecideContext]) -> list[Decision]:
+        """See Controller."""
+        requests = [
+            self._request("decide", ctx, f"decide-{ctx.clock.tick}-{ctx.card.id}")
+            for ctx in contexts
+        ]
+        decisions = []
+        for request, result in zip(requests, await self._caller.call(requests)):
+            assert isinstance(result.output, DecideOutput)
+            action, reason = result.output.action, result.output.reason
+            decisions.append(Decision(action, reason, request.call_id, result.valid))
+        return decisions
+
+    async def speak(self, contexts: list[SpeakContext]) -> list[Speech]:
+        """See Controller."""
+        requests = [
+            self._request(
+                "speak",
+                ctx,
+                f"speak-{ctx.clock.tick}-{ctx.card.id}-{len(ctx.transcript) + 1}",
+            )
+            for ctx in contexts
+        ]
+        speeches = []
+        for request, result in zip(requests, await self._caller.call(requests)):
+            assert isinstance(result.output, SpeakOutput)
+            speeches.append(Speech(result.output, request.call_id, result.valid))
+        return speeches
+
+    def _request(self, task: str, context: Context, call_id: str) -> LLMRequest:
+        style = self._settings.prompt_style
+        return LLMRequest(
+            call_id=call_id,
+            task=task,
+            npc=context.card.id,
+            tick=context.clock.tick,
+            prompt_style=style,
+            context=context,
+            messages=render(task, context, style),
+            json_schema=output_schema(task),
+            temperature=self._settings.temperature,
+            max_tokens=self._settings.max_tokens,
+            seed=self._seed,
+        )
