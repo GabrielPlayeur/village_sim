@@ -5,11 +5,16 @@ from pathlib import Path
 from typing import Any
 
 from village.agents.controller import LLMController
+from village.agents.embedding import load_relevance
+from village.agents.retrieval import keyword_overlap
+from village.errors import RunStopped
+from village.llm.budget import Budget
 from village.llm.caller import LLMCaller
 from village.llm.client import LLMClient
 from village.models.content import ResolvedConfig
 from village.recording.call_log import CallLog
 from village.recording.event_log import EventLog, write_affinity, write_snapshot
+from village.recording.resume import KnownLogs
 from village.recording.summary import build_summary
 from village.sim.activities import finish_due_activities
 from village.sim.conversation import run_conversations
@@ -22,25 +27,40 @@ from village.world.state import WorldState, initial_state
 
 
 async def run_simulation(
-    config: ResolvedConfig, clients: dict[str, LLMClient], run_dir: Path
+    config: ResolvedConfig,
+    clients: dict[str, LLMClient],
+    run_dir: Path,
+    budget: Budget | None = None,
+    known: KnownLogs | None = None,
 ) -> dict:
-    """Run a whole scenario, write all logs into run_dir and return the summary."""
+    """Run a whole scenario, write all logs into run_dir and return the summary.
+
+    `known` holds the logs of an interrupted run to resume.
+    """
     settings, seed = config.scenario.settings, config.scenario.seed
-    events, calls = EventLog(run_dir), CallLog(run_dir)
+    budget, known = budget or Budget(), known or KnownLogs()
+    embedding = load_relevance(settings.retrieval)
+    events, calls = EventLog(run_dir, known.events), CallLog(run_dir, known.calls)
     sim = Simulation(
         config=config,
-        state=initial_state(config),
-        controller=LLMController(LLMCaller(clients, calls), settings, seed),
+        state=initial_state(config, embedding or keyword_overlap),
+        controller=LLMController(LLMCaller(clients, calls, budget), settings, seed),
         events=events,
         run_dir=run_dir,
+        embedding=embedding,
     )
     try:
         await run_ticks(sim)
+    except RunStopped as stop:
+        why = type(stop).__name__
+        events.emit(sim.tick, "run_stopped", [], why=why, detail=str(stop))
+        raise
     finally:
         # Written even after a crash, so a partial run can still be analysed.
         events.close()
         calls.close()
         summary = build_summary(events.events, calls.records)
+        summary["usage"] = budget.report()
         (run_dir / "summary.json").write_text(
             json.dumps(summary, indent=2), encoding="utf-8"
         )

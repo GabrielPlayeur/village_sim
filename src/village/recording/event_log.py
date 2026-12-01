@@ -3,17 +3,22 @@
 from pathlib import Path
 from typing import Any
 
+from village.errors import ReplayMismatch
 from village.models.records import Event, EventType, NpcSnapshot, Snapshot
 from village.models.social import AffinitySnapshot
 from village.world.state import WorldState
 
 
 class EventLog:
-    """Writes events as they happen and keeps them in memory for the summary."""
+    """Writes events as they happen and keeps them in memory for the summary.
 
-    def __init__(self, run_dir: Path) -> None:
-        self._path = run_dir / "events.jsonl"
-        self._file = self._path.open("w", encoding="utf-8")
+    A resumed run passes the lines it already wrote: they must happen again in the same
+    way, and are not written twice.
+    """
+
+    def __init__(self, run_dir: Path, known: list[str] | None = None) -> None:
+        self._file = (run_dir / "events.jsonl").open("a", encoding="utf-8")
+        self._known = known or []
         self.events: list[Event] = []
 
     def emit(
@@ -24,8 +29,14 @@ class EventLog:
             seq=len(self.events), tick=tick, type=type, actors=actors, payload=payload
         )
         self.events.append(event)
-        self._file.write(event.model_dump_json() + "\n")
-        self._file.flush()
+        line = event.model_dump_json()
+        if event.seq >= len(self._known):
+            self._file.write(line + "\n")
+            self._file.flush()
+        elif line != self._known[event.seq]:
+            raise ReplayMismatch(
+                f"event {event.seq} ({type}) is not the same as before"
+            )
         return event
 
     def close(self) -> None:

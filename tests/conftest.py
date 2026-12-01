@@ -8,7 +8,9 @@ import pytest
 from village.agents.controller import Decision, Reflection, Speech
 from village.config import load_config
 from village.models.llm_io import Action, ReflectOutput, SpeakOutput
+from village.models.options import BudgetLimits, ModelChoice, RunOptions
 from village.recording.event_log import EventLog
+from village.run import TASKS
 from village.sim.engine import run_tick
 from village.sim.simulation import Simulation
 from village.world.state import initial_state
@@ -16,6 +18,18 @@ from village.world.state import initial_state
 CONFIG = Path(__file__).parent.parent / "config"
 SMOKE = CONFIG / "scenarios" / "smoke.yaml"
 TEST_VILLAGE = Path(__file__).parent / "village.yaml"
+
+
+def mock_options(**limits) -> RunOptions:
+    """Every task answered by the mock."""
+    mock = ModelChoice(backend="mock", model="mock", base_url=None)
+    return RunOptions(
+        tasks=dict.fromkeys(TASKS, mock),
+        json_mode="schema",
+        extra_body=None,
+        max_retries=0,
+        limits=BudgetLimits(**limits),
+    )
 
 
 class ScriptedController:

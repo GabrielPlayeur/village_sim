@@ -4,7 +4,7 @@ import asyncio
 import json
 
 import pytest
-from conftest import SMOKE, TEST_VILLAGE
+from conftest import SMOKE, TEST_VILLAGE, mock_options
 
 from village.agents.prompts import render
 from village.config import load_config
@@ -20,7 +20,7 @@ def _run(root, seed=1, style="full"):
     config = load_config(SMOKE, TEST_VILLAGE)
     config.scenario.seed = seed
     config.scenario.settings.prompt_style = style
-    run_dir = create_run_dir(root, config, "mock")
+    run_dir = create_run_dir(root, config, mock_options())
     mock = MockLLM()
     asyncio.run(run_simulation(config, dict.fromkeys(TASKS, mock), run_dir))
     return run_dir
@@ -119,6 +119,7 @@ def test_command_line(tmp_path, capsys):
     names = {path.name for path in run_dir.iterdir()}
     assert names == {
         "config.json",
+        "run.json",
         "events.jsonl",
         "calls.jsonl",
         "summary.json",

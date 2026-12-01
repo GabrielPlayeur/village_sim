@@ -126,7 +126,8 @@ def _memories(
     pool: list[MemoryEntry],
 ) -> list[MemoryEntry]:
     """Best memories, in chronological order because prompts read better that way."""
-    best = {m.id for m in retrieve(pool, query, state.tick, settings.retrieval)}
+    ranked = retrieve(pool, query, state.tick, settings.retrieval, state.relevance)
+    best = {memory.id for memory in ranked}
     return [memory for memory in pool if memory.id in best]
 
 

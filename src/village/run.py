@@ -7,29 +7,46 @@ from pathlib import Path
 from typing import get_args
 
 from village.config import load_config
-from village.llm.build import BACKENDS, add_model_options, api_key, build_client
-from village.llm.caller import BackendDown
-from village.llm.client import LLMClient
+from village.errors import ReplayMismatch, RunStopped
+from village.llm.budget import Budget
+from village.llm.build import add_model_options, build_clients
 from village.models.content import PromptStyle, ResolvedConfig
 from village.models.llm_io import Task
+from village.models.options import Backend, BudgetLimits, ModelChoice, RunOptions
 from village.recording.report import format_summary
-from village.recording.run_dir import create_run_dir
+from village.recording.resume import KnownLogs, recover_logs
+from village.recording.run_dir import create_run_dir, load_run_dir
 from village.sim.engine import run_simulation
 
 TASKS = get_args(Task)
+BACKENDS = get_args(Backend)
 
 
 def build_parser() -> argparse.ArgumentParser:
     """All command line options."""
     parser = argparse.ArgumentParser(description="Run a village simulation.")
-    parser.add_argument("--scenario", type=Path, required=True)
+    parser.add_argument("--scenario", type=Path)
+    parser.add_argument(
+        "--resume",
+        type=Path,
+        metavar="RUN_DIR",
+        help="continue an interrupted run; only the limits may change",
+    )
     parser.add_argument("--village", type=Path, help="override the village file")
     parser.add_argument("--days", type=int, help="override the scenario length")
     parser.add_argument("--seed", type=int, help="override the scenario seed")
     parser.add_argument("--prompt-style", choices=get_args(PromptStyle))
+    parser.add_argument(
+        "--embeddings", action="store_true", help="retrieve memories by meaning"
+    )
     parser.add_argument("--runs-dir", type=Path, default=Path("runs"))
     parser.add_argument("--backend", choices=BACKENDS, default="mock")
     add_model_options(parser)
+    limits = parser.add_argument_group("limits, checked before every batch of calls")
+    limits.add_argument("--max-cost-usd", type=float)
+    limits.add_argument("--max-tokens-total", type=int)
+    limits.add_argument("--price-in", type=float, help="dollars per million tokens")
+    limits.add_argument("--price-out", type=float, help="dollars per million tokens")
     for task in TASKS:
         group = parser.add_argument_group(f"overrides for the {task} task")
         group.add_argument(f"--{task}-backend", choices=BACKENDS)
@@ -38,19 +55,39 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def build_clients(args: argparse.Namespace) -> dict[str, LLMClient]:
-    """One client per task; tasks with the same settings share a client."""
-    shared: dict[tuple, LLMClient] = {}
-    clients = {}
+def build_options(args: argparse.Namespace) -> RunOptions:
+    """What the command line says about models."""
+    tasks = {}
     for task in TASKS:
-        settings = tuple(
+        backend, model, base_url = (
             getattr(args, f"{task}_{name}") or getattr(args, name)
             for name in ("backend", "model", "base_url")
-        ) + (api_key(task),)
-        if settings not in shared:
-            shared[settings] = build_client(args, *settings)
-        clients[task] = shared[settings]
-    return clients
+        )
+        is_mock = backend == "mock"
+        tasks[task] = ModelChoice(
+            backend=backend,
+            model="mock" if is_mock else model,
+            base_url=None if is_mock else base_url,
+        )
+    return RunOptions(
+        tasks=tasks,
+        json_mode=args.json_mode,
+        extra_body=args.extra_body,
+        max_retries=args.max_retries,
+        limits=build_limits(args, BudgetLimits()),
+    )
+
+
+def build_limits(args: argparse.Namespace, saved: BudgetLimits) -> BudgetLimits:
+    """Limits of the command line; the others keep their saved value."""
+    given = {
+        "price_in": args.price_in,
+        "price_out": args.price_out,
+        "max_cost_usd": args.max_cost_usd,
+        "max_tokens": args.max_tokens_total,
+    }
+    given = {name: value for name, value in given.items() if value is not None}
+    return BudgetLimits.model_validate(saved.model_dump() | given)
 
 
 def apply_overrides(config: ResolvedConfig, args: argparse.Namespace) -> None:
@@ -61,23 +98,55 @@ def apply_overrides(config: ResolvedConfig, args: argparse.Namespace) -> None:
         config.scenario.seed = args.seed
     if args.prompt_style is not None:
         config.scenario.settings.prompt_style = args.prompt_style
+    if args.embeddings:
+        config.scenario.settings.retrieval.relevance = "embedding"
+
+
+def start(
+    args: argparse.Namespace,
+) -> tuple[ResolvedConfig, RunOptions, Path, KnownLogs]:
+    """Prepare a new run."""
+    config = load_config(args.scenario, args.village)
+    apply_overrides(config, args)
+    options = build_options(args)
+    build_clients(options)  # complains about missing options before creating a folder
+    run_dir = create_run_dir(args.runs_dir, config, options)
+    return config, options, run_dir, KnownLogs()
+
+
+def resume(
+    args: argparse.Namespace,
+) -> tuple[ResolvedConfig, RunOptions, Path, KnownLogs]:
+    """Prepare an interrupted run to go on."""
+    config, options = load_run_dir(args.resume)
+    options.limits = build_limits(args, options.limits)
+    return config, options, args.resume, recover_logs(args.resume)
 
 
 def main(argv: list[str] | None = None) -> None:
     """Run one simulation and print its summary."""
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if (args.scenario is None) == (args.resume is None):
+        parser.error("give either --scenario or --resume")
     try:
-        config = load_config(args.scenario, args.village)
-    except ValueError as error:
+        config, options, run_dir, known = (resume if args.resume else start)(args)
+    except (ValueError, FileNotFoundError) as error:
         sys.exit(str(error))
-    apply_overrides(config, args)
-    clients = build_clients(args)
-    models = sorted({client.model for client in clients.values()})
-    run_dir = create_run_dir(args.runs_dir, config, "+".join(models))
+    clients, budget = build_clients(options), Budget(options.limits)
     try:
-        summary = asyncio.run(run_simulation(config, clients, run_dir))
-    except BackendDown as error:
-        sys.exit(f"Aborted, partial logs in {run_dir}: {error}")
+        summary = asyncio.run(run_simulation(config, clients, run_dir, budget, known))
+    except RunStopped as stop:
+        sys.exit(
+            f"Stopped ({type(stop).__name__}): {stop}\n"
+            f"Continue with: python -m village.run --resume {run_dir}"
+        )
+    except ReplayMismatch as error:
+        sys.exit(
+            f"Cannot resume {run_dir}: {error}.\nThe code or the files changed since "
+            "the run started. Nothing was lost. If only events.jsonl is damaged, delete "
+            "it: it will be rebuilt from calls.jsonl."
+        )
     print(format_summary(summary))
     print(f"Logs: {run_dir}")
 

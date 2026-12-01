@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from village.agents.controller import Controller
+from village.agents.embedding import EmbeddingRelevance
 from village.models.content import ResolvedConfig, SimSettings
 from village.recording.event_log import EventLog
 from village.world.clock import Clock
@@ -19,6 +20,7 @@ class Simulation:
     controller: Controller
     events: EventLog
     run_dir: Path
+    embedding: EmbeddingRelevance | None = None  # None: keywords
 
     @property
     def settings(self) -> SimSettings:

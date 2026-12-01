@@ -1,4 +1,4 @@
-"""Command line options that choose a model, shared by the run and the scripts."""
+"""Turn command line options into model clients, for the run and the scripts."""
 
 import argparse
 import json
@@ -8,9 +8,8 @@ from typing import get_args
 
 from village.llm.client import LLMClient
 from village.llm.mock import MockLLM
-from village.llm.openai_compat import JsonMode, OpenAICompatClient
-
-BACKENDS = ("mock", "openai")
+from village.llm.openai_compat import OpenAICompatClient
+from village.models.options import JsonMode, ModelChoice, RunOptions
 
 
 def add_model_options(parser: argparse.ArgumentParser) -> None:
@@ -19,22 +18,39 @@ def add_model_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--base-url", default=os.environ.get("VILLAGE_BASE_URL"))
     parser.add_argument("--json-mode", choices=get_args(JsonMode), default="schema")
     parser.add_argument("--extra-body", type=json.loads, help="JSON added to API calls")
+    parser.add_argument(
+        "--max-retries", type=int, default=8, help="per API call, with growing waits"
+    )
+
+
+def build_clients(options: RunOptions) -> dict[str, LLMClient]:
+    """One client per task; tasks with the same settings share a client."""
+    shared: dict[tuple, LLMClient] = {}
+    clients = {}
+    for task, choice in options.tasks.items():
+        key = api_key(task)
+        settings = (choice.backend, choice.model, choice.base_url, key)
+        if settings not in shared:
+            shared[settings] = build_client(choice, options, key)
+        clients[task] = shared[settings]
+    return clients
 
 
 def build_client(
-    args: argparse.Namespace,
-    backend: str,
-    model: str | None,
-    base_url: str | None,
-    key: str | None,
+    choice: ModelChoice, options: RunOptions | argparse.Namespace, key: str | None
 ) -> LLMClient:
-    """A client for one backend, or exit with an explanation."""
-    if backend == "mock":
+    """A client for one model, or exit with an explanation."""
+    if choice.backend == "mock":
         return MockLLM()
-    if not model:
+    if not choice.model:
         sys.exit("--model (or VILLAGE_MODEL) is required to call an API")
     return OpenAICompatClient(
-        model, base_url, key, json_mode=args.json_mode, extra_body=args.extra_body
+        choice.model,
+        choice.base_url,
+        key,
+        json_mode=options.json_mode,
+        extra_body=options.extra_body,
+        max_retries=options.max_retries,
     )
 
 

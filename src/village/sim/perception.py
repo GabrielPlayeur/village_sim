@@ -24,6 +24,8 @@ def remember(
     entry, is_new = npc.memories.add(
         sim.tick, kind, content, source, importance, **links
     )
+    if is_new and sim.embedding is not None:
+        sim.embedding.index(content)
     event = "memory_added" if is_new else "memory_refreshed"
     sim.events.emit(sim.tick, event, [npc.id], memory=entry.model_dump())
     if is_new and entry.importance >= sim.settings.interrupt_importance:

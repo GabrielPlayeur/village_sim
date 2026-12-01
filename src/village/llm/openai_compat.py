@@ -1,14 +1,22 @@
 """Client for any OpenAI-compatible API (vLLM, DeepSeek, Qwen, ...)."""
 
 import asyncio
+import random
 import time
-from typing import Any, Literal
+from typing import Any
 
-from openai import AsyncOpenAI, OpenAIError
+from openai import APIConnectionError, APIStatusError, AsyncOpenAI, OpenAIError
 
 from village.llm.client import LLMRequest, LLMResponse
+from village.models.options import JsonMode
 
-JsonMode = Literal["schema", "object", "none"]
+TIMEOUT_S = 120
+FIRST_DELAY_S = 1.0
+MAX_DELAY_S = 60.0
+MAX_RETRY_AFTER_S = 300.0
+RETRYABLE_STATUS = (408, 409, 429)  # and 5xx
+# Wrong key, no credit, forbidden, unknown model: asking again cannot help.
+FATAL_STATUS = (401, 402, 403, 404)
 
 
 class OpenAICompatClient:
@@ -25,37 +33,50 @@ class OpenAICompatClient:
         api_key: str | None = None,
         json_mode: JsonMode = "schema",
         extra_body: dict[str, Any] | None = None,
+        max_retries: int = 8,
         max_concurrency: int = 32,
     ) -> None:
         self.model = model
         self._json_mode = json_mode
         self._extra_body = extra_body
+        self._max_retries = max_retries
         self._slots = asyncio.Semaphore(max_concurrency)
-        # vLLM needs no key, but the SDK refuses to start without one.
-        self._client = AsyncOpenAI(base_url=base_url, api_key=api_key or "EMPTY")
+        self._client = AsyncOpenAI(
+            base_url=base_url,
+            # vLLM needs no key, but the SDK refuses to start without one.
+            api_key=api_key or "EMPTY",
+            timeout=TIMEOUT_S,
+            max_retries=0,  # we do it ourselves, with longer waits
+        )
 
     async def complete(self, requests: list[LLMRequest]) -> list[LLMResponse]:
         """Answer all requests, turning API failures into error responses."""
         return list(await asyncio.gather(*[self._one(request) for request in requests]))
 
     async def _one(self, request: LLMRequest) -> LLMResponse:
+        """One request, with exponential backoff."""
         async with self._slots:
-            start = time.perf_counter()
-            try:
-                reply = await self._client.chat.completions.create(
-                    **self._arguments(request)
-                )
-            except OpenAIError as error:
-                latency = time.perf_counter() - start
-                return LLMResponse(
-                    error=f"{type(error).__name__}: {error}", latency_s=latency
-                )
+            for retry in range(self._max_retries + 1):
+                try:
+                    return await self._send(request)
+                except OpenAIError as error:
+                    failure = error
+                if not _is_retryable(failure):
+                    return _failed(failure, must_stop=_is_fatal(failure))
+                if retry < self._max_retries:
+                    await asyncio.sleep(_delay(retry, failure))
+        return _failed(failure, must_stop=True)
+
+    async def _send(self, request: LLMRequest) -> LLMResponse:
+        start = time.perf_counter()
+        reply = await self._client.chat.completions.create(**self._arguments(request))
         usage = reply.usage
         return LLMResponse(
             text=(reply.choices[0].message.content or "") if reply.choices else "",
             latency_s=time.perf_counter() - start,
             prompt_tokens=usage.prompt_tokens if usage else None,
             completion_tokens=usage.completion_tokens if usage else None,
+            served_model=reply.model,
         )
 
     def _arguments(self, request: LLMRequest) -> dict[str, Any]:
@@ -80,3 +101,37 @@ class OpenAICompatClient:
         if self._extra_body:
             arguments["extra_body"] = self._extra_body
         return arguments
+
+
+def _failed(error: OpenAIError, must_stop: bool) -> LLMResponse:
+    return LLMResponse(error=f"{type(error).__name__}: {error}", must_stop=must_stop)
+
+
+def _is_retryable(error: OpenAIError) -> bool:
+    if isinstance(error, APIConnectionError):  # timeouts included
+        return True
+    return (
+        isinstance(error, APIStatusError)
+        and (error.status_code in RETRYABLE_STATUS or error.status_code >= 500)
+        and not _is_out_of_credit(error)
+    )
+
+
+def _is_fatal(error: OpenAIError) -> bool:
+    return isinstance(error, APIStatusError) and (
+        error.status_code in FATAL_STATUS or _is_out_of_credit(error)
+    )
+
+
+def _is_out_of_credit(error: APIStatusError) -> bool:
+    """Some providers say so with the status of a rate limit."""
+    return error.code == "insufficient_quota"
+
+
+def _delay(retry: int, error: OpenAIError) -> float:
+    """Seconds to wait: what the server asks for, else 1, 2, 4... with some jitter."""
+    if isinstance(error, APIStatusError):
+        asked = error.response.headers.get("retry-after", "")
+        if asked.isdigit():
+            return min(float(asked), MAX_RETRY_AFTER_S)
+    return min(FIRST_DELAY_S * 2**retry, MAX_DELAY_S) * random.uniform(0.75, 1.25)

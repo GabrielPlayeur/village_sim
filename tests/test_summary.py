@@ -3,7 +3,7 @@
 import asyncio
 import json
 
-from conftest import SMOKE, TEST_VILLAGE
+from conftest import SMOKE, TEST_VILLAGE, mock_options
 
 from village.config import load_config
 from village.llm.mock import MockLLM
@@ -155,7 +155,7 @@ def test_rumor_metrics():
 
 def test_summary_contains_every_metric(tmp_path):
     config = load_config(SMOKE, TEST_VILLAGE)
-    run_dir = create_run_dir(tmp_path, config, "mock")
+    run_dir = create_run_dir(tmp_path, config, mock_options())
     clients = dict.fromkeys(TASKS, MockLLM())
     asyncio.run(run_simulation(config, clients, run_dir))
     summary = json.loads((run_dir / "summary.json").read_text())
@@ -186,7 +186,7 @@ def test_no_seed_means_no_seeded_or_exposed_outcome(tmp_path):
     """Ground truth for the three buckets: without a god, everything is emergent."""
     config = load_config(SMOKE, TEST_VILLAGE)
     config.scenario.interventions = []
-    run_dir = create_run_dir(tmp_path, config, "mock")
+    run_dir = create_run_dir(tmp_path, config, mock_options())
     clients = dict.fromkeys(TASKS, MockLLM())
     summary = asyncio.run(run_simulation(config, clients, run_dir))
     origins = summary["intentions"]["by_origin"]

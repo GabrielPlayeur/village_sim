@@ -27,13 +27,18 @@ class LLMRequest(BaseModel):
 
 
 class LLMResponse(BaseModel):
-    """What the backend returned. `error` is set when the call itself failed."""
+    """What the backend returned. `error` is set when the call itself failed.
+
+    `must_stop` means that going on is pointless for now (no network, no credit...).
+    """
 
     text: str = ""
     error: str | None = None
+    must_stop: bool = False
     latency_s: float = 0.0
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
+    served_model: str | None = None  # the exact name the backend reported
 
 
 class LLMClient(Protocol):

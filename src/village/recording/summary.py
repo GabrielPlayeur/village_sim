@@ -21,6 +21,8 @@ def build_summary(events: list[Event], calls: list[CallRecord]) -> dict[str, Any
     actions = [event for event in events if event.type == "action"]
     ended = [event for event in events if event.type == "conversation_ended"]
     return {
+        "status": _status(events),
+        "models": _models(calls),
         "ticks_run": sum(event.type == "tick_started" for event in events),
         "llm_calls": dict(Counter(call.task for call in calls)),
         "decide_calls": decide_metrics(events),
@@ -92,6 +94,21 @@ def invalid_references(events: list[Event]) -> dict[str, dict[str, int]]:
             counter = result.setdefault(tasks[event.type], Counter())
             counter.update(event.payload["dropped"])
     return {task: dict(counter) for task, counter in result.items()}
+
+
+def _status(events: list[Event]) -> str:
+    """Is the run finished, stopped (by its budget or backend) or crashed?"""
+    last = events[-1].type if events else None
+    return {"run_ended": "finished", "run_stopped": "stopped"}.get(last, "crashed")
+
+
+def _models(calls: list[CallRecord]) -> dict[str, list[str]]:
+    """The exact models that answered each task."""
+    result: dict[str, set[str]] = {}
+    for call in calls:
+        name = call.served_model or call.model
+        result.setdefault(call.task, set()).add(name)
+    return {task: sorted(names) for task, names in result.items()}
 
 
 def _reasons(actions: list[Event], outcome: str) -> dict[str, int]:

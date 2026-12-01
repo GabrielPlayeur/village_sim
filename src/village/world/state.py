@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass, field
 
 from village.agents.memory import MemoryStore
+from village.agents.retrieval import RelevanceFn, keyword_overlap
 from village.agents.rumors import RumorBook
 from village.models.activity import Activity, Trigger
 from village.models.content import ResolvedConfig, World
@@ -70,6 +71,7 @@ class WorldState:
     npcs: dict[str, NpcState]
     rumors: RumorBook = field(default_factory=RumorBook)
     tick: int = 0
+    relevance: RelevanceFn = keyword_overlap  # how memories are matched to a moment
 
     def at(self, location: str, exclude: tuple[str, ...] = ()) -> list[NpcState]:
         """NPCs at a location, in cast order."""
@@ -84,7 +86,9 @@ class WorldState:
         return next(loc.name for loc in self.world.locations if loc.id == location)
 
 
-def initial_state(config: ResolvedConfig) -> WorldState:
+def initial_state(
+    config: ResolvedConfig, relevance: RelevanceFn = keyword_overlap
+) -> WorldState:
     """Build the state at tick 0."""
     roles = {slot: role for role in config.roles for slot in role.slots}
     npcs = {
@@ -96,6 +100,7 @@ def initial_state(config: ResolvedConfig) -> WorldState:
         graph=LocationGraph(config.world),
         clock=Clock(config.scenario.settings.ticks_per_day),
         npcs=npcs,
+        relevance=relevance,
     )
 
 

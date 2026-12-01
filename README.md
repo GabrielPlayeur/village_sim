@@ -41,6 +41,27 @@ python -m village.run --scenario config/scenarios/smoke.yaml --backend openai \
   different model for one task. Per-task keys: `VILLAGE_DECIDE_API_KEY`, `VILLAGE_SPEAK_API_KEY`,
   `VILLAGE_REFLECT_API_KEY`.
 
+### Limits, failures and resuming
+
+```
+python -m village.run --scenario ... --backend openai --model ... \
+    --max-cost-usd 2 --price-in 0.5 --price-out 2      # example prices, dollars per million tokens
+python -m village.run --resume runs/<run folder>           # continue an interrupted run
+```
+
+- `--max-cost-usd` needs both prices; `--max-tokens-total` does not. Limits are checked before
+  each batch of calls, so a run may exceed them by one batch. With several models, give the
+  highest prices. Discounts for cached tokens are ignored, so the estimate is on the safe side.
+- Rate limits, timeouts, network errors and server errors are retried with growing waits
+  (`--max-retries`, 8 by default). If that fails, or if the key, the credit or the model name is
+  wrong, the run stops. It never writes fallbacks because of a network problem.
+- A run that was stopped, crashed or killed can be resumed. No logged call is made again. Give
+  `--max-cost-usd` again to raise the limit: what was already spent still counts. Do not change the
+  code or the files of the run in between: a mismatch is detected and reported. Never resume a run
+  that is still going.
+- `--embeddings` retrieves memories by meaning instead of keywords
+  (`pip install -e ".[embeddings]"`; the model is downloaded at the first use).
+
 ## Villages
 
 A run needs a scenario and a village: who fills each slot, in which house, and who likes whom.
@@ -78,6 +99,7 @@ Each run creates `runs/<timestamp>_<scenario>_<model>_<seed>/`:
 | File | Content |
 |---|---|
 | `config.json` | the resolved configuration |
+| `run.json` | models, URLs, options and limits (never API keys) |
 | `events.jsonl` | everything that happened, one event per line (for the viewer) |
 | `calls.jsonl` | every LLM call with its context, prompt and output (for the dataset) |
 | `snapshots/` | the full world state every few ticks, and the affinity matrix every night |

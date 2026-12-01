@@ -11,7 +11,9 @@ import pytest
 from village.agents.contexts import decide_context
 from village.agents.controller import LLMController
 from village.agents.prompts import render
-from village.llm.caller import BackendDown, LLMCaller
+from village.errors import BackendDown
+from village.llm import openai_compat
+from village.llm.caller import LLMCaller
 from village.llm.client import LLMResponse
 from village.llm.openai_compat import OpenAICompatClient
 from village.llm.parsing import parse_output
@@ -115,18 +117,28 @@ def test_dead_backend_stops_the_run(sim, tmp_path):
         _decide(sim, tmp_path, client, times=3)
 
 
+ERROR = {"error": {"message": "no"}}
+
+
 @contextmanager
-def _server(status, body):
-    """A local API that always gives the same answer; yields its URL and the requests."""
+def _server(status, body, before=(), headers=()):
+    """A local API that always gives the same answer; yields its URL and the requests.
+
+    `before` lists the statuses of the first answers, which are errors.
+    """
     sent = []
+    pending = list(before)
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
             sent.append(
                 json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             )
-            reply = json.dumps(body).encode()
-            self.send_response(status)
+            code = pending.pop(0) if pending else status
+            reply = json.dumps(body if code == 200 else ERROR).encode()
+            self.send_response(code)
+            for name, value in headers:
+                self.send_header(name, value)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(reply)))
             self.end_headers()
@@ -148,7 +160,7 @@ COMPLETION = {
     "id": "1",
     "object": "chat.completion",
     "created": 0,
-    "model": "m",
+    "model": "m-2026-01-01",
     "choices": [
         {
             "index": 0,
@@ -172,14 +184,89 @@ def test_openai_client_request_and_reply(sim, tmp_path, mode, expected):
         decision, record = _decide(sim, tmp_path, client)
     assert decision.valid
     assert (record.prompt_tokens, record.completion_tokens) == (11, 7)
+    assert (record.model, record.served_model) == ("m", "m-2026-01-01")
     assert sent[0]["enable_thinking"] is False
     assert sent[0].get("response_format", {}).get("type") == expected
 
 
 def test_openai_client_turns_failures_into_error_responses(sim, tmp_path):
-    with _server(400, {"error": {"message": "no"}}) as (url, _):
+    with _server(400, ERROR) as (url, sent):
         _, record = _decide(sim, tmp_path, OpenAICompatClient("m", url))
     assert not record.valid and record.errors == ["backend_error"] * 2
+    assert len(sent) == 2  # no backoff: the request itself is bad
+
+
+@pytest.fixture
+def waits(monkeypatch):
+    """Delays asked for, without waiting."""
+    delays = []
+
+    async def no_sleep(delay):
+        delays.append(delay)
+
+    monkeypatch.setattr(openai_compat.asyncio, "sleep", no_sleep)
+    return delays
+
+
+def test_backoff_then_success(sim, tmp_path, waits):
+    with _server(200, COMPLETION, before=[429, 500, 503, 408]) as (url, sent):
+        _, record = _decide(sim, tmp_path, OpenAICompatClient("m", url))
+    assert record.valid and record.errors == [] and len(sent) == 5
+    for delay, expected in zip(waits, (1, 2, 4, 8), strict=True):
+        assert 0.75 * expected <= delay <= 1.25 * expected
+
+
+def test_the_wait_is_bounded(waits, sim, tmp_path):
+    with _server(200, COMPLETION, before=[429] * 10) as (url, _):
+        _decide(sim, tmp_path, OpenAICompatClient("m", url, max_retries=10))
+    assert max(waits) <= 75
+
+
+def test_retry_after_is_honored(sim, tmp_path, waits):
+    headers = [("Retry-After", "17")]
+    with _server(200, COMPLETION, before=[429], headers=headers) as (url, _):
+        _decide(sim, tmp_path, OpenAICompatClient("m", url))
+    assert waits == [17]
+
+
+def test_exhausted_retries_stop_the_run_without_a_fallback(sim, tmp_path, waits):
+    with _server(503, ERROR) as (url, sent):
+        with pytest.raises(BackendDown):
+            _decide(sim, tmp_path, OpenAICompatClient("m", url, max_retries=3))
+    assert len(sent) == 4
+    assert (tmp_path / "calls.jsonl").read_text() == ""
+
+
+@pytest.mark.parametrize("status", [401, 402, 403, 404])
+def test_hopeless_errors_stop_at_once(sim, tmp_path, waits, status):
+    with _server(status, ERROR) as (url, sent):
+        with pytest.raises(BackendDown):
+            _decide(sim, tmp_path, OpenAICompatClient("m", url))
+    assert len(sent) == 1 and waits == []
+
+
+def test_no_credit_is_not_a_rate_limit(sim, tmp_path, waits, monkeypatch):
+    monkeypatch.setitem(ERROR["error"], "code", "insufficient_quota")
+    with _server(429, ERROR) as (url, sent):
+        with pytest.raises(BackendDown):
+            _decide(sim, tmp_path, OpenAICompatClient("m", url))
+    assert len(sent) == 1
+
+
+def test_no_network_is_retried_then_stops(sim, tmp_path, waits):
+    client = OpenAICompatClient("m", "http://127.0.0.1:9/v1", max_retries=2)
+    with pytest.raises(BackendDown):
+        _decide(sim, tmp_path, client)
+    assert len(waits) == 2
+
+
+def test_tokens_of_failed_attempts_count(sim, tmp_path):
+    usage = {"prompt_tokens": 10, "completion_tokens": 5}
+    client = FakeClient(
+        LLMResponse(text="oops", **usage), LLMResponse(text=GOOD, **usage)
+    )
+    _, record = _decide(sim, tmp_path, client)
+    assert (record.prompt_tokens, record.completion_tokens) == (20, 10)
 
 
 def test_only_the_full_style_lists_legal_actions(sim):

@@ -35,6 +35,8 @@ class RetrievalSettings(Content):
     recency_weight: float = 1.0
     importance_weight: float = 1.0
     relevance_weight: float = 1.0
+    relevance: Literal["keyword", "embedding"] = "keyword"
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
     own_action_weight: float = 0.5  # multiplies the whole score
 
 

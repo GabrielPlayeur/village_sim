@@ -11,6 +11,7 @@ dependencies = ["pydantic>=2.6", "pyyaml>=6.0", "openai>=1.40"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+embeddings = ["sentence-transformers>=3.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

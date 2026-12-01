@@ -28,6 +28,7 @@ EventType = Literal[
     "god_event",
     "reflect",
     "sleep_started",
+    "run_stopped",
     "run_ended",
 ]
 
@@ -67,9 +68,10 @@ class CallRecord(BaseModel):
     retry_count: int
     failed_outputs: list[str]
     latency_s: float
-    prompt_tokens: int | None
+    prompt_tokens: int | None  # all attempts together, like the next one
     completion_tokens: int | None
-    model: str
+    model: str  # as requested
+    served_model: str | None  # as reported by the backend
     temperature: float
 
 

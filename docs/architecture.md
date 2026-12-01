@@ -120,7 +120,8 @@ would make what it causes look emergent.
 ## Memory and social life
 
 - **Memories** (`agents/memory.py`) are ranked by recency + importance + relevance
-  (`agents/retrieval.py`). Pass another `relevance` function to use embeddings. The NPC's own
+  (`agents/retrieval.py`). Relevance is keyword overlap, or embeddings with
+  `--embeddings` (one vector per text, computed when the memory is written). The NPC's own
   actions count half. An identical memory is refreshed (recent again, highest importance, merged
   seeds) instead of repeated, and never interrupts twice.
 - **Importance** is a heuristic per kind, in `models/memory.py`. Overhearing a line with one's own
@@ -149,6 +150,25 @@ Limits to state in the report: influence through opinion notes, or through lines
 did not tag the rumor, is not traced. Exposure also grows over time. The `no_seed`
 scenario is the clean baseline.
 
+## Interruptions and resuming
+
+`calls.jsonl` and `events.jsonl` are written and flushed as the run goes, a batch of calls at a
+time. Resuming does not load a snapshot: it **replays** the run from tick 0.
+
+1. `recording/resume.py` repairs the logs: it drops a line cut by a crash, the `run_stopped` event,
+   and trailing fallbacks caused by a failing backend (with the events that followed them).
+2. The engine starts again. `llm/caller.py` answers from the log when it finds the same `call_id`
+   with identical messages, and only calls the model for the rest.
+3. `recording/event_log.py` checks that every event already written happens again, and appends only
+   what is new. Both logs are append-only, so a mismatch (`ReplayMismatch`) loses nothing.
+
+This works because the engine is deterministic: everything random is seeded, and nothing depends on
+the wall clock. Snapshots are only for the viewer.
+
+A run stops cleanly (`RunStopped` in `errors.py`) when the backend is down or the budget is reached.
+`summary.json` says `finished`, `stopped` or `crashed`, what was spent, and the exact models that
+answered.
+
 ## Prompts and the dataset
 
 `agents/contexts.py` gathers everything an NPC may know into a context. `agents/prompts/` turns a
@@ -175,7 +195,10 @@ style lists the legal actions: a student trained on `short` must learn the rules
 | Seed tracing | `agents/provenance.py` |
 | Everything that enters a memory | `sim/perception.py` |
 | Who chooses (LLM today, human later) | `agents/controller.py` |
-| Retry, fallback, call logging | `llm/caller.py`, `llm/parsing.py` |
+| Replay, retry, fallback, call logging | `llm/caller.py`, `llm/parsing.py` |
+| Budget | `llm/budget.py`, `models/options.py` |
+| Resuming | `recording/resume.py`, `errors.py` |
+| Embeddings | `agents/embedding.py` |
 | Backends | `llm/mock.py`, `llm/openai_compat.py` |
 | Logs and metrics | `recording/` |
 
@@ -190,6 +213,7 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 |---|---|
 | `run_started` | scenario, seed, ticks, center, locations, houses, npcs (role, workplace, home, sociability, traits) |
 | `run_ended` | ticks |
+| `run_stopped` | why, detail (at the end of an interrupted run; removed by resuming) |
 | `tick_started` | day, time_of_day, positions, activities (at the start of the tick) |
 | `activity_started`, `activity_ended` | activity (type, location, start_tick, duration, task, task_kind, ...), time_of_day |
 | `activity_interrupted` | activity, remaining, triggers, continued |
