@@ -6,7 +6,7 @@ one wrong id should not cost an NPC its entire night of thinking.
 
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any
 
 from village.agents.provenance import of_intention
 from village.models.contexts import ReflectContext
@@ -104,7 +104,6 @@ def new_intention(
     text: str,
     day: int,
     provenance: Provenance,
-    origin: Literal["reflect", "inspired"] = "reflect",
 ) -> Intention:
     """Create an intention with the next free id of that day."""
     number = 1 + sum(intention.day == day for intention in npc.intentions)
@@ -113,7 +112,6 @@ def new_intention(
         npc=npc.id,
         text=text,
         day=day,
-        origin=origin,
         **provenance.model_dump(),
     )
     npc.intentions.append(intention)

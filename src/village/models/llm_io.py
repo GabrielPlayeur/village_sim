@@ -5,6 +5,8 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 Task = Literal["decide", "speak", "reflect"]
+# Interviews are not part of the simulation, nor of the training data.
+CallTask = Literal["decide", "speak", "reflect", "interview"]
 DayPeriod = Literal["morning", "afternoon", "evening"]
 ActionType = Literal["continue", "go_to", "talk_to", "do_task"]
 TaskKind = Literal["work", "craft", "leisure", "expression", "rest"]
@@ -79,10 +81,19 @@ class ReflectOutput(BaseModel):
     plan: list[PlanItem]
 
 
+class InterviewOutput(BaseModel):
+    """Output of the `interview` task."""
+
+    answer: str
+    emotion: Emotion
+    because_memory_ids: list[str]
+
+
 OUTPUT_MODELS: dict[str, type[BaseModel]] = {
     "decide": DecideOutput,
     "speak": SpeakOutput,
     "reflect": ReflectOutput,
+    "interview": InterviewOutput,
 }
 
 # Used when a model fails twice: harmless, and never mistaken for a real choice
@@ -99,6 +110,9 @@ FALLBACKS: dict[str, BaseModel] = {
         end_conversation=True,
     ),
     "reflect": ReflectOutput(opinions=[], intentions=[], plan=[]),
+    "interview": InterviewOutput(
+        answer="(no answer)", emotion="neutral", because_memory_ids=[]
+    ),
 }
 
 

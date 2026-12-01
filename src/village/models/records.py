@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 from village.models.activity import Activity
 from village.models.content import PromptStyle
-from village.models.llm_io import Task
+from village.models.llm_io import CallTask
 from village.models.memory import MemoryEntry
 from village.models.social import Intention, Opinion, PlanSlot
 
@@ -23,9 +23,7 @@ EventType = Literal[
     "memory_added",
     "memory_refreshed",
     "rumor_learned",
-    "god_whisper",
-    "god_inspire",
-    "god_event",
+    "fact_given",
     "reflect",
     "sleep_started",
     "run_stopped",
@@ -54,7 +52,7 @@ class CallRecord(BaseModel):
     """One line of calls.jsonl: a complete LLM call."""
 
     call_id: str
-    task: Task
+    task: CallTask
     npc: str
     tick: int
     prompt_style: PromptStyle

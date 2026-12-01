@@ -8,6 +8,7 @@ from village.agents.retrieval import RelevanceFn, keyword_overlap
 from village.agents.rumors import RumorBook
 from village.models.activity import Activity, Trigger
 from village.models.content import ResolvedConfig, World
+from village.models.records import Snapshot
 from village.models.social import Intention, Opinion, PlanSlot
 from village.models.village import Character, Resident, Role
 from village.world.clock import Clock
@@ -71,6 +72,7 @@ class WorldState:
     npcs: dict[str, NpcState]
     rumors: RumorBook = field(default_factory=RumorBook)
     tick: int = 0
+    situation: str = ""  # what everybody knows
     relevance: RelevanceFn = keyword_overlap  # how memories are matched to a moment
 
     def at(self, location: str, exclude: tuple[str, ...] = ()) -> list[NpcState]:
@@ -100,8 +102,24 @@ def initial_state(
         graph=LocationGraph(config.world),
         clock=Clock(config.scenario.settings.ticks_per_day),
         npcs=npcs,
+        situation=config.scenario.situation,
         relevance=relevance,
     )
+
+
+def restored_state(
+    config: ResolvedConfig, saved: Snapshot, relevance: RelevanceFn = keyword_overlap
+) -> WorldState:
+    """What a snapshot says about people. Rumors and triggers are not restored."""
+    state = initial_state(config, relevance)
+    state.tick = saved.tick
+    for npc_id, kept in saved.npcs.items():
+        npc = state.npcs[npc_id]
+        npc.location, npc.activity = kept.location, kept.activity
+        npc.memories = MemoryStore.of(kept.memories)
+        npc.opinions, npc.intentions = kept.opinions, kept.intentions
+        npc.plan = kept.plan
+    return state
 
 
 def _initial_npc(

@@ -45,6 +45,14 @@ class MemoryStore:
         self._by_content[content] = entry
         return entry, True
 
+    @classmethod
+    def of(cls, entries: list[MemoryEntry]) -> "MemoryStore":
+        """A store holding these memories, in this order."""
+        store = cls()
+        store.entries = list(entries)
+        store._by_content = {entry.content: entry for entry in entries}
+        return store
+
     def get(self, memory_id: str) -> MemoryEntry:
         """The memory with this id."""
         return next(entry for entry in self.entries if entry.id == memory_id)

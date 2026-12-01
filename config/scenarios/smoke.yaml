@@ -1,9 +1,11 @@
 name: smoke
-description: A short run to check that the engine works, with one seed of each kind.
+description: A short run to check that the engine works, with a situation and two facts.
 seed: 1
 days: 2
 village: villages/default.yaml
-interventions:
-  - {kind: whisper, day: 1, tick_of_day: 2, target: tavern_keeper, message: "{guard} takes bribes from smugglers."}
-  - {kind: inspire, day: 1, tick_of_day: 3, target: villager_1, desire: "You want to throw a feast at the tavern."}
-  - {kind: event, day: 1, tick_of_day: 8, location: farm, description: "A sack of grain is gone from the farm.", witnesses: [farmer]}
+situation: "A sack of grain disappeared from the farm in the night before day 1."
+facts:
+  - text: "{guard} takes bribes from smugglers."
+    known_by: [tavern_keeper]
+  - text: "There will be a feast at the tavern on the evening of day 2."
+    known_by: [villager_1]

@@ -43,7 +43,7 @@ class Episode:
 
 @dataclass
 class _Evidence:
-    """Why people may have come. `causes` and `visible` are god seeds."""
+    """Why people may have come. `causes` and `visible` are seeds."""
 
     people: set[str] = field(default_factory=set)
     lines: list[str] = field(default_factory=list)  # call ids

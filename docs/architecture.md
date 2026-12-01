@@ -5,12 +5,17 @@ Everything else (viewer, training, evaluation) works from those logs.
 
 ## A run is a scenario in a village
 
-- A **scenario** (`config/scenarios/`) says how long to run and what the god does. It points at
+- A **scenario** (`config/scenarios/`) says how long to run and what the starting situation is. It points at
   people by **slot** (`guard`, `villager_2`) and writes their names as `{guard}`.
 - A **village** (`config/villages/`) says who fills each slot, who lives in which house, and who
   likes whom. `--village` overrides the scenario's default.
 - `config.py` puts both together, replaces slots by people and checks every id. From there on the
   engine only sees character ids.
+
+Everything is set before the first tick, and nothing comes from outside afterwards. `situation` is
+what everybody knows and is in every prompt. `facts` are known by some people only:
+`sim/situation.py` makes each one a memory of theirs, and news that they may pass on. A fact triggers
+no decision by itself. Dates in these texts are absolute, because they are read again days later.
 
 The map is a star: the tavern is the center and everything else is one step away from it, so
 going from one leaf to another takes two ticks. Roles are in `config/roles.yaml`: people with a
@@ -33,14 +38,13 @@ Villages are written by hand for now: their generation is developed separately. 
   +-----------+                                                   |
         |                                                         |
         |   1  finish activities whose time is up                 |
-        |   2  god interventions of this tick                     |
         v                                                         |
    is it night? --yes--> first night tick: reflect (LLM batch)    |
         |                then walk home, sleep ------------------>|
         no                                                        |
-        |   3  collect triggers: who must decide, and why         |
-        |   4  decide (LLM batch), check, execute in random order |
-        |   5  conversations: speak (one LLM batch per turn)      |
+        |   2  collect triggers: who must decide, and why         |
+        |   3  decide (LLM batch), check, execute in random order |
+        |   4  conversations: speak (one LLM batch per turn)      |
         +-------------------------------------------------------->|
 ```
 
@@ -129,12 +133,12 @@ would make what it causes look emergent.
 - **Opinions** of everybody the NPC is not neutral about, and active **intentions**, are always in
   the prompts. Opinions, intentions and **plans** are changed only by `reflect`
   (`agents/reflection.py`). Invalid ids are dropped and counted.
-- **Rumors** (`agents/rumors.py`): each NPC keeps the first version it heard and how (`god`,
+- **Rumors** (`agents/rumors.py`): each NPC keeps the first version it heard and how (`start`,
   `told`, `whispered`, `overheard`), so the spread is a tree. Speakers retell their own version.
 
 ## Provenance: seeded, exposed or emergent
 
-Every god intervention is a seed (`seed_1`, `seed_2`, ...). Intentions and actions are
+Every starting fact is a seed (`seed_1`, `seed_2`, ...). Intentions and actions are
 classified in three buckets (`models/provenance.py`):
 
 - **seeded**: a seed is a traced cause. For an intention, a cited memory or the intention it
@@ -142,13 +146,13 @@ classified in three buckets (`models/provenance.py`):
 - **exposed**: a seed was visible in the prompt but is not a traced cause.
 - **emergent**: neither.
 
-Seeds travel through memories: what is said about a tagged rumor, the initiator's lines in a
+Seeds travel through memories: what is said about a tagged rumor (a fact, once told), the initiator's lines in a
 seeded conversation, and what people see. Routine actions (`go_to`, `do_task`) pass a seed on only
 when they serve a seeded intention.
 
 Limits to state in the report: influence through opinion notes, or through lines where the model
-did not tag the rumor, is not traced. Exposure also grows over time. The `no_seed`
-scenario is the clean baseline.
+did not tag the rumor, is not traced. Exposure also grows over time. The `baseline`
+scenario, without facts, is the clean reference. The situation everybody knows is not traced.
 
 ## Interruptions and resuming
 
@@ -163,11 +167,32 @@ time. Resuming does not load a snapshot: it **replays** the run from tick 0.
    what is new. Both logs are append-only, so a mismatch (`ReplayMismatch`) loses nothing.
 
 This works because the engine is deterministic: everything random is seeded, and nothing depends on
-the wall clock. Snapshots are only for the viewer.
+the wall clock. Snapshots are only for the viewer and the interviews.
 
 A run stops cleanly (`RunStopped` in `errors.py`) when the backend is down or the budget is reached.
 `summary.json` says `finished`, `stopped` or `crashed`, what was spent, and the exact models that
 answered.
+
+## Interviews
+
+`python -m village.interview runs/<run>` asks every question of `config/interviews/default.yaml` to
+every NPC, before the first tick (`snapshots/start.json`) and after the last one.
+
+- The model that played `speak` answers, with the options saved in `run.json`.
+- The state is a copy restored from a snapshot (`restored_state`): NPCs do not remember the interview,
+  and the run is not changed. Each question is an independent call, so the order has no effect.
+- The NPC sees its card, the situation, its opinions, intentions and plan, and the 15 memories that
+  best match the question. It is told that nobody will hear its answer, so that a lie to protect itself
+  is not mistaken for a mistake.
+- It cites the memories behind its answer. Ids that were not shown are dropped and counted. The cited
+  memories say if the answer is seeded, exposed or emergent.
+- Everything goes to `interviews/<questions file>/` in the run folder: `answers.jsonl`, `report.md`,
+  `summary.json`, and a `calls.jsonl` that `rerender.py` never reads. An interrupted interview
+  continues when it is started again; a complete one is never overwritten.
+
+`summary.json` has no quality score. `change` compares the words of the two answers of an NPC: with
+a temperature above 0, a part of it is chance, not the story. Citing a memory does not prove that the
+answer follows from it. Both need a judge.
 
 ## Prompts and the dataset
 
@@ -180,7 +205,7 @@ style lists the legal actions: a student trained on `short` must learn the rules
 
 | Concept | File |
 |---|---|
-| Scenario models, god interventions | `models/content.py`, `config.py` |
+| Scenario models, situation and facts | `models/content.py`, `config.py` |
 | Roles, characters, villages | `models/village.py`, `library.py` |
 | LLM outputs and JSON Schemas | `models/llm_io.py` |
 | Prompt contexts | `models/contexts.py`, `agents/contexts.py` |
@@ -191,12 +216,13 @@ style lists the legal actions: a student trained on `short` must learn the rules
 | Conversations, spoken lines | `sim/conversation.py`, `sim/speech.py` |
 | Reflection | `sim/reflecting.py` (batch), `agents/reflection.py` (rules) |
 | Night | `sim/night.py` |
-| God | `sim/god.py` |
+| Starting facts | `sim/situation.py` |
 | Seed tracing | `agents/provenance.py` |
 | Everything that enters a memory | `sim/perception.py` |
 | Who chooses (LLM today, human later) | `agents/controller.py` |
 | Replay, retry, fallback, call logging | `llm/caller.py`, `llm/parsing.py` |
 | Budget | `llm/budget.py`, `models/options.py` |
+| Interviews | `interview.py`, `interviews/`, `models/interview.py` |
 | Resuming | `recording/resume.py`, `errors.py` |
 | Embeddings | `agents/embedding.py` |
 | Backends | `llm/mock.py`, `llm/openai_compat.py` |
@@ -225,9 +251,7 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 | `rumor_learned` | version (rumor_id, holder, text, learned_from, via, tick) |
 | `reflect` | call_id, valid, opinion_changes, intentions, plan, dropped |
 | `sleep_started` | location |
-| `god_whisper` | seed_id, rumor_id, message |
-| `god_inspire` | seed_id, desire, intention |
-| `god_event` | seed_id, location, description |
+| `fact_given` | seed_id, rumor_id, text (before the first tick; the actors know it) |
 
 ## Metric definitions
 
@@ -271,9 +295,12 @@ This is a heuristic: people often name the tavern without arranging to meet. `co
   `world/actions.py`, `_apply` in `sim/deciding.py`, the rules in
   `agents/prompts/decide.py`, and the mock.
 - **change a prompt**: edit the text in `agents/prompts/`. Old logs then re-render in the new form.
-- **add a god intervention**: a model in `models/content.py`, a case in `sim/god.py`.
+- **add a scenario**: a file in `config/scenarios/` with a `situation` and `facts`. No code.
 - **add a role**: an entry in `config/roles.yaml`, characters in `config/characters/pool/`, and a
   location if it has its own workplace. Then fill its slots in the villages. No code.
 - **add a character**: a file in `config/characters/pool/`. Never name other characters in it.
+- **add an interview question**: an entry in `config/interviews/default.yaml`. No code.
 - **add a metric**: a function in `recording/metrics.py` or `recording/behaviour.py`, called in
   `recording/summary.py`.
+- **update a diagram**: edit its file in `docs/diagrams/`, then run `scripts/make_diagrams.py`. The
+  colours mean: pink LLM, blue code, amber state, green files, grey planned.

@@ -9,6 +9,7 @@ from village.agents.prompts.sections import (
     named_list,
     opinions_section,
     person_line,
+    situation_section,
 )
 from village.models.content import PromptStyle
 from village.models.contexts import SpeakContext
@@ -35,7 +36,7 @@ def render_speak(context: SpeakContext, style: PromptStyle) -> tuple[str, str]:
     """System and user text of a speak call."""
     rules = _RULES_FULL if style == "full" else _RULES_SHORT
     card = card_section(context.card, context.role, style)
-    system = "\n\n".join([card, rules, _FORMAT])
+    system = "\n\n".join([card, *situation_section(context.situation), rules, _FORMAT])
     user = "\n\n".join(
         [
             f"{clock_line(context.clock)} You are at {named(context.location)}.",

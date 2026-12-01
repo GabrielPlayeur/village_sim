@@ -9,7 +9,7 @@ Bucket = Literal["seeded", "exposed", "emergent"]
 
 
 class Provenance(BaseModel):
-    """God seeds behind something.
+    """Seeds behind something: the starting facts it comes from.
 
     seed_ids: traced causes (cited memories, the intention served, the trigger).
     exposed_seed_ids: seeds that were only visible in the prompt. A model that forgets

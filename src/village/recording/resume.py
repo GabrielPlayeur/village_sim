@@ -22,24 +22,36 @@ class KnownLogs:
 
 def recover_logs(run_dir: Path) -> KnownLogs:
     """Read both logs, removing what the interruption spoiled."""
-    calls = [
-        CallRecord.model_validate_json(line)
-        for line in _complete_lines(run_dir / "calls.jsonl")
-    ]
-    # Fallbacks written while the backend was dying are asked again.
-    healthy = len(calls)
-    while healthy and _is_dead(calls[healthy - 1]):
-        healthy -= 1
+    healthy, dead = _read_calls(run_dir)
     lines = _complete_lines(run_dir / "events.jsonl")
-    if healthy < len(calls):
+    if dead:
         # What followed the first of them will be different this time.
-        first = min(call.tick for call in calls[healthy:])
+        first = min(call.tick for call in dead)
         lines = [x for x in lines if Event.model_validate_json(x).tick < first]
     lines = [x for x in lines if Event.model_validate_json(x).type != "run_stopped"]
-    known = KnownLogs(lines, calls[:healthy])
+    known = KnownLogs(lines, healthy)
     _rewrite(run_dir / "events.jsonl", known.events)
     _rewrite(run_dir / "calls.jsonl", [c.model_dump_json() for c in known.calls])
     return known
+
+
+def recover_calls(folder: Path) -> list[CallRecord]:
+    """The same for a folder that only has calls, such as interviews."""
+    healthy, _ = _read_calls(folder)
+    _rewrite(folder / "calls.jsonl", [call.model_dump_json() for call in healthy])
+    return healthy
+
+
+def _read_calls(folder: Path) -> tuple[list[CallRecord], list[CallRecord]]:
+    """Calls to keep, and the trailing fallbacks written while the backend was dying."""
+    calls = [
+        CallRecord.model_validate_json(line)
+        for line in _complete_lines(folder / "calls.jsonl")
+    ]
+    healthy = len(calls)
+    while healthy and _is_dead(calls[healthy - 1]):
+        healthy -= 1
+    return calls[:healthy], calls[healthy:]
 
 
 def _is_dead(call: CallRecord) -> bool:

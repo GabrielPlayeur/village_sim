@@ -1,6 +1,6 @@
 """Models for the world, the scenarios and the resolved configuration of a run."""
 
-from typing import Annotated, Literal
+from typing import Literal
 
 from pydantic import Field, field_validator, model_validator
 
@@ -65,61 +65,37 @@ class SimSettings(Content):
         return value
 
 
-class _Timed(Content):
-    """Common fields of god interventions.
+class Fact(Content):
+    """Something that only some people know when the run starts.
 
     Scenario files point at people by slot ("guard", "villager_2"), and their texts may
     use {slot} for a name. Loading a config replaces both with the actual people.
     """
 
-    day: int = Field(ge=1)
-    tick_of_day: int = Field(ge=0)
+    text: str
+    known_by: list[str] = Field(min_length=1)
     seed_id: str = ""  # filled by Scenario
 
 
-class Whisper(_Timed):
-    """Plant a rumor in one NPC's ear."""
-
-    kind: Literal["whisper"]
-    target: str
-    message: str
-
-
-class Inspire(_Timed):
-    """Give one NPC an inner desire, written as "You want to ..."."""
-
-    kind: Literal["inspire"]
-    target: str
-    desire: str
-
-
-class WorldEvent(_Timed):
-    """Something happens at a location, or everywhere if location is null."""
-
-    kind: Literal["event"]
-    description: str
-    location: str | None = None
-    witnesses: list[str] = []  # told in any case, even if they are elsewhere
-
-
-Intervention = Annotated[Whisper | Inspire | WorldEvent, Field(discriminator="kind")]
-
-
 class Scenario(Content):
-    """One run to simulate, with any village."""
+    """One run to simulate, with any village.
+
+    Everything is set before the first tick; then the village is left alone.
+    """
 
     name: str
     description: str = ""
     seed: int = 0
     days: int = Field(default=5, ge=1)
     village: str | None = None  # default village file, relative to the config folder
-    interventions: list[Intervention] = []
+    situation: str = ""  # what everybody knows; it is in every prompt
+    facts: list[Fact] = []
     settings: SimSettings = SimSettings()
 
     @model_validator(mode="after")
     def _number_the_seeds(self) -> "Scenario":
-        for number, intervention in enumerate(self.interventions, start=1):
-            intervention.seed_id = f"seed_{number}"
+        for number, fact in enumerate(self.facts, start=1):
+            fact.seed_id = f"seed_{number}"
         return self
 
 

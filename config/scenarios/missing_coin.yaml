@@ -1,16 +1,8 @@
 name: missing_coin
-description: Held out for testing. Money goes missing, and a whisper accuses a newcomer.
+description: Held out for testing. Money is missing, and someone saw a villager with coins.
 seed: 1
 days: 5
-interventions:
-  - kind: event
-    day: 1
-    tick_of_day: 5
-    location: tavern
-    description: "The box with the village's common coin is empty."
-    witnesses: [tavern_keeper]
-  - kind: whisper
-    day: 2
-    tick_of_day: 2
-    target: farmer
-    message: "{villager_2} was seen counting silver coins before dawn."
+situation: "The box with the village's common coin was found empty at the tavern the evening before day 1."
+facts:
+  - text: "{villager_2} was seen counting silver coins before dawn on day 1."
+    known_by: [farmer]

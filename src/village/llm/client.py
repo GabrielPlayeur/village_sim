@@ -5,7 +5,7 @@ from typing import Any, Protocol
 from pydantic import BaseModel, SerializeAsAny
 
 from village.models.content import PromptStyle
-from village.models.llm_io import Task
+from village.models.llm_io import CallTask
 from village.models.records import Message
 
 
@@ -13,7 +13,7 @@ class LLMRequest(BaseModel):
     """One call to make. `context` is used by the mock and by the call log only."""
 
     call_id: str
-    task: Task
+    task: CallTask
     npc: str
     tick: int
     prompt_style: PromptStyle

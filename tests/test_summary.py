@@ -27,11 +27,10 @@ def _events(*specs):
     ]
 
 
-def _intention(id, seeds=(), exposed=(), text="x", origin="reflect"):
+def _intention(id, seeds=(), exposed=(), text="x"):
     return {
         "id": id,
         "text": text,
-        "origin": origin,
         "seed_ids": list(seeds),
         "exposed_seed_ids": list(exposed),
     }
@@ -138,17 +137,17 @@ def test_rumor_metrics():
     events = _events(
         (
             2,
-            "god_whisper",
+            "fact_given",
             ["a"],
-            {"rumor_id": "rumor_1", "seed_id": "s", "message": "t"},
+            {"rumor_id": "rumor_1", "seed_id": "s", "text": "t"},
         ),
-        learned("a", "a stranger", 2),
+        learned("a", "background", 2),
         learned("b", "a", 5),
     )
     rumor = rumor_metrics(events)["rumor_1"]
     assert rumor["reached"] == 2
     assert [(s["npc"], s["from"]) for s in rumor["spread"]] == [
-        ("a", "a stranger"),
+        ("a", "background"),
         ("b", "a"),
     ]
 
@@ -182,10 +181,10 @@ def test_summary_contains_every_metric(tmp_path):
     assert "rumor_1" in format_summary(summary)
 
 
-def test_no_seed_means_no_seeded_or_exposed_outcome(tmp_path):
-    """Ground truth for the three buckets: without a god, everything is emergent."""
+def test_no_fact_means_no_seeded_or_exposed_outcome(tmp_path):
+    """Ground truth for the three buckets: without facts, everything is emergent."""
     config = load_config(SMOKE, TEST_VILLAGE)
-    config.scenario.interventions = []
+    config.scenario.facts = []
     run_dir = create_run_dir(tmp_path, config, mock_options())
     clients = dict.fromkeys(TASKS, MockLLM())
     summary = asyncio.run(run_simulation(config, clients, run_dir))

@@ -55,6 +55,7 @@ class DecideContext(BaseModel):
     """Input of a `decide` prompt."""
 
     clock: ClockView
+    situation: str
     card: Character
     role: Role
     location: Named
@@ -79,6 +80,7 @@ class SpeakContext(BaseModel):
     """Input of a `speak` prompt."""
 
     clock: ClockView
+    situation: str
     card: Character
     role: Role
     location: Named
@@ -97,6 +99,7 @@ class ReflectContext(BaseModel):
     """Input of a `reflect` prompt."""
 
     clock: ClockView
+    situation: str
     card: Character
     role: Role
     memories: list[MemoryEntry]  # everything since the last reflection
@@ -105,10 +108,25 @@ class ReflectContext(BaseModel):
     locations: list[Named]
 
 
-Context = DecideContext | SpeakContext | ReflectContext
+class InterviewContext(BaseModel):
+    """Input of an `interview` prompt."""
+
+    clock: ClockView
+    situation: str
+    card: Character
+    role: Role
+    people: list[PersonView]
+    memories: list[MemoryEntry]  # those that matter for the question
+    intentions: list[Intention]
+    plan: list[PlanSlot]
+    question: str
+
+
+Context = DecideContext | SpeakContext | ReflectContext | InterviewContext
 
 CONTEXT_MODELS: dict[str, type[BaseModel]] = {
     "decide": DecideContext,
     "speak": SpeakContext,
     "reflect": ReflectContext,
+    "interview": InterviewContext,
 }

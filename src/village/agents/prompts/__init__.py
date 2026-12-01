@@ -1,6 +1,7 @@
 """Prompt rendering: a pure function of (task, context, style)."""
 
 from village.agents.prompts.decide import render_decide
+from village.agents.prompts.interview import render_interview
 from village.agents.prompts.reflect import render_reflect
 from village.agents.prompts.speak import render_speak
 from village.models.content import PromptStyle
@@ -11,6 +12,7 @@ _RENDERERS = {
     "decide": render_decide,
     "speak": render_speak,
     "reflect": render_reflect,
+    "interview": render_interview,
 }
 
 

@@ -125,9 +125,10 @@ def events_of(sim: Simulation, type: str):
 
 @pytest.fixture
 def config():
-    """The smoke scenario in the test village, without its god seeds."""
+    """The smoke scenario in the test village, without its starting situation."""
     loaded = load_config(SMOKE, TEST_VILLAGE)
-    loaded.scenario.interventions = []
+    loaded.scenario.situation = ""
+    loaded.scenario.facts = []
     return loaded
 
 

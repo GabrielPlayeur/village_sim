@@ -1,5 +1,0 @@
-name: no_seed
-description: No god intervention at all. The baseline for emergence.
-seed: 1
-days: 5
-village: villages/default.yaml

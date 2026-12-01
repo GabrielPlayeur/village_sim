@@ -90,8 +90,8 @@ def test_bystanders_only_notice_a_whisper(talking):
 
 
 def _plant_rumor(sim):
-    sim.state.rumors.create("seed_1", "The well is cursed.", "mara", 0)
-    sim.state.rumors.learn("rumor_1", "mara", "The well is cursed.", "x", 0, "god")
+    sim.state.rumors.create("seed_1", "The well is cursed.")
+    sim.state.rumors.learn("rumor_1", "mara", "The well is cursed.", "x", 0, "start")
 
 
 @pytest.mark.parametrize("whisper", [False, True])

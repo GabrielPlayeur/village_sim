@@ -42,17 +42,22 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--runs-dir", type=Path, default=Path("runs"))
     parser.add_argument("--backend", choices=BACKENDS, default="mock")
     add_model_options(parser)
-    limits = parser.add_argument_group("limits, checked before every batch of calls")
-    limits.add_argument("--max-cost-usd", type=float)
-    limits.add_argument("--max-tokens-total", type=int)
-    limits.add_argument("--price-in", type=float, help="dollars per million tokens")
-    limits.add_argument("--price-out", type=float, help="dollars per million tokens")
+    add_limit_options(parser)
     for task in TASKS:
         group = parser.add_argument_group(f"overrides for the {task} task")
         group.add_argument(f"--{task}-backend", choices=BACKENDS)
         group.add_argument(f"--{task}-model")
         group.add_argument(f"--{task}-base-url")
     return parser
+
+
+def add_limit_options(parser: argparse.ArgumentParser) -> None:
+    """When to stop spending."""
+    limits = parser.add_argument_group("limits, checked before every batch of calls")
+    limits.add_argument("--max-cost-usd", type=float)
+    limits.add_argument("--max-tokens-total", type=int)
+    limits.add_argument("--price-in", type=float, help="dollars per million tokens")
+    limits.add_argument("--price-out", type=float, help="dollars per million tokens")
 
 
 def build_options(args: argparse.Namespace) -> RunOptions:

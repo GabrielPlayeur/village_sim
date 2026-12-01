@@ -1,7 +1,5 @@
 """What NPCs think of each other, want, and plan."""
 
-from typing import Literal
-
 from pydantic import BaseModel, Field
 
 from village.models.llm_io import DayPeriod
@@ -22,7 +20,6 @@ class Intention(BaseModel):
     text: str
     day: int
     active: bool = True
-    origin: Literal["reflect", "inspired"] = "reflect"
     because_memory_ids: list[str] = []
     seed_ids: list[str] = []
     exposed_seed_ids: list[str] = []

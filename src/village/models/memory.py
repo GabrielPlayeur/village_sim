@@ -12,10 +12,10 @@ MemoryKind = Literal[
     "rumor",
     "conversation",
     "own_action",
-    "desire",
+    "background",
 ]
 # How an NPC learned a rumor.
-Via = Literal["god", "told", "whispered", "overheard"]
+Via = Literal["start", "told", "whispered", "overheard"]
 
 # Simple per-kind heuristic. Callers may override it for special cases.
 DEFAULT_IMPORTANCE: dict[str, int] = {
@@ -26,7 +26,7 @@ DEFAULT_IMPORTANCE: dict[str, int] = {
     "heard": 5,
     "whispered": 6,
     "rumor": 8,
-    "desire": 9,
+    "background": 8,
 }
 # Of a rumor that is new to the NPC. Overhearing stays below the default interruption
 # level, so that one line does not wake up a whole tavern.
@@ -34,7 +34,6 @@ RUMOR_IMPORTANCE: dict[Via, int] = {
     "overheard": 6,
     "told": 8,
     "whispered": 9,
-    "god": 10,
 }
 
 
@@ -50,18 +49,16 @@ class MemoryEntry(BaseModel):
     content: str
     source: str
     importance: int = Field(ge=1, le=10)
-    seed_ids: list[str] = []  # god seeds this memory comes from
+    seed_ids: list[str] = []  # starting facts this memory comes from
     rumor_id: str | None = None
 
 
 class Rumor(BaseModel):
-    """A rumor as the god whispered it."""
+    """A starting fact, seen as news that can be passed on."""
 
     id: str
     seed_id: str
     original_text: str
-    created_tick: int
-    first_target: str
 
 
 class RumorVersion(BaseModel):

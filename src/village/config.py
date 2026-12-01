@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from village.library import Library, load_library, read_yaml, require, unique
-from village.models.content import ResolvedConfig, Scenario, WorldEvent
+from village.models.content import ResolvedConfig, Scenario
 from village.models.village import Role, Village
 from village.world.graph import LocationGraph
 
@@ -41,7 +41,7 @@ def load_config(
 
 
 def check_config(config: ResolvedConfig) -> None:
-    """Raise ValueError when the world and the interventions do not match up."""
+    """Raise ValueError when the world and the facts do not match up."""
     locations = unique("location", [loc.id for loc in config.world.locations])
     for edge in config.world.edges:
         require(f"edge {edge}", edge, locations)
@@ -49,18 +49,9 @@ def check_config(config: ResolvedConfig) -> None:
             raise ValueError(f"edge {edge} does not touch {config.world.center}")
     LocationGraph(config.world).check_connected()
 
-    ticks_per_day = config.scenario.settings.ticks_per_day
     cast = {card.id for card in config.characters}
-    for intervention in config.scenario.interventions:
-        label = f"intervention {intervention.seed_id}"
-        if isinstance(intervention, WorldEvent):
-            require(label, intervention.witnesses, cast)
-            if intervention.location is not None:
-                require(label, [intervention.location], locations)
-        else:
-            require(label, [intervention.target], cast)
-        if intervention.tick_of_day >= ticks_per_day:
-            raise ValueError(f"{label}: tick_of_day is out of range")
+    for fact in config.scenario.facts:
+        require(f"fact {fact.seed_id}", fact.known_by, cast)
 
 
 def _check_village(village: Village, library: Library) -> None:
@@ -125,18 +116,17 @@ def _resolve_slots(config: ResolvedConfig) -> None:
         resident.slot: card.name
         for resident, card in zip(config.village.residents, config.characters)
     }
-    for item in config.scenario.interventions:
-        label = f"intervention {item.seed_id}"
-        for field in ("message", "desire", "description"):
-            if hasattr(item, field):
-                try:
-                    text = getattr(item, field).format_map(names)
-                except KeyError as error:
-                    raise ValueError(f"{label}: unknown slot {error}") from error
-                setattr(item, field, text)
-        if isinstance(item, WorldEvent):
-            require(label, item.witnesses, people)
-            item.witnesses = [people[slot] for slot in item.witnesses]
-        else:
-            require(label, [item.target], people)
-            item.target = people[item.target]
+    scenario = config.scenario
+    scenario.situation = _with_names("situation", scenario.situation, names)
+    for fact in scenario.facts:
+        label = f"fact {fact.seed_id}"
+        fact.text = _with_names(label, fact.text, names)
+        require(label, fact.known_by, people)
+        fact.known_by = [people[slot] for slot in fact.known_by]
+
+
+def _with_names(label: str, text: str, names: dict[str, str]) -> str:
+    try:
+        return text.format_map(names)
+    except KeyError as error:
+        raise ValueError(f"{label}: unknown slot {error}") from error

@@ -9,6 +9,7 @@ from village.agents.prompts.sections import (
     named_list,
     opinions_section,
     people_section,
+    situation_section,
 )
 from village.models.content import PromptStyle
 from village.models.contexts import DecideContext
@@ -46,7 +47,12 @@ def render_decide(context: DecideContext, style: PromptStyle) -> tuple[str, str]
     """System and user text of a decide call."""
     rules = _RULES_FULL if style == "full" else _RULES_SHORT
     system = "\n\n".join(
-        [card_section(context.card, context.role, style), rules, _FORMAT]
+        [
+            card_section(context.card, context.role, style),
+            *situation_section(context.situation),
+            rules,
+            _FORMAT,
+        ]
     )
     parts = [
         _situation(context),

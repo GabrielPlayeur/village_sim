@@ -6,6 +6,7 @@ from village.models.content import SimSettings
 from village.models.contexts import (
     ClockView,
     DecideContext,
+    InterviewContext,
     Line,
     Named,
     PersonView,
@@ -17,6 +18,7 @@ from village.models.memory import MemoryEntry
 from village.world.actions import legal_actions
 from village.world.state import NpcState, WorldState
 
+INTERVIEW_MEMORIES = 15
 _SPOKEN = ("heard", "whispered", "rumor", "conversation")
 
 
@@ -35,6 +37,7 @@ def decide_context(
     workplace = npc.role.workplace
     return DecideContext(
         clock=_clock_view(state),
+        situation=state.situation,
         card=npc.card,
         role=npc.role,
         location=_location(state, npc.location),
@@ -74,6 +77,7 @@ def speak_context(
     ]
     return SpeakContext(
         clock=_clock_view(state),
+        situation=state.situation,
         card=npc.card,
         role=npc.role,
         location=_location(state, npc.location),
@@ -109,12 +113,34 @@ def reflect_context(
     kept = {memory.id for memory in ranked[: settings.reflect_memory_limit]}
     return ReflectContext(
         clock=_clock_view(state),
+        situation=state.situation,
         card=npc.card,
         role=npc.role,
         memories=[memory for memory in new if memory.id in kept],
         people=[_person(npc, o) for o in state.npcs.values() if o.id != npc.id],
         intentions=npc.active_intentions,
         locations=[_location(state, loc.id) for loc in state.world.locations],
+    )
+
+
+def interview_context(
+    state: WorldState, settings: SimSettings, npc: NpcState, question: str, about: str
+) -> InterviewContext:
+    """Everything an NPC knows when it is asked a question. `about` is a name or ""."""
+    # An answer may draw on the whole story, not on one moment.
+    retrieval = settings.retrieval.model_copy(update={"top_k": INTERVIEW_MEMORIES})
+    wider = settings.model_copy(update={"retrieval": retrieval})
+    query = f"{question} {about}"
+    return InterviewContext(
+        clock=_clock_view(state),
+        situation=state.situation,
+        card=npc.card,
+        role=npc.role,
+        people=[_person(npc, o) for o in state.npcs.values() if o.id != npc.id],
+        memories=_memories(state, wider, npc, query, npc.memories.entries),
+        intentions=npc.active_intentions,
+        plan=npc.plan,
+        question=question,
     )
 
 

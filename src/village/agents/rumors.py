@@ -10,14 +10,12 @@ class RumorBook:
         self.rumors: dict[str, Rumor] = {}
         self._versions: dict[tuple[str, str], RumorVersion] = {}
 
-    def create(self, seed_id: str, text: str, target: str, tick: int) -> Rumor:
-        """Register a new rumor whispered by the god."""
+    def create(self, seed_id: str, text: str) -> Rumor:
+        """Register a starting fact."""
         rumor = Rumor(
             id=f"rumor_{len(self.rumors) + 1}",
             seed_id=seed_id,
             original_text=text,
-            created_tick=tick,
-            first_target=target,
         )
         self.rumors[rumor.id] = rumor
         return rumor

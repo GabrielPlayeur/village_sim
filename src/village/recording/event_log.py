@@ -44,8 +44,8 @@ class EventLog:
         self._file.close()
 
 
-def write_snapshot(run_dir: Path, state: WorldState) -> None:
-    """Save the full world state, so the viewer can jump without replaying."""
+def write_snapshot(run_dir: Path, state: WorldState, name: str | None = None) -> None:
+    """Save the full world state, for the viewer and the interviews."""
     tick, clock = state.tick, state.clock
     snapshot = Snapshot(
         tick=tick,
@@ -63,7 +63,7 @@ def write_snapshot(run_dir: Path, state: WorldState) -> None:
             for npc in state.npcs.values()
         },
     )
-    path = run_dir / "snapshots" / f"tick_{tick:05d}.json"
+    path = run_dir / "snapshots" / f"{name or f'tick_{tick:05d}'}.json"
     path.write_text(snapshot.model_dump_json(indent=2), encoding="utf-8")
 
 

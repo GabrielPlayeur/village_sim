@@ -98,8 +98,8 @@ def test_own_actions_weigh_less():
 
 
 def test_importance_order():
-    """Overheard < told < whispered to me, and the god above all."""
+    """Overheard < told < whispered to me."""
     level = DEFAULT_IMPORTANCE
     assert level["overheard"] < level["heard"] < level["whispered"]
     rumor = RUMOR_IMPORTANCE
-    assert rumor["overheard"] < rumor["told"] < rumor["whispered"] < rumor["god"]
+    assert rumor["overheard"] < rumor["told"] < rumor["whispered"]

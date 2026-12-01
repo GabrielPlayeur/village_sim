@@ -3,7 +3,9 @@
 A headless village simulation where NPCs are driven by an LLM. Every run is fully logged,
 so a separate viewer can replay it and the LLM calls can be reused for fine-tuning.
 The project plan is in [docs/plan.md](docs/plan.md), and the code is explained in
-[docs/architecture.md](docs/architecture.md).
+[docs/architecture.md](docs/architecture.md). For a visual tour, open
+[docs/engine_overview.html](docs/engine_overview.html) in a browser (it works offline), or read
+the diagrams in [docs/diagrams/](docs/diagrams/).
 
 ## Install
 
@@ -72,24 +74,24 @@ A run needs a scenario and a village: who fills each slot, in which house, and w
 
 | File in `config/scenarios/` | Story |
 |---|---|
-| `smoke.yaml` | 2 days, one god seed of each kind: checks that the engine works |
-| `no_seed.yaml` | no god intervention: the emergence baseline |
-| `rumor.yaml` | flagship: a rumor is whispered to the tavern keeper on day 1 |
-| `inspire_party.yaml` | someone is inspired to throw a party |
-| `conflict.yaml` | an event sets a villager and the baker against each other |
+| `smoke.yaml` | 2 days, a situation and two facts: checks that the engine works |
+| `baseline.yaml` | no situation and no facts: the emergence baseline |
+| `rumor.yaml` | flagship: the tavern keeper knows a secret about the guard |
+| `party.yaml` | one person plans a party |
+| `conflict.yaml` | a smashed door sets a villager and the baker against each other |
 | `missing_coin.yaml` | held out for testing |
 
-A scenario lists its interventions. `day` starts at 1 and `tick_of_day` at 0 (dawn). People are
-named by slot, because the cast changes from one village to another: `guard`, `farmer`,
-`tavern_keeper`, `baker`, `apprentice`, `villager_1` to `villager_3`. In texts, `{guard}` becomes
-the guard's name.
+A scenario defines the starting situation; nothing comes from outside during the run. `situation` is
+what everybody knows, and `facts` are what only some people know. People are named by slot, because
+the cast changes from one village to another: `guard`, `farmer`, `tavern_keeper`, `baker`,
+`apprentice`, `villager_1` to `villager_3`. In texts, `{guard}` becomes the guard's name. Use absolute
+dates ("the evening of day 2"): these texts are still read days later.
 
 ```yaml
-interventions:
-  - {kind: whisper, day: 1, tick_of_day: 3, target: tavern_keeper, message: "{guard} ..."}
-  - {kind: inspire, day: 1, tick_of_day: 2, target: baker, desire: "You want to ..."}
-  - {kind: event, day: 1, tick_of_day: 4, location: farm, description: "...",
-     witnesses: [farmer]}
+situation: "Smugglers have been using the road at night for weeks."
+facts:
+  - text: "{guard} takes silver from smugglers to look away at night."
+    known_by: [tavern_keeper]
 ```
 
 ## Output
@@ -104,11 +106,23 @@ Each run creates `runs/<timestamp>_<scenario>_<model>_<seed>/`:
 | `calls.jsonl` | every LLM call with its context, prompt and output (for the dataset) |
 | `snapshots/` | the full world state every few ticks, and the affinity matrix every night |
 | `summary.json` | the metrics of the run |
+| `interviews/` | answers of the NPCs to our questions, if we asked any |
 
 `action` and `utterance` events carry the `call_id` of the call that produced them.
 
 In `action` events, `illegal` means the model chose something impossible in the state it saw.
 `conflict` means it was possible, but another NPC acted first.
+
+## Interviews
+
+```
+python -m village.interview runs/<run folder>
+```
+
+Asks the questions of `config/interviews/default.yaml` (or `--questions`) to every NPC, at the start and
+at the end of a finished run, with the model that spoke for them. Read the answers in
+`runs/<run folder>/interviews/default/report.md`. That is 140 calls with the default questions. The
+limits given to the run apply again, from zero; `--max-cost-usd` and the others override them.
 
 ## Scripts
 
@@ -118,5 +132,14 @@ In `action` events, `illegal` means the model chose something impossible in the 
 python scripts/rerender.py runs/* --style short --out data/short.jsonl
 
 # How much do several runs of one scenario in one village diverge?
-python scripts/compare_runs.py runs/*_no_seed_*
+python scripts/compare_runs.py runs/*_baseline_*
+```
+
+```
+# Visual documentation: export all diagrams and rebuild docs/engine_overview.html.
+# Needs Node and a Chrome (npx puppeteer browsers install chrome-headless-shell).
+python scripts/make_diagrams.py
+
+# Replace its examples by those of another run
+python scripts/make_showcase.py runs/<run folder>
 ```

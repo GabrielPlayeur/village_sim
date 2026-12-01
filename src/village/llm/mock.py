@@ -4,10 +4,16 @@ import random
 from typing import Any
 
 from village.llm.client import LLMRequest, LLMResponse
-from village.models.contexts import DecideContext, ReflectContext, SpeakContext
+from village.models.contexts import (
+    DecideContext,
+    InterviewContext,
+    ReflectContext,
+    SpeakContext,
+)
 from village.models.llm_io import (
     DecideOutput,
     IntentionUpdate,
+    InterviewOutput,
     OpinionUpdate,
     PlanItem,
     ReflectOutput,
@@ -52,6 +58,8 @@ def _answer(request: LLMRequest) -> str:
         return _speak(request.context, rng)
     if isinstance(request.context, ReflectContext):
         return _reflect(request.context, rng)
+    if isinstance(request.context, InterviewContext):
+        return _interview(request.context, rng)
     raise TypeError(f"the mock cannot answer {request.task}")
 
 
@@ -82,6 +90,16 @@ def _speak(context: SpeakContext, rng: random.Random) -> str:
         whisper=rng.random() < _WHISPER,
         mentions_rumor=rumor and rumor.id,
         end_conversation=bool(context.transcript) and rng.random() < 0.3,
+    ).model_dump_json()
+
+
+def _interview(context: InterviewContext, rng: random.Random) -> str:
+    memories = rng.sample(context.memories, min(2, len(context.memories)))
+    said = " ".join(memory.content for memory in memories)
+    return InterviewOutput(
+        answer=f"What I can say is this. {said}" if said else "I could not say.",
+        emotion=rng.choice(_EMOTIONS),
+        because_memory_ids=[memory.id for memory in memories],
     ).model_dump_json()
 
 

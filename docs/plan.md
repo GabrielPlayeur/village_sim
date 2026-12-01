@@ -1,96 +1,152 @@
-# LLM Final Project — Living Village (God Mode) — Work Plan
+# LLM Final Project: Living Village. Work plan
 
-## Research question & pitch
+Legend: [x] done, [~] partly done, [ ] to do.
+
+## Research question and pitch
 
 > **What is the smallest fine-tuned model that can make a village feel alive, and does it fit on a gamer's PC?**
 
 A 9B model in Q4 is about 6 GB, so it fits on an 8–12 GB gaming GPU, without any datacenter hardware. We measure the VRAM each quantized model uses on the server, and that is enough to show whether it fits a consumer card.
 
-**Why fine-tune instead of prompting a big model?** Throughput and cost at scale. One 6-NPC simulation over 200 ticks means thousands of LLM calls. Multiply that by hundreds of players, each with their own village. A small fine-tuned model served with vLLM handles many more calls per second, for a fraction of the cost, as long as its quality is comparable. Our curves measure exactly that.
+**Why fine-tune instead of prompting a big model?** Throughput and cost at scale. A simulated village means thousands of LLM calls, multiplied by every player who has one. A small fine-tuned model served with vLLM handles many more calls per second, for a fraction of the cost, as long as its quality is comparable. Our curves measure exactly that.
 
-## Locked decisions
+## How the project works now
 
-- **God mode**: the simulation runs on the server and is replayed locally.
-- **World**: 5–6 NPCs, 5–6 locations connected as a graph, time advances in ticks.
-- **Two model tasks only**: `decide` (pick an action) and `speak` (one line in a conversation).
-- **Conversations** are capped at 4 turns.
-- **God interventions** are written in advance in a scenario file: `whisper`, `event`, and optionally `give`.
-- **Data**: distillation from the logs of a large teacher model.
-- **Models compared**: several sizes up to 9B, base vs fine-tuned, with the teacher as the reference.
-- **No player** in scope. It goes in future work, but the architecture allows adding one.
+1. **Set the situation.** A scenario and a village define everything before the first tick: the characters, who likes whom, what everybody knows, and what only some people know.
+2. **Let the village live.** Nothing comes from outside during a run. NPCs decide, talk, whisper, remember, and reflect every night.
+3. **Look at what comes out.** The logs and their metrics tell what happened. Then we **interview the NPCs**: we ask them questions and see how they answer, given the story they lived through.
 
----
+## Decisions
+
+### Changed since the first plan
+
+| First plan | Now | Why |
+|---|---|---|
+| God mode: interventions at given ticks | **No god.** A starting situation and starting facts, then no outside event | simpler, and the story comes from the NPCs |
+| Output: the demo and automatic metrics | Logs and metrics, **plus interviews of the NPCs** | it shows whether an NPC's story really changed it |
+| 2 tasks: `decide`, `speak` | 3 tasks: `decide`, `speak`, `reflect`, plus `interview` outside of the simulation | opinions, intentions and plans need a nightly reflection |
+| Every NPC decides at every tick | Activities last several ticks; an NPC decides only when triggered | far fewer calls |
+| `go_to`, `talk_to`, `work`, `give_item`, `rest` | `continue`, `go_to`, `talk_to`, `do_task` (free text) | social-only village: no objects, no money |
+| 5–6 NPCs with hand-made tensions | 8 NPCs in fixed roles, taken from a pool of characters | casts can vary, the same scenario works with any of them |
+| Any graph of 5–6 places | A star of 7 places around the tavern | people keep meeting |
+| Gatherings, confrontations as actions | Detected in the log afterwards | nobody declares them, so they are really emergent |
+| Reload snapshots to resume | Replay the logs from tick 0 | no state to save and restore |
+
+### Still true
+
+- The simulation runs without UI on the server and is replayed locally from its logs.
+- Conversations are capped at 4 lines.
+- Data comes from distillation: the logs of a large teacher model.
+- We compare several sizes up to 9B, base and fine-tuned, with the teacher as the reference.
+- No player in scope. The `Controller` interface keeps the door open.
+
+## The starting situation
+
+A scenario file (`config/scenarios/`) holds:
+
+- `situation`: what everybody knows. It is in every prompt.
+- `facts`: each one has a `text` and `known_by`, a list of slots. These people start with it as a memory and may pass it on, aloud or in a whisper.
+
+Dates in these texts are absolute ("the evening of day 3"), because they are still read days later.
+
+Each fact is a seed (`seed_1`, ...). Intentions, actions and gatherings are **seeded** (a fact is a traced cause), **exposed** (a fact was only visible in the prompt) or **emergent** (neither). The `baseline` scenario has no situation and no facts.
+
+## State of the code
+
+The engine is complete and tested with a mock model. **No real model has ever been called**, so every number we have only checks the plumbing. How it works: [architecture.md](architecture.md). Diagrams: [engine_overview.html](engine_overview.html).
+
+| Part | State |
+|---|---|
+| World, clock, tick loop, actions, conversations, whispers, overhearing | done |
+| Memory: importance, deduplication, retrieval by keywords or embeddings | done |
+| Nightly reflection: opinions, intentions, plan of the next day | done |
+| Starting situation and facts (replaces the god) | done |
+| Traces of facts and their spread | done |
+| LLM clients (mock, OpenAI-compatible), retries, fallbacks, budget, resuming | done |
+| Logs, snapshots, metrics, comparison of runs | done |
+| Re-rendering of the logs as a `short` style dataset | done |
+| NPC generation: characters, personality, relationships | in progress, separately from this branch |
+| Interviews of the NPCs: questions, answers, report | done |
+| Judging the answers | to do |
+| Replay viewer, training, evaluation | to do |
 
 ## Task list
 
-### 1. Scoping (before anything else)
-- [ ] Write 5–6 character cards **with built-in tensions**: rivalries, secrets, flaws (the corrupt guard, the gossiping innkeeper…).
-- [ ] Define the location graph and what can be done in each location.
-- [ ] Lock the `decide` action catalogue (`go_to`, `talk_to`, `work`, `give_item`, `rest`…) with each action's preconditions.
-- [ ] Lock the JSON schemas for `decide` and `speak`, and the memory format.
-- [ ] Lock the event log format (read by the viewer) and the god scenario file format.
-- [ ] Write 2–3 **demo scenarios**, including the flagship story: the god whispers a rumor to the innkeeper, and it spreads all the way to the guard, getting distorted along the way.
-- **Done when**: a short document describes all of these contracts. Everyone then codes against them.
+### 1. Scoping
+- [x] Character cards with tensions, traits, secrets and sociability.
+- [x] Location graph, action catalogue and preconditions.
+- [x] JSON schemas of `decide`, `speak` and `reflect`, memory format, event log format, scenario format.
+- [x] Scenarios: `rumor` (flagship), `party`, `conflict`, `baseline`, `smoke`, and `missing_coin` held out for testing.
+- [x] Contract of the interviews: questions, context, output format.
 
-### 2. Simulation engine (Python, no UI)
-- [ ] World state: each NPC's position in the graph, inventories, clock.
-- [ ] Tick loop: each tick, every NPC makes one `decide` call, and the code validates then executes the action. An invalid action becomes `rest` and is counted.
-- [ ] Conversations: when an NPC does `talk_to` someone in the same location, the two alternate `speak` calls until 4 turns or a closing line.
-- [ ] Per-NPC memory: events seen, lines heard and rumors received, each with an importance score. The most relevant ones are retrieved for the prompt (recency + importance + lightweight embeddings).
-- [ ] One "state → action" interface for every character, which keeps the door open for a player later.
-- [ ] The engine advances **one tick at a time** (no "simulate everything at once").
-- [ ] Random seeds and parameters are logged so any run can be reproduced.
-- [ ] An event log per tick, plus regular snapshots of the world state.
+### 2. Simulation engine
+- [x] World state, tick loop, one tick at a time, deterministic for a given seed.
+- [x] Triggered `decide` calls; actions checked twice (`illegal` or `conflict`).
+- [x] Conversations, whispers, overhearing.
+- [x] Memory and retrieval, relationships that evolve, plans.
+- [x] Event log, call log, snapshots, resume.
+- [x] God interventions removed, replaced by the starting situation.
 
-### 3. God interventions
-- [ ] Load scenario files: a list of interventions, each tied to a tick.
-- [ ] `whisper(npc, message)`: injects the rumor into the NPC's memory as coming from a stranger.
-- [ ] `event(...)`: changes the world state (an item disappears, a stranger arrives…), and witnesses remember it.
-- [ ] Interventions appear in the log so the replay shows them.
+### 3. NPC generation (developed separately)
+- [~] More characters, personality and emotions, relationships generated from traits and roles.
+- [ ] Merge. The contract is `src/village/models/village.py`.
+- [ ] Village files with `split: test` and held-out characters. Until then, `missing_coin` has no village to run in.
 
-### 4. Serving & server runs
-- [ ] Serve the models with vLLM: teacher, base models, fine-tuned models (LoRA adapters or merged models).
-- [ ] Constrained decoding with the JSON schemas (vLLM supports it).
-- [ ] Batched calls: all NPCs' `decide` calls for a tick are sent together.
-- [ ] A script that launches N runs (scenario × seed × model) in one go and stores the logs cleanly.
-- [ ] Test everything locally first with a tiny model or an API, so the scripts work on the first try once we have server access.
+### 4. Interviews
 
-### 5. Replay viewer (Pygame)
-- [ ] Village map with the locations (free Kenney assets), and NPCs animated as they move between locations.
-- [ ] Speech bubbles, action icons, and clearly visible god interventions.
-- [ ] Controls: play, pause, speed, step forward or back one tick, jump to a marked event.
-- [ ] Inspection panel: clicking an NPC shows its memories and what it believes. This is **the perfect tool to show a rumor being distorted** in the demo.
-- [ ] The viewer only reads logs. It never calls the model.
+Decided: we interview at the start and at the end; the model that played the village answers; the answers are for evaluation only, never for training.
 
-### 6. Data (distillation)
-- [ ] Run the engine with the **teacher** on many varied scenarios (cards, rumors, events, seeds).
-- [ ] Add extra cards and scenarios generated purely for data diversity. Keep some **aside for testing**.
-- [ ] Extract every `decide` and `speak` call as a prompt/response pair.
-- [ ] Filtering: valid JSON, legal actions, remove loops and repetitive lines, remove out-of-character outputs, deduplicate. Manually review a sample.
-- [ ] Add some hand-crafted hard cases: absurd rumors, rumors that contradict what the NPC knows, situations where no action is possible.
+- [x] First questions (`config/interviews/default.yaml`).
+- [x] An `interview` task: the NPC answers in character, from its card, the situation, its opinions, intentions and plan, and the memories relevant to the question.
+- [x] `python -m village.interview`: from the snapshots, without changing the run.
+- [x] Answers side by side, cited memories, origin of each answer, change between start and end.
+- [ ] Review the questions together after the first run with a real model.
+- [ ] Measure how much an answer changes by chance alone (same state, other sampling seed), to compare with `change`.
+- [ ] Score them: faithful to its memories, consistent with its card, does not know what it cannot know, agrees with what happened in the log.
+
+### 5. Serving and server runs
+- [x] OpenAI-compatible client with constrained JSON, batched calls, a model per task.
+- [ ] First run with a real model: look at prompts, lengths (512 and 1200 token limits) and cost.
+- [ ] Serve the models with vLLM: teacher, base models, fine-tuned models.
+- [ ] A script that launches many runs (scenario × village × seed × model).
+
+### 6. Replay viewer
+- [ ] Map, animated NPCs, bubbles, whispers, play, pause and jump. It only reads the logs.
+- [ ] Inspection panel: memories, opinions, intentions, and the interview answers.
+
+### 7. Data (distillation)
+- [ ] Teacher runs on many scenarios and villages.
+- [x] Extract and re-render `decide`, `speak` and `reflect` calls; invalid calls skipped; test villages refused.
+- [ ] Filters: illegal actions, loops, repetitions, out of character, duplicates. Manual review of a sample.
+- [ ] Hard cases: absurd facts, facts that contradict what the NPC knows.
 - [ ] Split into train, validation and test.
-- **Done when**: a few thousand clean examples, split between `decide` and `speak`.
+- **Done when**: a few thousand clean examples, split between the tasks.
 
-### 7. Training (server)
+### 8. Training (server)
 - [ ] Unsloth LoRA script (chat template, prompt masked in the loss), tested on a tiny model first.
-- [ ] One batched session: all sizes back to back, up to 9B, with loss curves saved.
+- [ ] One batched session: all sizes up to 9B, with loss curves saved.
 - [ ] One round of data fixes after the first evaluation, then retrain.
-- [ ] Bonus only: DPO on typical failures (loops, NPCs believing anything, breaking character).
+- [ ] Bonus only: DPO on typical failures.
 
-### 8. Evaluation
-- [ ] Replay the **test scenarios** with every model (teacher, and each size base and fine-tuned), using the same seeds.
-- [ ] Automatic metrics: % valid JSON, % legal actions, repetition rate, action diversity, conversations going in circles.
-- [ ] Rumor propagation: does it reach the target NPC (yes/no), how many ticks, how distorted compared with the original message (measured by similarity or by an LLM judge).
-- [ ] Consistency: an NPC contradicting its own memories or acting against its card (LLM judge).
-- [ ] In-character quality scored by an LLM judge, **checked against about 50 hand-scored excerpts**.
-- [ ] Performance: calls/s and tokens/s on the server, VRAM of each model in Q4 (proof it fits a gaming GPU), and latency measured on our local PC for the small models.
-- [ ] Final plots: quality vs model size, base vs fine-tuned, and quality vs throughput.
+### 9. Evaluation
+- [x] Automatic metrics of a run: valid outputs, illegal actions, task diversity, spread of each fact, intentions, plans, affinity, gatherings, divergence between runs.
+- [ ] Run the test scenarios with every model, with the same seeds.
+- [ ] Distortion of each fact along its spread, compared with the original text.
+- [ ] **Interviews** with every model, scored by an LLM judge, **checked against about 50 hand-scored answers**.
+- [ ] Performance: calls/s and tokens/s, VRAM of each model in Q4, latency on our local PC.
+- [ ] Plots: quality vs model size, base vs fine-tuned, quality vs throughput.
 - [ ] Error analysis with 3–4 commented excerpts.
 
-### 9. Deliverables
-- [ ] Selected, bookmarked demo replays (the best moments), plus a backup video.
-- [ ] README with setup and run instructions (the viewer and replays must work without the server), commented code.
-- [ ] Report: industry problem (the cost and rigidity of scripted NPCs, agent throughput at scale), design, implementation, evaluation, limitations, future work (player, multi-LoRA, real time).
+### 10. Deliverables
+- [x] README, commented code, architecture document.
+- [x] Diagrams and overview page for the presentation (examples to redo with a real model).
+- [ ] Bookmarked demo replays and interviews, plus a backup video.
+- [ ] Report: problem, design, implementation, evaluation, limitations, future work.
 - [ ] Slides and timed rehearsals (7 minutes).
 - [ ] Task allocation table, filled in as we go.
 - [ ] Models and heavy logs on an external link (submission is limited to 200 MB).
+
+## Open questions
+
+- Who scores the answers: a judge model, us, or both? Which judge?
+- Should an NPC be free to lie in an interview? Today it is told that nobody will hear its answer.

@@ -1,0 +1,5 @@
+name: baseline
+description: No situation and no facts, only the characters. The baseline for emergence.
+seed: 1
+days: 5
+village: villages/default.yaml

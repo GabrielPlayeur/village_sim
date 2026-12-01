@@ -1,6 +1,6 @@
 """Measure how much the stories of several runs of one scenario diverge.
 
-Example: python scripts/compare_runs.py runs/*_inspire_party_*
+Example: python scripts/compare_runs.py runs/*_party_*
 
 Distances go from 0 (same story) to 1 (nothing in common), averaged over all pairs of
 runs. "n/a" means that no run had anything to compare.
@@ -65,7 +65,7 @@ def load_story(run_dir: Path) -> Story:
             (rumor_id, step["from"], step["npc"])
             for rumor_id, rumor in summary["rumors"].items()
             for step in rumor["spread"]
-            if step["via"] != "god"  # the same in every run
+            if step["via"] != "start"  # the same in every run
         },
         intentions,
         affinity,

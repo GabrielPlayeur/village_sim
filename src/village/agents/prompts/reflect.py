@@ -6,6 +6,7 @@ from village.agents.prompts.sections import (
     intentions_section,
     named_list,
     person_line,
+    situation_section,
 )
 from village.models.content import PromptStyle
 from village.models.contexts import ReflectContext
@@ -35,7 +36,12 @@ def render_reflect(context: ReflectContext, style: PromptStyle) -> tuple[str, st
     """System and user text of a reflect call."""
     rules = _RULES_FULL if style == "full" else _RULES_SHORT
     system = "\n\n".join(
-        [card_section(context.card, context.role, style), rules, _FORMAT]
+        [
+            card_section(context.card, context.role, style),
+            *situation_section(context.situation),
+            rules,
+            _FORMAT,
+        ]
     )
     user = "\n\n".join(
         [

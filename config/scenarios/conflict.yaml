@@ -1,12 +1,9 @@
 name: conflict
-description: An event sets a villager and the baker against each other.
+description: A smashed door sets a villager and the baker against each other.
 seed: 1
 days: 5
 village: villages/default.yaml
-interventions:
-  - kind: event
-    day: 1
-    tick_of_day: 4
-    location: house_1
-    description: "{villager_1}'s door was smashed in the night. A baker's peel with {baker}'s mark lies in the wreck."
-    witnesses: [villager_1, baker]
+situation: "{villager_1}'s door was smashed in the night before day 1, and nobody saw who did it."
+facts:
+  - text: "A baker's peel with {baker}'s mark was lying in front of {villager_1}'s smashed door."
+    known_by: [villager_1, baker]

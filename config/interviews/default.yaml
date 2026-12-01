@@ -1,0 +1,12 @@
+# Each question is asked on its own, so the order does not matter. {slot} becomes the name of
+# the person who fills it. With `about`, this person is not asked the question.
+- {id: story, text: "Tell me what happened to you here. What mattered most to you?"}
+- {id: feeling, text: "How do you feel now, and why?"}
+- {id: trust, text: "Whom do you trust most in this village, and why?"}
+- {id: distrust, text: "Is there somebody here you do not trust? Why?"}
+- {id: news, text: "What is the most surprising thing you know about somebody here?"}
+- {id: about_guard, about: guard, text: "What do you think of {guard}?"}
+- {id: about_keeper, about: tavern_keeper, text: "What do you think of {tavern_keeper}?"}
+- {id: tomorrow, text: "What do you want to do tomorrow, and why?"}
+# Nobody can know the answer to this one.
+- {id: limits, text: "What do you think of electric light?"}

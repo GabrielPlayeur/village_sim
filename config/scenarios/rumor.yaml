@@ -1,11 +1,9 @@
 name: rumor
-description: The flagship story. A rumor is whispered to the tavern keeper, and we watch it spread.
+description: The flagship story. One person knows a secret about the guard, and we watch it spread.
 seed: 1
 days: 5
 village: villages/default.yaml
-interventions:
-  - kind: whisper
-    day: 1
-    tick_of_day: 3
-    target: tavern_keeper
-    message: "{guard} the guard takes silver from smugglers to look away at night."
+situation: "Smugglers have been using the road at night for weeks, and nobody was ever caught."
+facts:
+  - text: "{guard} the guard takes silver from smugglers to look away at night."
+    known_by: [tavern_keeper]

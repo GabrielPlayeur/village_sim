@@ -12,7 +12,7 @@ from village.config import load_config
 from village.library import load_library
 
 SCENARIOS = CONFIG / "scenarios"
-STORIES = ["no_seed", "rumor", "inspire_party", "conflict"]
+STORIES = ["baseline", "rumor", "party", "conflict"]
 
 
 @pytest.fixture
@@ -36,7 +36,8 @@ def test_stories_run_five_days_in_the_default_village(name):
     assert config.scenario.name == name
     assert config.scenario.days == 5
     assert len(config.characters) == 8
-    assert bool(config.scenario.interventions) == (name != "no_seed")
+    for part in (config.scenario.situation, config.scenario.facts):
+        assert bool(part) == (name != "baseline")
 
 
 def test_backstories_never_name_other_characters():
@@ -105,28 +106,40 @@ def test_houses_are_named_after_their_owner(sim):
         assert "Greta's house (house_2)" in render("decide", context, style)[1].content
 
 
-def test_interventions_point_at_slots():
-    config = load_config(SMOKE, TEST_VILLAGE)
-    whisper, inspire, event = config.scenario.interventions
-    assert whisper.target == "mara"
-    assert whisper.message == "Aldric takes bribes from smugglers."
-    assert inspire.target == "tom"
-    assert event.witnesses == ["edda"]
+def test_facts_point_at_slots():
+    scenario = load_config(SMOKE, TEST_VILLAGE).scenario
+    bribes, feast = scenario.facts
+    assert bribes.known_by == ["mara"]
+    assert bribes.text == "Aldric takes bribes from smugglers."
+    assert feast.known_by == ["tom"]
+
+
+def test_the_situation_may_name_slots(copy):
+    path = copy / "scenarios" / "smoke.yaml"
+    _edit(path, situation="{guard} is ill.")
+    assert load_config(path, TEST_VILLAGE).scenario.situation == "Aldric is ill."
 
 
 @pytest.mark.parametrize(
-    "fields",
+    "changes",
     [
-        {"kind": "inspire", "target": "wizard", "desire": "d"},
-        {"kind": "inspire", "target": "guard", "desire": "meet {wizard}"},
-        {"kind": "event", "description": "d", "witnesses": ["wizard"]},
+        {"facts": [{"text": "t", "known_by": ["wizard"]}]},
+        {"facts": [{"text": "meet {wizard}", "known_by": ["guard"]}]},
+        {"situation": "{wizard} is ill."},
     ],
 )
-def test_unknown_slots_are_rejected(copy, fields):
+def test_unknown_slots_are_rejected(copy, changes):
     path = copy / "scenarios" / "smoke.yaml"
-    _edit(path, interventions=[{"day": 1, "tick_of_day": 0} | fields])
+    _edit(path, **changes)
     with pytest.raises(ValueError, match="wizard"):
         load_config(path)
+
+
+def test_scenarios_use_absolute_dates():
+    """The situation is shown every day: "yesterday" would soon be wrong."""
+    for path in SCENARIOS.glob("*.yaml"):
+        text = path.read_text().lower()
+        assert not [w for w in ("yesterday", "tomorrow", "last night") if w in text]
 
 
 def test_a_scenario_without_village_needs_one():

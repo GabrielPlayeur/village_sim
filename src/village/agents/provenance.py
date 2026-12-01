@@ -1,6 +1,6 @@
-"""Trace decisions and intentions back to god seeds."""
+"""Trace decisions and intentions back to the starting facts (seeds)."""
 
-from village.models.contexts import DecideContext, ReflectContext
+from village.models.contexts import DecideContext, InterviewContext, ReflectContext
 from village.models.llm_io import Action
 from village.models.provenance import Provenance, merge, provenance
 from village.models.social import Intention
@@ -51,7 +51,15 @@ def of_intention(
     return provenance(causes, visible)
 
 
-def seeds_in_view(context: DecideContext | ReflectContext) -> list[str]:
+def of_answer(context: InterviewContext, cited: list[str]) -> Provenance:
+    """Causes: the memories the NPC says its answer comes from."""
+    causes = [m.seed_ids for m in context.memories if m.id in cited]
+    return provenance(merge(*causes), seeds_in_view(context))
+
+
+def seeds_in_view(
+    context: DecideContext | ReflectContext | InterviewContext,
+) -> list[str]:
     """Every seed behind something written in the prompt."""
     shown = [*context.memories, *context.intentions]
     return merge(*[thing.seed_ids for thing in shown])

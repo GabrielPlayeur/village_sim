@@ -31,6 +31,11 @@ def card_section(card: Character, role: Role, style: PromptStyle) -> str:
     return "\n".join(lines)
 
 
+def situation_section(situation: str) -> list[str]:
+    """What everybody in the village knows, if the scenario says anything."""
+    return [f"What everybody knows: {situation}"] if situation else []
+
+
 def clock_line(clock: ClockView) -> str:
     """The date and time."""
     return f"It is day {clock.day}, {clock.time_of_day}."

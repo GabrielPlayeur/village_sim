@@ -22,14 +22,11 @@ def intention_metrics(events: list[Event]) -> dict[str, Any]:
     formed_at: dict[str, int] = {}
     duplicates = 0
     for event in events:
-        if event.type == "god_inspire":
-            current = [event.payload["intention"]]
-        elif event.type == "reflect":
-            current = event.payload["intentions"]
-            texts = [intention["text"] for intention in current]
-            duplicates += len(texts) - len(set(texts))
-        else:
+        if event.type != "reflect":
             continue
+        current = event.payload["intentions"]
+        texts = [intention["text"] for intention in current]
+        duplicates += len(texts) - len(set(texts))
         for intention in current:
             latest[intention["id"]] = intention
             formed_at.setdefault(intention["id"], event.tick)
@@ -44,7 +41,6 @@ def intention_metrics(events: list[Event]) -> dict[str, Any]:
     by_origin = count_origins(list(latest.values()))
     return {
         "formed": len(latest),
-        "inspired_by_god": sum(i["origin"] == "inspired" for i in latest.values()),
         "by_origin": by_origin,
         "seeded_share": ratio(by_origin["seeded"], len(latest)),
         "acted_on_share": ratio(len(acted & set(had_a_chance)), len(had_a_chance)),
@@ -106,12 +102,12 @@ def rumor_metrics(events: list[Event]) -> dict[str, Any]:
     rumors = {
         event.payload["rumor_id"]: {
             "seed_id": event.payload["seed_id"],
-            "original_text": event.payload["message"],
+            "original_text": event.payload["text"],
             "reached": 0,
-            "by_via": dict.fromkeys(("god", "told", "whispered", "overheard"), 0),
+            "by_via": dict.fromkeys(("start", "told", "whispered", "overheard"), 0),
             "spread": [],
         }
-        for event in of_type(events, "god_whisper")
+        for event in of_type(events, "fact_given")
     }
     for event in of_type(events, "rumor_learned"):
         version = event.payload["version"]
