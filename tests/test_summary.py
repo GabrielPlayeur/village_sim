@@ -165,6 +165,17 @@ def test_summary_contains_every_metric(tmp_path):
     )
     assert {"formed", "seeded_share", "acted_on_share"} <= set(summary["intentions"])
     assert summary["plans"]["adherence"] is not None
+    assert set(summary["npcs"]) == set(summary["tasks"]["per_npc"])
+    assert summary["npcs"]["mara"]["traits"] == ["gossipy", "curious", "kind"]
+    assert summary["tasks"]["kind_entropy"] > 0
+    assert summary["whispers"]["count"] > 0
+    assert {"count", "by_origin", "co_presence_episodes", "details"} <= set(
+        summary["gatherings"]
+    )
+    assert (
+        sum(summary["rumors"]["rumor_1"]["by_via"].values())
+        == (summary["rumors"]["rumor_1"]["reached"])
+    )
     assert summary["affinity"]["mean_absolute_change_per_day"] > 0
     assert summary["rumors"]["rumor_1"]["reached"] >= 1
     assert set(summary["invalid_outputs"]) == {"decide", "speak", "reflect"}
@@ -181,3 +192,5 @@ def test_no_seed_means_no_seeded_or_exposed_outcome(tmp_path):
     origins = summary["intentions"]["by_origin"]
     assert origins["seeded"] == origins["exposed"] == 0
     assert origins["emergent"] > 0
+    origins = summary["gatherings"]["by_origin"]
+    assert origins["seeded"] == origins["exposed"] == 0

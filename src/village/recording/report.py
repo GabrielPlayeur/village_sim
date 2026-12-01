@@ -7,6 +7,8 @@ def format_summary(summary: dict[str, Any]) -> str:
     """A few lines for the terminal. summary.json has everything."""
     calls, decide = summary["llm_calls"], summary["decide_calls"]
     intentions = summary["intentions"]
+    gatherings, tasks = summary["gatherings"], summary["tasks"]
+    whispers = summary["whispers"]
     lines = [
         f"Ticks run:       {summary['ticks_run']}",
         f"LLM calls:       {_counts(calls)}",
@@ -19,6 +21,13 @@ def format_summary(summary: dict[str, Any]) -> str:
         f"Conversations:   {summary['conversations']['count']}",
         f"Intentions:      {_counts(intentions['by_origin'])}; acted on "
         f"{intentions['acted_on_share']}",
+        f"Gatherings:      {_counts(gatherings['by_origin'])} "
+        f"(out of {gatherings['co_presence_episodes']} times 3+ people stayed together)",
+        f"Tasks:           {_counts(tasks['by_kind'])}; entropy "
+        f"{tasks['kind_entropy']}, {tasks['mean_distinct_per_npc']} distinct per NPC, "
+        f"work share {tasks['work_share']}",
+        f"Whispers:        {whispers['count']} ({whispers['rumor_share']} with a rumor, "
+        f"{whispers['mean_observers']} observers on average)",
         f"Plan adherence:  {summary['plans']['adherence']}",
         f"Affinity change: "
         f"{summary['affinity']['mean_absolute_change_per_day']} per day and pair",

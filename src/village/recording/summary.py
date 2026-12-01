@@ -5,11 +5,13 @@ from typing import Any
 
 from village.models.activity import Trigger, primary_trigger
 from village.models.records import CallRecord, Event
+from village.recording.behaviour import npc_metrics, task_metrics, whisper_metrics
+from village.recording.common import ratio
+from village.recording.gatherings import gathering_metrics
 from village.recording.metrics import (
     affinity_metrics,
     intention_metrics,
     plan_metrics,
-    ratio,
     rumor_metrics,
 )
 
@@ -28,6 +30,7 @@ def build_summary(events: list[Event], calls: list[CallRecord]) -> dict[str, Any
         "interrupted_actions": sum(
             a.payload["outcome"] == "interrupted" for a in actions
         ),
+        "fallback_actions": sum(a.payload["outcome"] == "fallback" for a in actions),
         "invalid_outputs": invalid_outputs(calls),
         "invalid_references": invalid_references(events),
         "conversations": {
@@ -38,6 +41,10 @@ def build_summary(events: list[Event], calls: list[CallRecord]) -> dict[str, Any
         "plans": plan_metrics(events),
         "affinity": affinity_metrics(events),
         "rumors": rumor_metrics(events),
+        "whispers": whisper_metrics(events),
+        "gatherings": gathering_metrics(events),
+        "tasks": task_metrics(events),
+        "npcs": npc_metrics(events),
     }
 
 

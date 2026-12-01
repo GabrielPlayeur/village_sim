@@ -91,9 +91,10 @@ In `action` events, `illegal` means the model chose something impossible in the 
 ## Scripts
 
 ```
-# Rebuild the dataset in another prompt style, from the logs alone
+# Rebuild the dataset in another prompt style, from the logs alone.
+# Runs of test villages are refused, unless you pass --allow-test.
 python scripts/rerender.py runs/* --style short --out data/short.jsonl
 
-# How much do several runs of one scenario diverge?
+# How much do several runs of one scenario in one village diverge?
 python scripts/compare_runs.py runs/*_no_seed_*
 ```

@@ -1,7 +1,5 @@
 """Decides who must make a `decide` call this tick, and why."""
 
-import re
-
 from village.models.activity import Trigger
 from village.sim.simulation import Simulation
 from village.world.state import NpcState
@@ -40,13 +38,7 @@ def is_relevant_arrival(sim: Simulation, npc: NpcState, mover_id: str) -> bool:
         texts.append(slot.activity)
         if slot.with_npc == mover_id:
             return True
-    return any(_mentions(text, sim.state.npcs[mover_id]) for text in texts)
-
-
-def _mentions(text: str, npc: NpcState) -> bool:
-    """Whole words only, so that "Tom" is not found in "tomorrow"."""
-    names = "|".join(re.escape(name) for name in (npc.id, npc.name))
-    return re.search(rf"\b({names})\b", text, re.IGNORECASE) is not None
+    return any(sim.state.npcs[mover_id].is_named_in(text) for text in texts)
 
 
 def _plan_slots(sim: Simulation, npc: NpcState) -> list[Trigger]:

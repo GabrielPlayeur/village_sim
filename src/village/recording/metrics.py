@@ -1,24 +1,23 @@
-"""Emergence metrics, computed only from the events of a run."""
+"""Intentions, plans, opinions and rumors, computed only from the events of a run."""
 
-from collections import Counter, defaultdict
-from collections.abc import Iterator
+from collections import defaultdict
 from typing import Any
 
-from village.models.provenance import bucket_of
 from village.models.records import Event
+from village.recording.common import (
+    count_origins,
+    of_type,
+    ratio,
+    waking_positions,
+    waking_ticks,
+)
 
-BUCKETS = ("seeded", "exposed", "emergent")
 TOP_PAIRS = 5
-
-
-def ratio(part: float, whole: float) -> float | None:
-    """A rounded share, or None when there is nothing to divide by."""
-    return round(part / whole, 3) if whole else None
 
 
 def intention_metrics(events: list[Event]) -> dict[str, Any]:
     """Intentions formed, their origin, and how many led to an action."""
-    last_waking = _last_waking_tick(events)
+    last_waking = max(waking_ticks(events), default=-1)
     latest: dict[str, dict[str, Any]] = {}  # last known state of each intention
     formed_at: dict[str, int] = {}
     duplicates = 0
@@ -36,13 +35,13 @@ def intention_metrics(events: list[Event]) -> dict[str, Any]:
             formed_at.setdefault(intention["id"], event.tick)
     acted = {
         e.payload["intention_id"]
-        for e in _of(events, "action")
+        for e in of_type(events, "action")
         if e.payload["outcome"] == "executed"
         and e.payload["executed"]["type"] != "continue"
     }
     # Nothing can be done about an intention formed during the last night.
     had_a_chance = [i for i, tick in formed_at.items() if tick <= last_waking]
-    by_origin = _by_bucket(list(latest.values()))
+    by_origin = count_origins(list(latest.values()))
     return {
         "formed": len(latest),
         "inspired_by_god": sum(i["origin"] == "inspired" for i in latest.values()),
@@ -55,16 +54,15 @@ def intention_metrics(events: list[Event]) -> dict[str, Any]:
 
 def plan_metrics(events: list[Event]) -> dict[str, Any]:
     """A slot is followed if the NPC is there for at least half of its ticks."""
-    # Positions at the start of tick t+1 are those at the end of tick t.
-    positions = {e.tick: e.payload["positions"] for e in _of(events, "tick_started")}
+    positions = waking_positions(events)
     followed = total = 0
-    for event in _of(events, "reflect"):
+    for event in of_type(events, "reflect"):
         npc = event.actors[0]
         for slot in event.payload["plan"]:
             ticks = range(slot["start_tick"], slot["end_tick"])
-            if not ticks or slot["end_tick"] not in positions:
+            if not ticks or slot["end_tick"] - 1 not in positions:
                 continue
-            there = sum(positions[t + 1][npc] == slot["location"] for t in ticks)
+            there = sum(positions[t][npc] == slot["location"] for t in ticks)
             total += 1
             followed += there * 2 >= len(ticks)
     return {"slots": total, "followed": followed, "adherence": ratio(followed, total)}
@@ -72,12 +70,12 @@ def plan_metrics(events: list[Event]) -> dict[str, Any]:
 
 def affinity_metrics(events: list[Event]) -> dict[str, Any]:
     """How fast opinions move. A pair is directed: what A thinks of B."""
-    npcs = next(_of(events, "run_started")).actors
+    npcs = next(of_type(events, "run_started")).actors
     pair_count = len(npcs) * (len(npcs) - 1)
     daily: dict[int, float] = defaultdict(float)
     first: dict[tuple[str, str], int] = {}
     last: dict[tuple[str, str], int] = {}
-    reflects = list(_of(events, "reflect"))
+    reflects = list(of_type(events, "reflect"))
     for event in reflects:
         before: dict[str, int] = {}
         after: dict[str, int] = {}
@@ -110,14 +108,16 @@ def rumor_metrics(events: list[Event]) -> dict[str, Any]:
             "seed_id": event.payload["seed_id"],
             "original_text": event.payload["message"],
             "reached": 0,
+            "by_via": dict.fromkeys(("god", "told", "whispered", "overheard"), 0),
             "spread": [],
         }
-        for event in _of(events, "god_whisper")
+        for event in of_type(events, "god_whisper")
     }
-    for event in _of(events, "rumor_learned"):
+    for event in of_type(events, "rumor_learned"):
         version = event.payload["version"]
         rumor = rumors[version["rumor_id"]]
         rumor["reached"] += 1
+        rumor["by_via"][version["via"]] += 1
         rumor["spread"].append(
             {
                 "npc": version["holder"],
@@ -128,25 +128,3 @@ def rumor_metrics(events: list[Event]) -> dict[str, Any]:
             }
         )
     return rumors
-
-
-def _of(events: list[Event], type: str) -> Iterator[Event]:
-    return (event for event in events if event.type == type)
-
-
-def _bucket(thing: dict[str, Any]) -> str:
-    return bucket_of(thing["seed_ids"], thing["exposed_seed_ids"])
-
-
-def _by_bucket(things: list[dict[str, Any]]) -> dict[str, int]:
-    counts = Counter(_bucket(thing) for thing in things)
-    return {bucket: counts[bucket] for bucket in BUCKETS}
-
-
-def _last_waking_tick(events: list[Event]) -> int:
-    waking = [
-        event.tick
-        for event in _of(events, "tick_started")
-        if event.payload["time_of_day"] != "night"
-    ]
-    return max(waking, default=-1)

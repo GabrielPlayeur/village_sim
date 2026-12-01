@@ -4,7 +4,9 @@ Example: python scripts/rerender.py runs/* --style short --out data/short.jsonl
 
 Each output line is {"run", "call_id", "task", "npc", "tick", "outcome", "messages"}.
 The last message is the model's answer. `outcome` is the fate of a `decide` action
-("executed", "illegal", "conflict", "interrupted"), or null for the other tasks.
+("executed", "illegal", "conflict", "interrupted", "fallback"), or null for the other tasks.
+
+Runs of test villages are refused, so that held-out content stays out of the dataset.
 """
 
 import argparse
@@ -60,6 +62,12 @@ def _outcomes(run_dir: Path) -> dict[str, str]:
     }
 
 
+def is_test_run(run_dir: Path) -> bool:
+    """True if the run used a village of the test split."""
+    config = json.loads((run_dir / "config.json").read_text("utf-8"))
+    return config["village"]["split"] == "test"
+
+
 def main(argv: list[str] | None = None) -> None:
     """Write the examples of all given runs to one file."""
     tasks = get_args(Task)
@@ -68,8 +76,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--style", choices=get_args(PromptStyle), required=True)
     parser.add_argument("--task", choices=tasks, action="append", help="repeatable")
     parser.add_argument("--include-invalid", action="store_true")
+    parser.add_argument(
+        "--allow-test", action="store_true", help="accept runs of test villages"
+    )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
+    test_runs = [run.name for run in args.runs if is_test_run(run)]
+    if test_runs and not args.allow_test:
+        parser.error(f"runs of test villages: {test_runs} (see --allow-test)")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     count = 0
     with args.out.open("w", encoding="utf-8") as out:

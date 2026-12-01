@@ -1,5 +1,6 @@
 """Mutable state of a running simulation."""
 
+import re
 from dataclasses import dataclass, field
 
 from village.agents.memory import MemoryStore
@@ -38,6 +39,11 @@ class NpcState:
     def name(self) -> str:
         """Shortcut to the display name."""
         return self.card.name
+
+    def is_named_in(self, text: str) -> bool:
+        """Whole words only, so that "Tom" is not found in "tomorrow"."""
+        names = "|".join(re.escape(name) for name in (self.id, self.name))
+        return re.search(rf"\b({names})\b", text, re.IGNORECASE) is not None
 
     @property
     def active_intentions(self) -> list[Intention]:

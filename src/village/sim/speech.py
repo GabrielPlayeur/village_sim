@@ -12,6 +12,7 @@ from village.world.state import NpcState
 
 KNOWN_RUMOR_IMPORTANCE = 4  # overhearing once more what one already knows
 NOTICED_WHISPER_IMPORTANCE = 4
+OWN_NAME_IMPORTANCE = 8  # overhearing people talk about oneself
 
 
 def spread_words(
@@ -120,6 +121,8 @@ def _hear(
         kind, importance = "rumor", RUMOR_IMPORTANCE[via]
     elif rumor is not None and via == "overheard":
         importance = KNOWN_RUMOR_IMPORTANCE
+    if via == "overheard" and hearer.is_named_in(text):
+        importance = OWN_NAME_IMPORTANCE
     remember(
         sim,
         hearer,

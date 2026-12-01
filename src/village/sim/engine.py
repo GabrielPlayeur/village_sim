@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
 from village.agents.controller import LLMController
 from village.llm.caller import LLMCaller
@@ -17,7 +18,7 @@ from village.sim.god import apply_interventions
 from village.sim.night import run_night_tick
 from village.sim.simulation import Simulation
 from village.sim.triggers import collect
-from village.world.state import initial_state
+from village.world.state import WorldState, initial_state
 
 
 async def run_simulation(
@@ -57,6 +58,7 @@ async def run_ticks(sim: Simulation) -> None:
         scenario=scenario.name,
         seed=scenario.seed,
         ticks=total,
+        **_setting(sim.state),
     )
     write_affinity(sim.run_dir, sim.state, day=0)
     for tick in range(total):
@@ -78,6 +80,25 @@ async def run_tick(sim: Simulation) -> None:
     triggers = collect(sim)
     meetings = await decide_step(sim, triggers)
     await run_conversations(sim, meetings)
+
+
+def _setting(state: WorldState) -> dict[str, Any]:
+    """What metrics need to know about people and places, so that events are enough."""
+    return {
+        "center": state.world.center,
+        "locations": {loc.id: loc.name for loc in state.world.locations},
+        "houses": [loc.id for loc in state.world.locations if loc.is_house],
+        "npcs": {
+            npc.id: {
+                "role": npc.role.id,
+                "workplace": npc.role.workplace,
+                "home": npc.home,
+                "sociability": npc.card.sociability,
+                "traits": npc.card.traits,
+            }
+            for npc in state.npcs.values()
+        },
+    }
 
 
 def _emit_tick_started(sim: Simulation) -> None:

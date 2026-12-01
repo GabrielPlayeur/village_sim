@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
 from statistics import mean
+from typing import Any
 
 from village.agents.retrieval import keywords
 
@@ -25,6 +26,9 @@ class Story:
     name: str
     scenario: str
     seed: int
+    village: dict[str, Any]
+    gatherings: set[tuple[Any, ...]]  # (day, location, attendee)
+    rumor_paths: set[tuple[str, ...]]  # (rumor, from, to)
     intentions: dict[str, set[str]]  # NPC -> keywords of everything it intended
     affinity: dict[str, dict[str, int]]  # at the end of the run
 
@@ -43,12 +47,26 @@ def load_story(run_dir: Path) -> Story:
         if event["type"] == "reflect":
             for intention in payload["intentions"]:
                 intentions[intention["npc"]] |= keywords(intention["text"])
+    summary = json.loads((run_dir / "summary.json").read_text("utf-8"))
+    ticks_per_day = scenario["settings"]["ticks_per_day"]
     last_affinity = sorted((run_dir / "snapshots").glob("affinity_day_*.json"))[-1]
     affinity = json.loads(last_affinity.read_text("utf-8"))["affinity"]
     return Story(
         run_dir.name,
         scenario["name"],
         scenario["seed"],
+        config["village"],
+        {
+            (found["start_tick"] // ticks_per_day + 1, found["location"], npc)
+            for found in summary["gatherings"]["details"]
+            for npc in found["attendees"]
+        },
+        {
+            (rumor_id, step["from"], step["npc"])
+            for rumor_id, rumor in summary["rumors"].items()
+            for step in rumor["spread"]
+            if step["via"] != "god"  # the same in every run
+        },
         intentions,
         affinity,
     )
@@ -85,6 +103,8 @@ def compare(stories: list[Story]) -> dict[str, float | None]:
     """Mean distance over all pairs of runs, for each aspect of the story."""
     pairs = list(combinations(stories, 2))
     distances = {
+        "gatherings": [set_distance(a.gatherings, b.gatherings) for a, b in pairs],
+        "rumor_paths": [set_distance(a.rumor_paths, b.rumor_paths) for a, b in pairs],
         "intentions": [intention_distance(a, b) for a, b in pairs],
         "final_affinity": [affinity_distance(a, b) for a, b in pairs],
     }
@@ -106,8 +126,8 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("at least two runs are needed")
     if len({story.scenario for story in stories}) > 1:
         parser.error("all runs must come from the same scenario")
-    if len({frozenset(story.affinity) for story in stories}) > 1:
-        parser.error("all runs must have the same cast")
+    if any(story.village != stories[0].village for story in stories):
+        parser.error("all runs must use the same village")
 
     print(f"Scenario {stories[0].scenario}, {len(stories)} runs")
     for story in stories:

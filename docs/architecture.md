@@ -123,7 +123,8 @@ would make what it causes look emergent.
   (`agents/retrieval.py`). Pass another `relevance` function to use embeddings. The NPC's own
   actions count half. An identical memory is refreshed (recent again, highest importance, merged
   seeds) instead of repeated, and never interrupts twice.
-- **Importance** is a heuristic per kind, in `models/memory.py`.
+- **Importance** is a heuristic per kind, in `models/memory.py`. Overhearing a line with one's own
+  name in it is important enough to react at once.
 - **Opinions** of everybody the NPC is not neutral about, and active **intentions**, are always in
   the prompts. Opinions, intentions and **plans** are changed only by `reflect`
   (`agents/reflection.py`). Invalid ids are dropped and counted.
@@ -187,7 +188,7 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 
 | Type | Payload |
 |---|---|
-| `run_started` | scenario, seed, ticks |
+| `run_started` | scenario, seed, ticks, center, locations, houses, npcs (role, workplace, home, sociability, traits) |
 | `run_ended` | ticks |
 | `tick_started` | day, time_of_day, positions, activities (at the start of the tick) |
 | `activity_started`, `activity_ended` | activity (type, location, start_tick, duration, task, task_kind, ...), time_of_day |
@@ -206,14 +207,39 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 
 ## Metric definitions
 
+All of them are in `summary.json`, and computed from the logs alone.
+
 - **Decide calls `if_every_tick`**: NPCs x waking ticks, for comparison.
 - **Plan slot followed**: the NPC ends at least half of the slot's ticks at its location. The
   activity text cannot be checked.
 - **Intention acted on**: at least one executed action names it, `continue` excluded.
   Intentions formed during the last night are left out.
 - **Affinity change**: mean absolute change per day over all directed pairs.
+- **Rumor spread**: who learned it, from whom, how (`by_via`), when and in which version.
+- **Whispers**: count, share of all lines, share with a rumor, observers per whisper.
+- **Tasks**: distinct texts per NPC (ignoring case), entropy in bits of the kinds of tasks started,
+  share of waking ticks spent on `work`. Imposed rests do not count.
+- **`npcs`**: what each NPC did (conversations initiated, whisper rate, time at the tavern), next
+  to its role, sociability and traits, to compute correlations across runs. Walking anywhere means
+  a tick at the tavern, so the share is also given without stays of a single tick.
 - **Invalid outputs**: failed attempts by error type, and calls that ended in a fallback.
   **Invalid references**: well-formed outputs that named something that does not exist.
+
+### Emergent gatherings
+
+Nobody declares a gathering: `recording/gatherings.py` looks for them in the log.
+
+1. An **episode** is a place where at least 3 people stay, the same 3 from one tick to the next,
+   for 2 waking ticks or more. Attendees are those who stayed 2 ticks in a row.
+2. It is dropped if the place is the workplace of more than half of the attendees.
+3. At least 2 attendees need **evidence**: a line naming the place that they said, were told or
+   overheard during the 24 ticks before, or a slot of their plan there at that time. "My house" and
+   "your house" are understood.
+4. Its **origin** comes from the seeds of those lines, of the intentions behind those plan slots,
+   and of the last move of each attendee to that place.
+
+This is a heuristic: people often name the tavern without arranging to meet. `co_presence_episodes`,
+`at_work` and `without_evidence` show how many episodes each rule keeps or drops.
 
 ## How to...
 
@@ -225,4 +251,5 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 - **add a role**: an entry in `config/roles.yaml`, characters in `config/characters/pool/`, and a
   location if it has its own workplace. Then fill its slots in the villages. No code.
 - **add a character**: a file in `config/characters/pool/`. Never name other characters in it.
-- **add a metric**: a function in `recording/metrics.py`, called in `recording/summary.py`.
+- **add a metric**: a function in `recording/metrics.py` or `recording/behaviour.py`, called in
+  `recording/summary.py`.

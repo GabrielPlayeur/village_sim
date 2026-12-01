@@ -5,7 +5,7 @@ from conftest import contents, events_of, run_ticks, say, talk, work
 
 from village.agents.prompts import render
 from village.models.memory import DEFAULT_IMPORTANCE, RUMOR_IMPORTANCE
-from village.sim.speech import KNOWN_RUMOR_IMPORTANCE
+from village.sim.speech import KNOWN_RUMOR_IMPORTANCE, OWN_NAME_IMPORTANCE
 
 
 @pytest.fixture
@@ -127,6 +127,34 @@ def test_overhearing_a_known_rumor_teaches_nothing_new(talking):
     (memory,) = (m for m in talking.state.npcs["greta"].memories.entries if m.rumor_id)
     assert memory.kind == "overheard"
     assert memory.importance == KNOWN_RUMOR_IMPORTANCE
+
+
+@pytest.mark.parametrize(
+    "text, importance",
+    [("Greta is a thief.", OWN_NAME_IMPORTANCE), ("Gretas are thieves.", 2)],
+)
+def test_overhearing_ones_own_name_is_important(talking, text, importance):
+    talking.state.npcs["greta"].location = "tavern"
+    talking.state.npcs["finn"].location = "tavern"
+    talking.controller.lines = [say(text, end=True)]
+    run_ticks(talking, 1)
+    level = {}
+    for npc in ("greta", "finn"):
+        entries = talking.state.npcs[npc].memories.entries
+        (memory,) = (m for m in entries if m.kind == "overheard")
+        level[npc] = memory.importance
+    assert level == {"greta": importance, "finn": 2}
+    run_ticks(talking, 1)
+    decided = talking.controller.who_decided(1)
+    assert ("greta" in decided) == (importance >= 7) and "finn" not in decided
+
+
+def test_being_told_about_oneself_is_not_overhearing(talking):
+    talking.controller.lines = [say("Tom, you look tired.", end=True)]
+    run_ticks(talking, 1)
+    entries = talking.state.npcs["tom"].memories.entries
+    (memory,) = (m for m in entries if m.kind == "heard")
+    assert memory.importance == DEFAULT_IMPORTANCE["heard"]
 
 
 def test_overheard_lines_carry_the_seeds_of_the_speaker(talking):

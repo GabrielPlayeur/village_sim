@@ -86,6 +86,21 @@ def test_rerender_can_select_tasks(tmp_path):
     assert {e["task"] for e in examples} == {"reflect"}
 
 
+def test_rerender_refuses_test_runs(tmp_path, capsys):
+    run_dir = _run(tmp_path)
+    config = json.loads((run_dir / "config.json").read_text())
+    config["village"]["split"] = "test"
+    (run_dir / "config.json").write_text(json.dumps(config))
+    out = tmp_path / "out.jsonl"
+    command = [str(run_dir), "--style", "short", "--out", str(out)]
+    with pytest.raises(SystemExit):
+        rerender.main(command)
+    assert "test villages" in capsys.readouterr().err
+    assert not out.exists()
+    rerender.main([*command, "--allow-test"])
+    assert out.exists()
+
+
 def test_same_seed_has_no_distance(tmp_path):
     stories = [compare_runs.load_story(_run(tmp_path, "--seed", "2")) for _ in range(2)]
     distances = compare_runs.compare(stories)
@@ -102,6 +117,7 @@ def test_other_seeds_diverge(tmp_path, capsys):
     result = json.loads(out.read_text())
     assert result["final_affinity"] > 0
     assert result["intentions"] > 0
+    assert result["rumor_paths"] > 0
 
 
 def test_set_distance():
@@ -114,6 +130,15 @@ def test_runs_of_different_scenarios_are_refused(tmp_path):
     second = _run(tmp_path)
     config = json.loads((second / "config.json").read_text())
     config["scenario"]["name"] = "other"
+    (second / "config.json").write_text(json.dumps(config))
+    with pytest.raises(SystemExit):
+        compare_runs.main([str(first), str(second)])
+
+
+def test_runs_of_different_villages_are_refused(tmp_path):
+    first, second = _run(tmp_path), _run(tmp_path)
+    config = json.loads((second / "config.json").read_text())
+    config["village"]["seed"] = 99
     (second / "config.json").write_text(json.dumps(config))
     with pytest.raises(SystemExit):
         compare_runs.main([str(first), str(second)])
