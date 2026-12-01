@@ -184,11 +184,13 @@ def create_relationships(characters: list[Character]) -> list[Character]:
 
 def default_note(score: int) -> str:
     scores_notes = {
+        2: "Very negative",
         3: "Negative",
         4: "Slightly negative",
         5: "Neutral",
         6: "Slightly positive",
-        7: "Positive"
+        7: "Positive",
+        8: "Very positive",
     }
 
     return scores_notes.get(score, "To be backstoried")
