@@ -6,7 +6,7 @@ from village.models.provenance import Provenance, merge, provenance
 from village.models.social import Intention
 from village.world.state import NpcState
 
-ROUTINE_ACTIONS = ("go_to", "work", "rest")
+ROUTINE_ACTIONS = ("go_to", "do_task")
 
 
 def of_decision(npc: NpcState, context: DecideContext, action: Action) -> Provenance:
@@ -16,12 +16,9 @@ def of_decision(npc: NpcState, context: DecideContext, action: Action) -> Proven
         if intention.id == action.intention_id:
             causes += intention.seed_ids
             visible += intention.exposed_seed_ids
-    gatherings = {gathering.id: gathering for gathering in context.gatherings}
     for trigger in context.triggers:
         if trigger.memory_id is not None:
             causes += npc.memories.get(trigger.memory_id).seed_ids
-        if trigger.gathering_id in gatherings:
-            causes += gatherings[trigger.gathering_id].seed_ids
     return provenance(causes, visible)
 
 
@@ -56,5 +53,5 @@ def of_intention(
 
 def seeds_in_view(context: DecideContext | ReflectContext) -> list[str]:
     """Every seed behind something written in the prompt."""
-    shown = [*context.memories, *context.intentions, *context.gatherings]
+    shown = [*context.memories, *context.intentions]
     return merge(*[thing.seed_ids for thing in shown])

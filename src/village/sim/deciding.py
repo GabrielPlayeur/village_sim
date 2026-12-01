@@ -2,6 +2,7 @@
 
 import random
 from dataclasses import dataclass, field
+from typing import Any
 
 from village.agents.contexts import decide_context
 from village.agents.controller import Decision
@@ -9,13 +10,12 @@ from village.agents.provenance import carried_seeds, of_decision
 from village.models.activity import Trigger
 from village.models.llm_io import Action
 from village.models.provenance import Provenance
-from village.sim.activities import start_activity
+from village.sim.activities import abandon_task, notice_tasks, start_activity
 from village.sim.conversation import Meeting
-from village.sim.gatherings import propose
 from village.sim.perception import remember, witness
 from village.sim.simulation import Simulation
 from village.sim.triggers import queue_arrival
-from village.world.actions import check, execute
+from village.world.actions import check, resting
 from village.world.state import NpcState
 
 
@@ -73,12 +73,13 @@ def _drop_unknown_intention(npc: NpcState, action: Action) -> dict[str, int]:
 
 
 def _resolve(sim: Simulation, tick: _Tick, job: _Job) -> None:
-    """Settle one decision: executed, illegal, conflict or interrupted."""
+    """Settle one decision: see the outcomes in docs/architecture.md."""
     npc, requested = job.npc, job.decision.action
     outcome, reason, executed = "executed", None, requested
-    if job.illegal is not None:
-        outcome, reason = "illegal", job.illegal
-        executed = Action(type="rest", duration=1)
+    if not job.decision.valid:
+        outcome, reason, executed = "fallback", "invalid_output", resting()
+    elif job.illegal is not None:
+        outcome, reason, executed = "illegal", job.illegal, resting()
     elif npc.id in tick.engaged:
         outcome, reason = "interrupted", "drawn_into_conversation"
         executed = _resume(npc)
@@ -89,24 +90,28 @@ def _resolve(sim: Simulation, tick: _Tick, job: _Job) -> None:
     _log(sim, job, outcome, reason, executed)
     if outcome == "conflict":
         _remember_conflict(sim, npc, requested, reason)
+    if executed.type == "continue":
+        return
+    abandon_task(sim, npc)
     if outcome == "executed":
         _apply(sim, tick, npc, executed, job.provenance)
-    elif executed.type != "continue":
-        start_activity(sim, npc, executed.type, executed.duration or 1)
+    else:
+        # A rest that nobody chose is not worth remembering.
+        _start_task(sim, npc, executed, is_chosen=False)
 
 
 def _resume(npc: NpcState) -> Action:
     """Losing a race is not the NPC's fault: it keeps its activity if it has one."""
     if npc.activity is not None:
         return Action(type="continue")
-    return Action(type="rest", duration=1)
+    return resting()
 
 
 def _conflict(
     sim: Simulation, tick: _Tick, npc: NpcState, action: Action
 ) -> str | None:
     """Was the action legal when chosen, but made impossible by someone else?"""
-    if action.type in ("talk_to", "confront") and action.target in tick.engaged:
+    if action.type == "talk_to" and action.target in tick.engaged:
         return "target_busy"
     return check(sim.state, npc, action)
 
@@ -157,23 +162,46 @@ def _apply(
     sim: Simulation, tick: _Tick, npc: NpcState, action: Action, provenance: Provenance
 ) -> None:
     """Carry out a valid action, and let people see it."""
-    if action.type == "continue":
+    seeds = carried_seeds(npc, action, provenance)
+    if action.type == "do_task":
+        _start_task(sim, npc, action, seed_ids=seeds)
         return
-    if action.type in ("work", "rest", "go_to"):
-        effect = execute(sim.state, npc, action)
-        seeds = carried_seeds(npc, action, provenance)
-        remember(sim, npc, "own_action", effect.own_memory, npc.id, seed_ids=seeds)
-        for location, text in effect.witnessed:
-            witness(sim, location, text, npc.id, (npc.id,), seed_ids=seeds)
-        if action.type == "go_to":
-            queue_arrival(sim, npc)
-    elif action.type == "propose_gathering":
-        propose(sim, npc, action, provenance)
+    if action.type == "go_to":
+        _move(sim, npc, action.location, seeds)
     else:
-        topic = action.purpose if action.type == "confront" else None
         tick.meetings.append(
-            Meeting(npc.id, action.target, provenance, action.intention_id, topic)
+            Meeting(
+                npc.id, action.target, action.topic, provenance, action.intention_id
+            )
         )
         tick.engaged |= {npc.id, action.target}
     # After moving, so that the activity is logged at the place it happens.
-    start_activity(sim, npc, action.type, action.duration or 1, action.intention_id)
+    start_activity(sim, npc, action.type, intention_id=action.intention_id)
+
+
+def _start_task(sim: Simulation, npc: NpcState, action: Action, **details: Any) -> None:
+    start_activity(
+        sim,
+        npc,
+        "task",
+        action.duration or 1,
+        task=action.task,
+        task_kind=action.task_kind,
+        intention_id=action.intention_id,
+        **details,
+    )
+
+
+def _move(sim: Simulation, npc: NpcState, goal: str, seeds: list[str]) -> None:
+    start = npc.location
+    npc.location = goal
+    origin, destination = map(sim.state.location_name, (start, goal))
+    walked = f"I went from {origin} to {destination}."
+    remember(sim, npc, "own_action", walked, npc.id, seed_ids=seeds)
+    for location, text in (
+        (start, f"{npc.name} left for {destination}."),
+        (goal, f"{npc.name} arrived from {origin}."),
+    ):
+        witness(sim, location, text, npc.id, (npc.id,), seed_ids=seeds)
+    notice_tasks(sim, npc)
+    queue_arrival(sim, npc)

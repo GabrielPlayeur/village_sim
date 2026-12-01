@@ -6,7 +6,7 @@ from typing import Any
 def format_summary(summary: dict[str, Any]) -> str:
     """A few lines for the terminal. summary.json has everything."""
     calls, decide = summary["llm_calls"], summary["decide_calls"]
-    gatherings, intentions = summary["gatherings"], summary["intentions"]
+    intentions = summary["intentions"]
     lines = [
         f"Ticks run:       {summary['ticks_run']}",
         f"LLM calls:       {_counts(calls)}",
@@ -17,9 +17,6 @@ def format_summary(summary: dict[str, Any]) -> str:
         f"Illegal actions: {_counts(summary['illegal_actions'])}",
         f"Conflicts:       {_counts(summary['conflicts'])}",
         f"Conversations:   {summary['conversations']['count']}",
-        f"Confrontations:  {_counts(summary['confrontations']['by_origin'])}",
-        f"Gatherings:      {_counts(gatherings['by_origin'])}; held "
-        f"{gatherings['held']}, attendance {gatherings['attendance_rate']}",
         f"Intentions:      {_counts(intentions['by_origin'])}; acted on "
         f"{intentions['acted_on_share']}",
         f"Plan adherence:  {summary['plans']['adherence']}",
@@ -28,7 +25,7 @@ def format_summary(summary: dict[str, Any]) -> str:
     ]
     for rumor_id, rumor in summary["rumors"].items():
         path = ", ".join(
-            f"{step['npc']} (tick {step['tick']}, from {step['from']})"
+            f"{step['npc']} (tick {step['tick']}, {step['via']} by {step['from']})"
             for step in rumor["spread"]
         )
         lines.append(f"{rumor_id}: reached {rumor['reached']}: {path}")

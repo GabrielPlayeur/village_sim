@@ -6,22 +6,19 @@ from village.agents.contexts import speak_context
 from village.agents.controller import Speech
 from village.models.contexts import Line, SpeakContext
 from village.models.provenance import Provenance
-from village.sim.perception import remember, witness
 from village.sim.simulation import Simulation
 from village.sim.speech import spread_words
-
-CONFRONTATION_IMPORTANCE = 8
 
 
 @dataclass
 class Meeting:
-    """A conversation to run this tick. `topic` is set for a confrontation."""
+    """A conversation to run this tick."""
 
     initiator: str
     target: str
+    topic: str
     provenance: Provenance = field(default_factory=Provenance)
     intention_id: str | None = None
-    topic: str | None = None
 
 
 @dataclass
@@ -67,63 +64,14 @@ async def run_conversations(sim: Simulation, meetings: list[Meeting]) -> None:
 
 
 def _start(sim: Simulation, conversation: _Conversation) -> None:
-    meeting, people = conversation.meeting, conversation.people
-    location = sim.state.npcs[meeting.initiator].location
+    meeting = conversation.meeting
     sim.events.emit(
         sim.tick,
         "conversation_started",
-        people,
-        conversation_id=conversation.id,
-        location=location,
-        is_confrontation=meeting.topic is not None,
-    )
-    if meeting.topic is not None:
-        _start_confrontation(sim, conversation, location)
-        return
-    # Bystanders see people talking but do not overhear, so every piece of
-    # information travels through an explicit speaker and listener.
-    names = " and ".join(sim.state.npcs[person].name for person in people)
-    witness(
-        sim,
-        location,
-        f"{names} talked together.",
-        meeting.initiator,
-        tuple(people),
-        seed_ids=meeting.provenance.seed_ids,
-    )
-
-
-def _start_confrontation(
-    sim: Simulation, conversation: _Conversation, location: str
-) -> None:
-    """A confrontation is loud: everyone around learns what it is about."""
-    meeting = conversation.meeting
-    initiator = sim.state.npcs[meeting.initiator]
-    target = sim.state.npcs[meeting.target]
-    about, seeds = f"about this: {meeting.topic}", meeting.provenance.seed_ids
-    level = CONFRONTATION_IMPORTANCE
-    witnesses = witness(
-        sim,
-        location,
-        f"{initiator.name} confronted {target.name} {about}",
-        initiator.id,
-        (initiator.id, target.id),
-        level,
-        seed_ids=seeds,
-    )
-    for npc, text in (
-        (initiator, f"I confronted {target.name} {about}"),
-        (target, f"{initiator.name} confronted me {about}"),
-    ):
-        kind = "own_action" if npc is initiator else "observation"
-        remember(sim, npc, kind, text, initiator.id, level, seed_ids=seeds)
-    sim.events.emit(
-        sim.tick,
-        "confront_start",
         conversation.people,
         conversation_id=conversation.id,
+        location=sim.state.npcs[meeting.initiator].location,
         topic=meeting.topic,
-        witnesses=witnesses,
         intention_id=meeting.intention_id,
         **meeting.provenance.model_dump(),
     )
@@ -140,7 +88,7 @@ def _context(
         npcs[conversation.listener],
         conversation.transcript,
         turns_left,
-        conversation.meeting.topic,
+        None if conversation.transcript else conversation.meeting.topic,
     )
 
 

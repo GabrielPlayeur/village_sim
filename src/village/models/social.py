@@ -45,32 +45,6 @@ class PlanSlot(BaseModel):
         return self.start_tick <= tick < self.end_tick
 
 
-class Attendee(BaseModel):
-    """Someone who was at a gathering."""
-
-    npc: str
-    ticks_present: int = 0
-    knew_about_it: bool = False  # otherwise, there by accident
-
-
-class Gathering(BaseModel):
-    """A meeting proposed by an NPC for a later time of day."""
-
-    id: str  # gath_<n>
-    host: str
-    purpose: str
-    location: str
-    day: int
-    time_of_day: DayPeriod
-    created_tick: int
-    host_intention_id: str | None
-    seed_ids: list[str] = []
-    exposed_seed_ids: list[str] = []
-    known_by: list[str]
-    attendees: list[Attendee] = []
-    status: Literal["planned", "ongoing", "ended"] = "planned"
-
-
 class AffinitySnapshot(BaseModel):
     """The social graph at the end of a day (day 0 is the initial state)."""
 

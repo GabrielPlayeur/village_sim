@@ -55,7 +55,7 @@ def _tick(tick, period="morning", **positions):
     )
 
 
-def _action(tick, intention_id, type="work", outcome="executed"):
+def _action(tick, intention_id, type="do_task", outcome="executed"):
     payload = {
         "outcome": outcome,
         "executed": {"type": type},
@@ -130,6 +130,7 @@ def test_rumor_metrics():
             "holder": npc,
             "text": "t",
             "learned_from": source,
+            "via": "told",
             "tick": tick,
         }
         return (tick, "rumor_learned", [npc], {"version": version})
@@ -162,15 +163,8 @@ def test_summary_contains_every_metric(tmp_path):
     assert {"by_trigger", "if_every_tick", "continue_share"} <= set(
         summary["decide_calls"]
     )
-    assert {
-        "proposed",
-        "by_origin",
-        "attendance_rate",
-        "details",
-    } <= set(summary["gatherings"])
     assert {"formed", "seeded_share", "acted_on_share"} <= set(summary["intentions"])
     assert summary["plans"]["adherence"] is not None
-    assert {"count", "by_origin"} == set(summary["confrontations"])
     assert summary["affinity"]["mean_absolute_change_per_day"] > 0
     assert summary["rumors"]["rumor_1"]["reached"] >= 1
     assert set(summary["invalid_outputs"]) == {"decide", "speak", "reflect"}
@@ -184,9 +178,6 @@ def test_no_seed_means_no_seeded_or_exposed_outcome(tmp_path):
     run_dir = create_run_dir(tmp_path, config, "mock")
     clients = dict.fromkeys(TASKS, MockLLM())
     summary = asyncio.run(run_simulation(config, clients, run_dir))
-    total = 0
-    for metric in ("intentions", "gatherings", "confrontations"):
-        origins = summary[metric]["by_origin"]
-        assert origins["seeded"] == origins["exposed"] == 0
-        total += origins["emergent"]
-    assert total > 0
+    origins = summary["intentions"]["by_origin"]
+    assert origins["seeded"] == origins["exposed"] == 0
+    assert origins["emergent"] > 0

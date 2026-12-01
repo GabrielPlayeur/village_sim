@@ -1,12 +1,13 @@
 """God interventions, rumors, and where things come from."""
 
 import pytest
-from conftest import events_of, run_ticks, say
+from conftest import events_of, run_ticks, say, talk, work
 
 from village.config import check_config
 from village.models.content import Inspire, Scenario, Whisper, WorldEvent
 from village.models.llm_io import Action, IntentionUpdate, ReflectOutput
 from village.models.provenance import bucket_of
+from village.sim.perception import remember
 
 
 def _at_start(kind, **fields):
@@ -32,7 +33,7 @@ def _whisper(sim, message="The well is poisoned."):
 def _talk(sim, *lines):
     """Mara talks to Tom."""
     sim.state.npcs["tom"].location = sim.state.npcs["mara"].location
-    sim.controller.actions["mara"] = [Action(type="talk_to", target="tom")]
+    sim.controller.actions["mara"] = [talk("tom")]
     sim.controller.lines = list(lines)
 
 
@@ -70,7 +71,7 @@ def test_whisper_creates_a_traceable_rumor(sim):
     assert (memory.rumor_id, memory.seed_ids) == ("rumor_1", ["seed_1"])
     assert events_of(sim, "god_whisper")[0].payload["seed_id"] == "seed_1"
     learned = events_of(sim, "rumor_learned")[0].payload["version"]
-    assert learned["learned_from"] == "a stranger"
+    assert (learned["learned_from"], learned["via"]) == ("a stranger", "god")
 
 
 def test_rumor_spreads_in_the_version_that_was_told(sim):
@@ -79,7 +80,7 @@ def test_rumor_spreads_in_the_version_that_was_told(sim):
     run_ticks(sim, 1)
     (version,) = sim.state.rumors.known_by("tom")
     assert version.text == "Someone foul did the well!"
-    assert (version.learned_from, version.tick) == ("mara", 0)
+    assert (version.learned_from, version.via, version.tick) == ("mara", "told", 0)
     memory = sim.state.npcs["tom"].memories.entries[-1]
     assert (memory.kind, memory.seed_ids) == ("rumor", ["seed_1"])
 
@@ -98,13 +99,11 @@ def test_hearing_a_rumor_again_keeps_the_first_version(sim):
 
 
 def test_unknown_mentions_are_dropped_and_counted(sim):
-    _talk(
-        sim, say("Hm.", end=True, mentions_rumor="rumor_9", mentions_gathering="gath_9")
-    )
+    _talk(sim, say("Hm.", end=True, mentions_rumor="rumor_9"))
     run_ticks(sim, 1)
     payload = events_of(sim, "utterance")[0].payload
-    assert payload["mentions_rumor"] is None and payload["mentions_gathering"] is None
-    assert payload["dropped"] == {"unknown_rumor": 1, "unknown_gathering": 1}
+    assert payload["mentions_rumor"] is None
+    assert payload["dropped"] == {"unknown_rumor": 1}
 
 
 def test_event_reaches_people_there_and_absent_witnesses(sim):
@@ -139,49 +138,38 @@ def _inspire(sim):
     ]
 
 
-def _party(intention_id=None):
-    return Action(
-        type="propose_gathering",
-        location="tavern",
-        when_day=0,
-        when_time="evening",
-        purpose="a party",
-        intention_id=intention_id,
-    )
+def _mara_action(sim):
+    return [e for e in events_of(sim, "action") if e.actors[0] == "mara"][-1].payload
 
 
-def test_seed_propagates_from_inspire_to_a_gathering_on_day_one(sim):
+def test_seed_propagates_from_inspire_to_an_action_on_day_one(sim):
     _inspire(sim)
-    sim.controller.actions["mara"] = [_party("int_mara_1_1")]
+    sim.controller.actions["mara"] = [work(2, intention_id="int_mara_1_1")]
     run_ticks(sim, 1)
     (intention,) = sim.state.npcs["mara"].active_intentions
     assert (intention.origin, intention.seed_ids) == ("inspired", ["seed_1"])
-    gathering = sim.state.gatherings["gath_1"]
-    assert gathering.seed_ids == ["seed_1"]
-    assert gathering.host_intention_id == "int_mara_1_1"
+    assert _mara_action(sim)["seed_ids"] == ["seed_1"]
 
 
 def test_seeded_trigger_counts_without_any_citation(sim):
     _inspire(sim)
-    sim.controller.actions["mara"] = [_party(intention_id=None)]
     run_ticks(sim, 1)
-    assert sim.state.gatherings["gath_1"].seed_ids == ["seed_1"]
+    assert _mara_action(sim)["seed_ids"] == ["seed_1"]
 
 
 def test_uncited_seed_in_the_prompt_is_exposure(sim):
     _inspire(sim)
     # Tick 0 consumes the trigger; at tick 1 the desire is only visible.
-    sim.controller.actions["mara"] = [Action(type="rest", duration=1), _party()]
+    sim.controller.actions["mara"] = [work(1), work(1)]
     run_ticks(sim, 2)
-    gathering = sim.state.gatherings["gath_1"]
-    assert (gathering.seed_ids, gathering.exposed_seed_ids) == ([], ["seed_1"])
+    action = _mara_action(sim)
+    assert (action["seed_ids"], action["exposed_seed_ids"]) == ([], ["seed_1"])
 
 
 def test_without_seeds_everything_is_emergent(sim):
-    sim.controller.actions["mara"] = [_party()]
     run_ticks(sim, 1)
-    gathering = sim.state.gatherings["gath_1"]
-    assert (gathering.seed_ids, gathering.exposed_seed_ids) == ([], [])
+    action = _mara_action(sim)
+    assert (action["seed_ids"], action["exposed_seed_ids"]) == ([], [])
 
 
 @pytest.mark.parametrize("cites, bucket", [(True, "seeded"), (False, "exposed")])
@@ -224,37 +212,35 @@ def test_only_the_initiator_of_a_seeded_talk_passes_the_seed_on(sim):
     }
 
 
-def test_seed_passes_through_a_gathering_trigger(sim):
-    """A guest who acts because a seeded gathering starts is part of the story."""
-    _inspire(sim)
-    sim.state.npcs["tom"].location = "tavern"
-    sim.controller.actions["mara"] = [_party("int_mara_1_1")]
-    run_ticks(sim, 1)
-    sim.state.gatherings["gath_1"].known_by.append("tom")
-    run_ticks(sim, 10)  # the warning comes two ticks before the evening (tick 10)
-    warned = [e for e in events_of(sim, "action") if e.actors == ["tom"]][-1]
-    assert warned.tick == 10
-    assert [t["type"] for t in warned.payload["triggers"]] == ["gathering"]
-    assert warned.payload["seed_ids"] == ["seed_1"]
-
-
 @pytest.mark.parametrize("cites, carried", [(True, ["seed_1"]), (False, [])])
-def test_routine_actions_carry_seeds_only_through_an_intention(sim, cites, carried):
+def test_tasks_carry_seeds_only_through_an_intention(sim, cites, carried):
     _inspire(sim)
     sim.state.npcs["tom"].location = "tavern"
     intention = "int_mara_1_1" if cites else None
     sim.controller.actions["mara"] = [
-        Action(type="work", duration=2, intention_id=intention)
+        work(2, text="cleaning", intention_id=intention),
+        Action(type="go_to", location="farm"),
     ]
-    run_ticks(sim, 1)
-    action = next(e for e in events_of(sim, "action") if e.actors == ["mara"])
-    assert action.payload["seed_ids"] == ["seed_1"]  # the trigger is still logged
-    (own,) = (
-        m for m in sim.state.npcs["mara"].memories.entries if m.kind == "own_action"
-    )
-    (seen,) = (
-        m
-        for m in sim.state.npcs["tom"].memories.entries
-        if m.content.startswith("Mara is at work")
-    )
-    assert own.seed_ids == seen.seed_ids == carried
+    sim.controller.actions["greta"] = [
+        work(1),
+        Action(type="go_to", location="tavern"),
+    ]
+    run_ticks(sim, 3)
+    actions = [e.payload for e in events_of(sim, "action") if e.actors == ["mara"]]
+    assert actions[0]["seed_ids"] == ["seed_1"]  # the trigger is still logged
+    for npc, start in (
+        ("tom", "Mara is cleaning"),  # there from the start
+        ("greta", "Mara is cleaning"),  # a latecomer
+        ("mara", "I finished cleaning"),
+    ):
+        entries = sim.state.npcs[npc].memories.entries
+        (memory,) = (m for m in entries if m.content.startswith(start))
+        assert memory.seed_ids == carried
+
+
+def test_a_repeated_memory_gathers_the_seeds_of_each_occurrence(sim):
+    tom = sim.state.npcs["tom"]
+    remember(sim, tom, "observation", "Mara is singing.", "mara")
+    remember(sim, tom, "observation", "Mara is singing.", "mara", seed_ids=["seed_1"])
+    (memory,) = tom.memories.entries
+    assert memory.seed_ids == ["seed_1"]

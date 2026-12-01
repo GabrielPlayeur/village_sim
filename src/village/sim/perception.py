@@ -17,13 +17,16 @@ def remember(
     importance: int | None = None,
     **links: Any,
 ) -> MemoryEntry:
-    """Store a memory, log it, and queue a decision if it is important enough.
+    """Store a memory, log it, and queue a decision if it is new and important enough.
 
-    `links` are the optional seed_ids, rumor_id and gathering_id of the memory.
+    `links` are the optional seed_ids and rumor_id of the memory.
     """
-    entry = npc.memories.add(sim.tick, kind, content, source, importance, **links)
-    sim.events.emit(sim.tick, "memory_added", [npc.id], memory=entry.model_dump())
-    if entry.importance >= sim.settings.interrupt_importance:
+    entry, is_new = npc.memories.add(
+        sim.tick, kind, content, source, importance, **links
+    )
+    event = "memory_added" if is_new else "memory_refreshed"
+    sim.events.emit(sim.tick, event, [npc.id], memory=entry.model_dump())
+    if is_new and entry.importance >= sim.settings.interrupt_importance:
         npc.pending_triggers.append(
             Trigger(type="important_memory", detail=content, memory_id=entry.id)
         )

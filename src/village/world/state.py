@@ -6,7 +6,7 @@ from village.agents.memory import MemoryStore
 from village.agents.rumors import RumorBook
 from village.models.activity import Activity, Trigger
 from village.models.content import ResolvedConfig, World
-from village.models.social import Gathering, Intention, Opinion, PlanSlot
+from village.models.social import Intention, Opinion, PlanSlot
 from village.models.village import Character, Resident, Role
 from village.world.clock import Clock
 from village.world.graph import LocationGraph
@@ -24,7 +24,7 @@ class NpcState:
     memories: MemoryStore = field(default_factory=MemoryStore)
     intentions: list[Intention] = field(default_factory=list)  # inactive ones too
     plan: list[PlanSlot] = field(default_factory=list)
-    reflected_count: int = 0  # how many memories were already reflected upon
+    last_reflection: int = -1  # tick
     activity: Activity | None = None
     pending_triggers: list[Trigger] = field(default_factory=list)
     last_arrival_trigger: int | None = None  # tick, for the cooldown
@@ -62,7 +62,6 @@ class WorldState:
     graph: LocationGraph
     clock: Clock
     npcs: dict[str, NpcState]
-    gatherings: dict[str, Gathering] = field(default_factory=dict)
     rumors: RumorBook = field(default_factory=RumorBook)
     tick: int = 0
 
@@ -72,18 +71,6 @@ class WorldState:
             npc
             for npc in self.npcs.values()
             if npc.location == location and npc.id not in exclude
-        ]
-
-    def start_tick(self, gathering: Gathering) -> int:
-        """First tick of a gathering's window."""
-        return self.clock.period_start(gathering.day, gathering.time_of_day)
-
-    def known_gatherings(self, npc_id: str) -> list[Gathering]:
-        """Gatherings an NPC has heard of that are not over yet."""
-        return [
-            gathering
-            for gathering in self.gatherings.values()
-            if npc_id in gathering.known_by and gathering.status != "ended"
         ]
 
     def location_name(self, location: str) -> str:

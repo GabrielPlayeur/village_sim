@@ -1,4 +1,4 @@
-"""Where an intention, action or gathering comes from."""
+"""Where an intention or action comes from."""
 
 from collections.abc import Iterable
 from typing import Literal

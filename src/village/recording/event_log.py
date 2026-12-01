@@ -51,7 +51,6 @@ def write_snapshot(run_dir: Path, state: WorldState) -> None:
             )
             for npc in state.npcs.values()
         },
-        gatherings=list(state.gatherings.values()),
     )
     path = run_dir / "snapshots" / f"tick_{tick:05d}.json"
     path.write_text(snapshot.model_dump_json(indent=2), encoding="utf-8")

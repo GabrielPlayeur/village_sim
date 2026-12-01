@@ -1,14 +1,17 @@
-"""What one spoken line changes: memories, rumors and known gatherings."""
+"""What one spoken line changes: who hears it, and who learns a rumor from it."""
 
 from typing import Any
 
 from village.agents.controller import Speech
-from village.models.contexts import SpeakContext
+from village.models.contexts import RumorView, SpeakContext
+from village.models.memory import RUMOR_IMPORTANCE, MemoryKind, Via
 from village.models.provenance import merge
-from village.sim.gatherings import GATHERING_IMPORTANCE, hear
-from village.sim.perception import remember
+from village.sim.perception import remember, witness
 from village.sim.simulation import Simulation
 from village.world.state import NpcState
+
+KNOWN_RUMOR_IMPORTANCE = 4  # overhearing once more what one already knows
+NOTICED_WHISPER_IMPORTANCE = 4
 
 
 def spread_words(
@@ -20,71 +23,130 @@ def spread_words(
     reason_seeds: list[str],
     **event_fields: Any,
 ) -> None:
-    """Log the line, and let both sides remember it."""
-    text = speech.output.utterance
-    rumors = {rumor.id: rumor for rumor in context.rumors}
-    gatherings = {gathering.id: gathering for gathering in context.gatherings}
+    """Log the line, and let everybody around remember what they caught of it."""
+    said = speech.output
     # Speakers can only pass on what their prompt showed them.
-    rumor = rumors.get(speech.output.mentions_rumor or "")
-    gathering = gatherings.get(speech.output.mentions_gathering or "")
-    dropped = {
-        "unknown_rumor": speech.output.mentions_rumor is not None and rumor is None,
-        "unknown_gathering": speech.output.mentions_gathering is not None
-        and gathering is None,
-    }
+    rumors = {rumor.id: rumor for rumor in context.rumors}
+    rumor = rumors.get(said.mentions_rumor or "")
+    is_unknown = said.mentions_rumor is not None and rumor is None
+    seeds = merge(reason_seeds, [rumor.seed_id] if rumor else [])
+    present = sim.state.at(speaker.location, (speaker.id, listener.id))
+    around = [npc.id for npc in present]
     sim.events.emit(
         sim.tick,
         "utterance",
         [speaker.id, listener.id],
-        text=text,
-        emotion=speech.output.emotion,
+        text=said.utterance,
+        emotion=said.emotion,
+        whisper=said.whisper,
+        location=speaker.location,
+        overheard_by=[] if said.whisper else around,
+        noticed_by=around if said.whisper else [],
         mentions_rumor=rumor and rumor.id,
-        mentions_gathering=gathering and gathering.id,
+        seed_ids=seeds,
         call_id=speech.call_id,
-        dropped={reason: 1 for reason, is_dropped in dropped.items() if is_dropped},
+        dropped={"unknown_rumor": 1} if is_unknown else {},
         **event_fields,
     )
-    links: dict[str, Any] = {
-        "seed_ids": merge(
-            reason_seeds,
-            [rumor.seed_id] if rumor else [],
-            gathering.seed_ids if gathering else [],
-        ),
-        "rumor_id": rumor and rumor.id,
-        "gathering_id": gathering and gathering.id,
-    }
+    if said.whisper:
+        _whisper(sim, speaker, listener, said.utterance, rumor, seeds)
+        return
+    text = said.utterance
+    own = f"I told {listener.name}: {text}"
+    _remember_own(sim, speaker, own, rumor, seeds)
+    heard = f"{speaker.name} told me: {text}"
+    _hear(sim, listener, speaker, "told", heard, text, rumor, seeds)
+    for npc in present:
+        heard = f"{speaker.name} said to {listener.name}: {text}"
+        _hear(sim, npc, speaker, "overheard", heard, text, rumor, seeds)
+
+
+def _whisper(
+    sim: Simulation,
+    speaker: NpcState,
+    listener: NpcState,
+    text: str,
+    rumor: RumorView | None,
+    seeds: list[str],
+) -> None:
+    """Only the listener gets the content; the others see that there is a secret."""
+    own = f"I whispered to {listener.name}: {text}"
+    _remember_own(sim, speaker, own, rumor, seeds)
+    heard = f"{speaker.name} whispered to me: {text}"
+    _hear(sim, listener, speaker, "whispered", heard, text, rumor, seeds)
+    witness(
+        sim,
+        speaker.location,
+        f"{speaker.name} whispered something to {listener.name}.",
+        speaker.id,
+        (speaker.id, listener.id),
+        NOTICED_WHISPER_IMPORTANCE,
+        seed_ids=seeds,
+    )
+
+
+def _remember_own(
+    sim: Simulation,
+    speaker: NpcState,
+    memory: str,
+    rumor: RumorView | None,
+    seeds: list[str],
+) -> None:
+    rumor_id = rumor and rumor.id
     remember(
         sim,
         speaker,
         "conversation",
-        f"I told {listener.name}: {text}",
+        memory,
         speaker.id,
-        **links,
+        seed_ids=seeds,
+        rumor_id=rumor_id,
     )
-    is_new_rumor = rumor is not None and _learn_rumor(
-        sim, listener, speaker, rumor.id, text
-    )
-    is_news = gathering is not None and hear(
-        sim, gathering.id, listener.id, speaker.id, speech.call_id
-    )
+
+
+def _hear(
+    sim: Simulation,
+    hearer: NpcState,
+    speaker: NpcState,
+    via: Via,
+    memory: str,
+    text: str,
+    rumor: RumorView | None,
+    seeds: list[str],
+) -> None:
+    kinds: dict[Via, MemoryKind] = {"told": "heard", "whispered": "whispered"}
+    kind, importance = kinds.get(via, "overheard"), None
+    if rumor is not None and _learn(sim, hearer, speaker, via, text, rumor):
+        kind, importance = "rumor", RUMOR_IMPORTANCE[via]
+    elif rumor is not None and via == "overheard":
+        importance = KNOWN_RUMOR_IMPORTANCE
     remember(
         sim,
-        listener,
-        "rumor" if is_new_rumor else "heard",
-        f"{speaker.name} told me: {text}",
+        hearer,
+        kind,
+        memory,
         speaker.id,
-        GATHERING_IMPORTANCE if is_news and not is_new_rumor else None,
-        **links,
+        importance,
+        seed_ids=seeds,
+        rumor_id=rumor and rumor.id,
     )
 
 
-def _learn_rumor(
-    sim: Simulation, listener: NpcState, speaker: NpcState, rumor_id: str, text: str
+def _learn(
+    sim: Simulation,
+    hearer: NpcState,
+    speaker: NpcState,
+    via: Via,
+    text: str,
+    rumor: RumorView,
 ) -> bool:
-    version = sim.state.rumors.learn(rumor_id, listener.id, text, speaker.id, sim.tick)
+    """Record the rumor, or return False if the NPC already knew it."""
+    version = sim.state.rumors.learn(
+        rumor.id, hearer.id, text, speaker.id, sim.tick, via
+    )
     if version is None:
         return False
     sim.events.emit(
-        sim.tick, "rumor_learned", [listener.id], version=version.model_dump()
+        sim.tick, "rumor_learned", [hearer.id], version=version.model_dump()
     )
     return True

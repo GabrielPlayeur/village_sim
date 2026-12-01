@@ -1,8 +1,12 @@
 """Memory retrieval ordering."""
 
+from conftest import events_of
+
 from village.agents.memory import MemoryStore
 from village.agents.retrieval import keyword_overlap, retrieve
 from village.models.content import RetrievalSettings
+from village.models.memory import DEFAULT_IMPORTANCE, RUMOR_IMPORTANCE
+from village.sim.perception import remember
 
 SETTINGS = RetrievalSettings(top_k=2)
 
@@ -54,3 +58,48 @@ def test_relevance_function_can_be_swapped():
 def test_keyword_overlap_ignores_stopwords():
     assert keyword_overlap("the ring", "the cow") == 0
     assert keyword_overlap("the ring", "a ring") == 1
+
+
+def test_identical_memories_are_refreshed():
+    store = MemoryStore()
+    store.add(1, "observation", "Mara is singing.", "mara", 2)
+    store.add(2, "observation", "It rains.", "x")
+    entry, is_new = store.add(5, "observation", "Mara is singing.", "mara", 6)
+    assert not is_new
+    assert (entry.id, entry.tick, entry.importance) == ("m1", 5, 6)
+    assert [m.content for m in store.entries] == ["It rains.", "Mara is singing."]
+    new, is_new = store.add(6, "observation", "Something else.", "x")
+    assert is_new and new.id == "m3"
+
+
+def test_refreshing_never_lowers_importance():
+    store = MemoryStore()
+    store.add(1, "observation", "Fire!", "x", 9)
+    entry, _ = store.add(2, "observation", "Fire!", "x", 2)
+    assert entry.importance == 9
+
+
+def test_a_repeated_important_memory_does_not_interrupt_again(sim):
+    mara = sim.state.npcs["mara"]
+    remember(sim, mara, "observation", "Fire!", "x", 9)
+    mara.pending_triggers.clear()
+    remember(sim, mara, "observation", "Fire!", "x", 9)
+    assert mara.pending_triggers == []
+    assert len(events_of(sim, "memory_added")) == 1
+    assert len(events_of(sim, "memory_refreshed")) == 1
+
+
+def test_own_actions_weigh_less():
+    store = MemoryStore()
+    store.add(5, "observation", "I saw a cow.", "x", 4)
+    store.add(5, "own_action", "I milked a cow.", "x", 5)
+    best = retrieve(store.entries, "cow", 5, SETTINGS)
+    assert best[0].kind == "observation"
+
+
+def test_importance_order():
+    """Overheard < told < whispered to me, and the god above all."""
+    level = DEFAULT_IMPORTANCE
+    assert level["overheard"] < level["heard"] < level["whispered"]
+    rumor = RUMOR_IMPORTANCE
+    assert rumor["overheard"] < rumor["told"] < rumor["whispered"] < rumor["god"]

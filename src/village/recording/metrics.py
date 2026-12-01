@@ -16,43 +16,6 @@ def ratio(part: float, whole: float) -> float | None:
     return round(part / whole, 3) if whole else None
 
 
-def gathering_metrics(events: list[Event]) -> dict[str, Any]:
-    """How many gatherings, where they came from, and who showed up."""
-    proposed = [e.payload["gathering"] for e in _of(events, "gathering_proposed")]
-    ended = {
-        e.payload["gathering_id"]: e.payload for e in _of(events, "gathering_ended")
-    }
-    came = invited = held = accidental = 0
-    details = []
-    for gathering in proposed:
-        detail = {
-            key: gathering[key]
-            for key in ("id", "host", "purpose", "location", "day", "time_of_day")
-        }
-        detail["origin"] = _bucket(gathering)
-        detail["attendees"] = None  # the run stopped before it was over
-        if gathering["id"] in ended:
-            end, host = ended[gathering["id"]], gathering["host"]
-            present = [a["npc"] for a in end["attendees"]]
-            knew = [a["npc"] for a in end["attendees"] if a["knew_about_it"]]
-            guests = [npc for npc in knew if npc != host]
-            came += len(guests)
-            invited += len(guests) + len([n for n in end["absent"] if n != host])
-            accidental += len(present) - len(knew)
-            held += len(present) >= 2
-            detail["attendees"] = present
-        details.append(detail)
-    return {
-        "proposed": len(proposed),
-        "by_origin": _by_bucket(proposed),
-        "held": held,
-        "not_reached": len(proposed) - len(ended),
-        "attendance_rate": ratio(came, invited),
-        "accidental_attendees": accidental,
-        "details": details,
-    }
-
-
 def intention_metrics(events: list[Event]) -> dict[str, Any]:
     """Intentions formed, their origin, and how many led to an action."""
     last_waking = _last_waking_tick(events)
@@ -107,12 +70,6 @@ def plan_metrics(events: list[Event]) -> dict[str, Any]:
     return {"slots": total, "followed": followed, "adherence": ratio(followed, total)}
 
 
-def confrontation_metrics(events: list[Event]) -> dict[str, Any]:
-    """Confrontations and their origin."""
-    payloads = [event.payload for event in _of(events, "confront_start")]
-    return {"count": len(payloads), "by_origin": _by_bucket(payloads)}
-
-
 def affinity_metrics(events: list[Event]) -> dict[str, Any]:
     """How fast opinions move. A pair is directed: what A thinks of B."""
     npcs = next(_of(events, "run_started")).actors
@@ -165,6 +122,7 @@ def rumor_metrics(events: list[Event]) -> dict[str, Any]:
             {
                 "npc": version["holder"],
                 "from": version["learned_from"],
+                "via": version["via"],
                 "tick": version["tick"],
                 "text": version["text"],
             }

@@ -1,4 +1,5 @@
 # A star: every path goes through the tavern. Houses are named after who lives in them.
+center: tavern
 locations:
   - {id: tavern, name: the Copper Kettle tavern, description: "A smoky common room with long tables and a warm hearth, where all paths of the village cross."}
   - {id: farm, name: the farm, description: "Fields, a barn and a few noisy animals at the edge of the woods."}

@@ -1,7 +1,7 @@
 """Clock, graph and action validation."""
 
 import pytest
-from conftest import run_ticks
+from conftest import run_ticks, talk, work
 from pydantic import ValidationError
 
 from village.config import check_config
@@ -62,17 +62,6 @@ def test_unknown_ids_in_config_are_rejected(config):
         check_config(config)
 
 
-def _gathering(**changes):
-    fields = {
-        "type": "propose_gathering",
-        "location": "house_3",
-        "when_day": 1,
-        "when_time": "evening",
-        "purpose": "a feast",
-    }
-    return Action(**(fields | changes))
-
-
 @pytest.mark.parametrize(
     "action, reason",
     [
@@ -81,30 +70,23 @@ def _gathering(**changes):
         (Action(type="go_to"), "missing_location"),
         (Action(type="go_to", location="tavern"), "not_adjacent"),
         (Action(type="go_to", location="moon"), "not_adjacent"),
-        (Action(type="talk_to", target="tom"), None),
-        (Action(type="talk_to"), "missing_target"),
-        (Action(type="talk_to", target="mara"), "target_is_self"),
-        (Action(type="talk_to", target="nobody"), "unknown_target"),
-        (Action(type="talk_to", target="greta"), "target_not_here"),
-        (Action(type="work", duration=3), None),
-        (Action(type="work"), "missing_duration"),
-        (Action(type="work", duration=9), "bad_duration"),
-        (Action(type="rest", duration=1), None),
-        (Action(type="rest"), "missing_duration"),
-        (Action(type="rest", duration=0), "bad_duration"),
-        (Action(type="confront", target="tom", purpose="the price"), None),
-        (Action(type="confront", target="tom"), "missing_purpose"),
-        (Action(type="confront", purpose="x"), "missing_target"),
-        (Action(type="confront", target="greta", purpose="x"), "target_not_here"),
-        (_gathering(), None),
-        (_gathering(location=None), "missing_location"),
-        (_gathering(location="moon"), "unknown_location"),
-        (_gathering(purpose=None), "missing_purpose"),
-        (_gathering(when_time=None), "missing_when"),
-        (_gathering(when_day=3), "bad_when_day"),
-        (_gathering(when_day=-1), "bad_when_day"),
-        (_gathering(when_day=0, when_time="morning"), "window_already_started"),
-        (_gathering(when_day=0, when_time="evening"), None),
+        (talk("tom"), None),
+        (talk("tom", topic=None), "missing_topic"),
+        (talk("tom", topic="  "), "missing_topic"),
+        (talk(None), "missing_target"),
+        (talk("mara"), "target_is_self"),
+        (talk("nobody"), "unknown_target"),
+        (talk("greta"), "target_not_here"),
+        (work(1), None),
+        (work(8), None),
+        (work(0), "bad_duration"),
+        (work(9), "bad_duration"),
+        (work(None), "missing_duration"),
+        (work(kind=None), "missing_task_kind"),
+        (work(text=None), "missing_task"),
+        (work(text=" "), "missing_task"),
+        (work(text="w " * 12), None),
+        (work(text="w " * 13), "task_too_long"),
     ],
 )
 def test_action_validation(sim, action, reason):
@@ -112,16 +94,11 @@ def test_action_validation(sim, action, reason):
     assert check(sim.state, sim.state.npcs["mara"], action) == reason
 
 
-def test_work_needs_the_workplace(sim):
-    mara = sim.state.npcs["mara"]
-    mara.location = "farm"
-    action = Action(type="work", duration=2)
-    assert check(sim.state, mara, action) == "not_at_workplace"
-
-
-def test_people_without_a_workplace_cannot_work(sim):
-    action = Action(type="work", duration=2)
-    assert check(sim.state, sim.state.npcs["tom"], action) == "not_at_workplace"
+def test_tasks_can_be_done_anywhere(sim):
+    for npc in sim.state.npcs.values():
+        npc.location = "farm"
+        for kind in ("work", "craft", "leisure", "expression", "rest"):
+            assert check(sim.state, npc, work(2, kind=kind)) is None
 
 
 def test_leaves_are_not_adjacent(sim):
@@ -129,20 +106,28 @@ def test_leaves_are_not_adjacent(sim):
     assert check(sim.state, sim.state.npcs["tom"], action) == "not_adjacent"
 
 
-def test_continue_is_legal_only_with_a_running_activity(sim):
+def test_continue_needs_a_task_with_time_left(sim):
     mara = sim.state.npcs["mara"]
-    mara.activity = Activity(type="work", location="tavern", start_tick=0, duration=4)
+    mara.activity = Activity(type="task", location="tavern", start_tick=0, duration=4)
     assert check(sim.state, mara, Action(type="continue")) is None
+    sim.tick = 4
+    assert check(sim.state, mara, Action(type="continue")) == "nothing_to_continue"
 
 
 def test_every_listed_legal_action_passes_validation(sim):
     sim.state.npcs["tom"].location = "tavern"
     mara = sim.state.npcs["mara"]
-    for action in legal_actions(sim.state, mara):
-        if action.type in ("work", "rest"):
-            action.duration = 2
-        if action.type in ("confront", "propose_gathering"):
-            action.purpose = "a quarrel"
-        if action.type == "propose_gathering":
-            action = _gathering()
+    actions = legal_actions(sim.state, mara)
+    assert {action.type for action in actions} == {"go_to", "talk_to", "do_task"}
+    for action in actions:
+        if action.type == "talk_to":
+            action.topic = "bread"
+        if action.type == "do_task":
+            action = work(2)
         assert check(sim.state, mara, action) is None
+
+
+def test_a_map_that_is_not_a_star_is_rejected(config):
+    config.world.edges.append(("farm", "bakery"))
+    with pytest.raises(ValueError, match="does not touch tavern"):
+        check_config(config)

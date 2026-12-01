@@ -44,30 +44,11 @@ class RumorView(BaseModel):
     seed_id: str
 
 
-class GatheringView(BaseModel):
-    """A gathering the NPC knows about. Its seeds are not shown in prompts."""
-
-    id: str
-    host: Named
-    purpose: str
-    location: Named
-    day: int
-    time_of_day: str
-    seed_ids: list[str]
-
-
 class Line(BaseModel):
     """One line of a conversation."""
 
     speaker: str
     text: str
-
-
-class NextStep(BaseModel):
-    """A travel hint: which neighbor leads to a place the NPC has reasons to go to."""
-
-    goal: Named
-    step: Named
 
 
 class DecideContext(BaseModel):
@@ -81,16 +62,16 @@ class DecideContext(BaseModel):
     neighbors: list[Named]
     workplace: Named | None
     home: Named
+    center: Named
     places: list[Named]
     present: list[PersonView]
+    absent: list[PersonView]  # only those the NPC has an opinion about
     memories: list[MemoryEntry]
     activity: Activity | None
     activity_remaining: int
     triggers: list[Trigger]
     intentions: list[Intention]
     plan_slot: PlanSlot | None
-    gatherings: list[GatheringView]
-    next_steps: list[NextStep]
     legal_actions: list[Action]
 
 
@@ -102,14 +83,14 @@ class SpeakContext(BaseModel):
     role: Role
     location: Named
     partner: PersonView
+    bystanders: list[Named]  # who can hear, unless the line is whispered
+    others: list[PersonView]  # only those the NPC has an opinion about
     transcript: list[Line]
     turns_left: int  # including this one
-    is_confrontation: bool
-    topic: str | None
+    topic: str | None  # what the initiator came for, on their first line only
     memories: list[MemoryEntry]
     intentions: list[Intention]
     rumors: list[RumorView]
-    gatherings: list[GatheringView]
 
 
 class ReflectContext(BaseModel):
@@ -121,7 +102,6 @@ class ReflectContext(BaseModel):
     memories: list[MemoryEntry]  # everything since the last reflection
     people: list[PersonView]
     intentions: list[Intention]
-    gatherings: list[GatheringView]
     locations: list[Named]
 
 

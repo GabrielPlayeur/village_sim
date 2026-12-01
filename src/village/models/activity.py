@@ -4,20 +4,17 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from village.models.llm_io import ActionType
+from village.models.llm_io import TaskKind
 
-ActivityType = Literal[ActionType, "sleep"]
+ActivityType = Literal["go_to", "talk_to", "task", "sleep"]
 # Ordered by priority: the first one present is the "primary" trigger in metrics.
 TRIGGER_PRIORITY = (
     "important_memory",
-    "gathering",
     "plan_slot",
     "arrival",
     "activity_ended",
 )
-TriggerType = Literal[
-    "important_memory", "gathering", "plan_slot", "arrival", "activity_ended"
-]
+TriggerType = Literal["important_memory", "plan_slot", "arrival", "activity_ended"]
 
 
 class Activity(BaseModel):
@@ -27,7 +24,21 @@ class Activity(BaseModel):
     location: str
     start_tick: int
     duration: int
+    task: str | None = None
+    task_kind: TaskKind | None = None
     intention_id: str | None = None
+    seed_ids: list[str] = []  # passed on to whoever sees it
+    is_chosen: bool = True  # False for a rest imposed by the engine: nobody notices it
+
+    @property
+    def is_visible(self) -> bool:
+        """True for tasks that people notice."""
+        return self.type == "task" and self.is_chosen
+
+    @property
+    def label(self) -> str:
+        """What it is, in words."""
+        return self.task or self.type
 
     @property
     def end_tick(self) -> int:
@@ -46,7 +57,6 @@ class Trigger(BaseModel):
     detail: str
     npc: str | None = None
     memory_id: str | None = None
-    gathering_id: str | None = None
 
 
 def primary_trigger(triggers: list[Trigger]) -> str:

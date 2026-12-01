@@ -8,7 +8,7 @@ from village.models.activity import Activity
 from village.models.content import PromptStyle
 from village.models.llm_io import Task
 from village.models.memory import MemoryEntry
-from village.models.social import Gathering, Intention, Opinion, PlanSlot
+from village.models.social import Intention, Opinion, PlanSlot
 
 EventType = Literal[
     "run_started",
@@ -20,13 +20,9 @@ EventType = Literal[
     "conversation_started",
     "utterance",
     "conversation_ended",
-    "confront_start",
     "memory_added",
+    "memory_refreshed",
     "rumor_learned",
-    "gathering_proposed",
-    "gathering_heard",
-    "gathering_started",
-    "gathering_ended",
     "god_whisper",
     "god_inspire",
     "god_event",
@@ -65,6 +61,7 @@ class CallRecord(BaseModel):
     messages: list[Message]
     raw_output: str
     parsed_output: dict[str, Any]
+    whisper: bool | None  # of a speak call, for easy filtering
     valid: bool
     errors: list[str]  # one error type per failed attempt
     retry_count: int
@@ -94,4 +91,3 @@ class Snapshot(BaseModel):
     day: int
     time_of_day: str
     npcs: dict[str, NpcSnapshot]
-    gatherings: list[Gathering]

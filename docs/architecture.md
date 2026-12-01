@@ -29,20 +29,18 @@ Villages are written by hand for now: their generation is developed separately. 
         |                                                         ^
         v                                                         |
   +-----------+                                          events.jsonl, calls.jsonl,
-  | WorldState|  clock, graph, NPCs, gatherings, rumors  snapshots/, summary.json
+  | WorldState|  clock, graph, NPCs, rumors              snapshots/, summary.json
   +-----------+                                                   |
         |                                                         |
         |   1  finish activities whose time is up                 |
-        |   2  close and open gatherings                          |
-        |   3  god interventions of this tick                     |
+        |   2  god interventions of this tick                     |
         v                                                         |
    is it night? --yes--> first night tick: reflect (LLM batch)    |
         |                then walk home, sleep ------------------>|
         no                                                        |
-        |   4  collect triggers: who must decide, and why         |
-        |   5  decide (LLM batch), check, execute in random order |
-        |   6  conversations: speak (one LLM batch per turn)      |
-        |   7  record who is at the gatherings                    |
+        |   3  collect triggers: who must decide, and why         |
+        |   4  decide (LLM batch), check, execute in random order |
+        |   5  conversations: speak (one LLM batch per turn)      |
         +-------------------------------------------------------->|
 ```
 
@@ -58,9 +56,9 @@ A day has `ticks_per_day` ticks (24 by default) in four equal periods.
 
 | Period | What happens |
 |---|---|
-| morning, afternoon, evening | activities, decisions, conversations, gatherings |
+| morning, afternoon, evening | tasks, moves, decisions, conversations |
 | night, first tick | every NPC makes one `reflect` call; the affinity matrix is saved |
-| rest of the night | NPCs walk home one edge per tick, then sleep; no LLM call |
+| rest of the night | NPCs walk to where they sleep, one edge per tick, then sleep; no LLM call |
 | dawn | everybody wakes up and decides; the plan written last night applies |
 
 ## When does an NPC decide?
@@ -71,14 +69,12 @@ an NPC to decide only for these reasons:
 | Trigger | Condition |
 |---|---|
 | `important_memory` | a memory with importance >= `interrupt_importance` |
-| `gathering` | a known gathering starts soon, or starts where the NPC is |
 | `plan_slot` | a slot of today's plan starts |
 | `arrival` | someone relevant arrived, and the cooldown is over |
 | `activity_ended` | nothing to do |
 
 An arrival is relevant if |affinity| >= `arrival_min_affinity`, or the person is named in an
-active intention or the current plan slot, or a known gathering is involved (the person hosts
-it, or it is going on here).
+active intention or the current plan slot.
 
 A call with several triggers is counted once in the metrics, under the first type of this table.
 
@@ -93,37 +89,63 @@ A call with several triggers is counted once in the metrics, under the first typ
 |---|---|---|
 | `executed` | valid | the action happens |
 | `illegal` | impossible from the start | rest for one tick |
+| `fallback` | the model gave no usable output | rest for one tick |
 | `conflict` | lost a race | keep the current activity, or rest one tick |
 | `interrupted` | drawn into a conversation first | same |
+
+A rest imposed this way is not a choice, so nobody sees it or remembers it.
+
+There are four actions: `continue`, `go_to` (one edge), `talk_to` (with a topic) and `do_task`
+(free text of at most 12 words, a kind, 1 to 8 ticks). The engine does not judge whether a task
+makes sense: a judge can do it later from the log.
+
+## Tasks are independent but visible
+
+A task runs for its duration and changes no relationship by itself. Everybody present when it
+starts, or who arrives while it runs, remembers "<name> is <task> at <place>". The actor
+remembers "I finished <task>", or "I left <task> unfinished" if it drops it. Being talked to does
+not stop a task.
+
+## Who hears what
+
+| | Normal line | Whisper |
+|---|---|---|
+| listener | "X told me: ..." | "X whispered to me: ..." |
+| everybody else here | "X said to Y: ..." | "X whispered something to Y." (no content) |
+| a rumor in it is learned by | listener and bystanders | listener only |
+
+Seeds follow the same paths, and also the noticed whisper: leaving a bystander's memory untagged
+would make what it causes look emergent.
 
 ## Memory and social life
 
 - **Memories** (`agents/memory.py`) are ranked by recency + importance + relevance
-  (`agents/retrieval.py`). Pass another `relevance` function to use embeddings.
-- **Opinions** (affinity and note), **intentions** and **plans** are changed only by `reflect`
+  (`agents/retrieval.py`). Pass another `relevance` function to use embeddings. The NPC's own
+  actions count half. An identical memory is refreshed (recent again, highest importance, merged
+  seeds) instead of repeated, and never interrupts twice.
+- **Importance** is a heuristic per kind, in `models/memory.py`.
+- **Opinions** of everybody the NPC is not neutral about, and active **intentions**, are always in
+  the prompts. Opinions, intentions and **plans** are changed only by `reflect`
   (`agents/reflection.py`). Invalid ids are dropped and counted.
-- **Rumors** (`agents/rumors.py`): each NPC keeps the first version it heard, so the spread is a
-  tree. Speakers retell their own version, not the original.
-- **Gatherings** (`sim/gatherings.py`): the host knows first; others hear through
-  `mentions_gathering`. Attending means being there at the end of a tick of the window.
-- Bystanders see a conversation but do not overhear it. A confrontation is heard by everybody.
+- **Rumors** (`agents/rumors.py`): each NPC keeps the first version it heard and how (`god`,
+  `told`, `whispered`, `overheard`), so the spread is a tree. Speakers retell their own version.
 
 ## Provenance: seeded, exposed or emergent
 
-Every god intervention is a seed (`seed_1`, `seed_2`, ...). Intentions, actions, gatherings and
-confrontations are classified in three buckets (`models/provenance.py`):
+Every god intervention is a seed (`seed_1`, `seed_2`, ...). Intentions and actions are
+classified in three buckets (`models/provenance.py`):
 
 - **seeded**: a seed is a traced cause. For an intention, a cited memory or the intention it
   continues. For an action, the intention it serves or what triggered the decision.
 - **exposed**: a seed was visible in the prompt but is not a traced cause.
 - **emergent**: neither.
 
-Seeds travel through memories: what is said about a tagged rumor or gathering, the initiator's
-lines in a seeded conversation, and what people see. Routine actions (`go_to`, `work`, `rest`)
-pass a seed on only when they serve a seeded intention.
+Seeds travel through memories: what is said about a tagged rumor, the initiator's lines in a
+seeded conversation, and what people see. Routine actions (`go_to`, `do_task`) pass a seed on only
+when they serve a seeded intention.
 
 Limits to state in the report: influence through opinion notes, or through lines where the model
-did not tag the rumor or gathering, is not traced. Exposure also grows over time. The `no_seed`
+did not tag the rumor, is not traced. Exposure also grows over time. The `no_seed`
 scenario is the clean baseline.
 
 ## Prompts and the dataset
@@ -148,7 +170,6 @@ style lists the legal actions: a student trained on `short` must learn the rules
 | Conversations, spoken lines | `sim/conversation.py`, `sim/speech.py` |
 | Reflection | `sim/reflecting.py` (batch), `agents/reflection.py` (rules) |
 | Night | `sim/night.py` |
-| Gatherings | `sim/gatherings.py` |
 | God | `sim/god.py` |
 | Seed tracing | `agents/provenance.py` |
 | Everything that enters a memory | `sim/perception.py` |
@@ -169,19 +190,14 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 | `run_started` | scenario, seed, ticks |
 | `run_ended` | ticks |
 | `tick_started` | day, time_of_day, positions, activities (at the start of the tick) |
-| `activity_started`, `activity_ended` | activity |
+| `activity_started`, `activity_ended` | activity (type, location, start_tick, duration, task, task_kind, ...), time_of_day |
 | `activity_interrupted` | activity, remaining, triggers, continued |
 | `action` | triggers, was_interrupted, requested, executed, outcome, reason, thought, call_id, intention_id, dropped, seed_ids, exposed_seed_ids |
-| `conversation_started` | conversation_id, location, is_confrontation |
-| `confront_start` | conversation_id, topic, witnesses, intention_id, seed_ids, exposed_seed_ids |
-| `utterance` | conversation_id, turn, text, emotion, mentions_rumor, mentions_gathering, dropped, call_id |
+| `conversation_started` | conversation_id, location, topic, intention_id, seed_ids, exposed_seed_ids |
+| `utterance` | conversation_id, turn, text, emotion, whisper, location, overheard_by, noticed_by, mentions_rumor, seed_ids, dropped, call_id |
 | `conversation_ended` | conversation_id, turns, why (`ended_by_speaker` or `turn_limit`), ended_by |
-| `memory_added` | memory (the full entry) |
-| `rumor_learned` | version (rumor_id, holder, text, learned_from, tick) |
-| `gathering_proposed` | gathering (the full model) |
-| `gathering_heard` | gathering_id, learned_from, call_id |
-| `gathering_started` | gathering_id, present |
-| `gathering_ended` | gathering_id, attendees (npc, ticks_present, knew_about_it), absent |
+| `memory_added`, `memory_refreshed` | memory (the full entry) |
+| `rumor_learned` | version (rumor_id, holder, text, learned_from, via, tick) |
 | `reflect` | call_id, valid, opinion_changes, intentions, plan, dropped |
 | `sleep_started` | location |
 | `god_whisper` | seed_id, rumor_id, message |
@@ -193,8 +209,6 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 - **Decide calls `if_every_tick`**: NPCs x waking ticks, for comparison.
 - **Plan slot followed**: the NPC ends at least half of the slot's ticks at its location. The
   activity text cannot be checked.
-- **Gathering held**: at least 2 people were there. **Attendance rate**: guests who came / guests
-  who knew, without the host. People there by accident are counted apart.
 - **Intention acted on**: at least one executed action names it, `continue` excluded.
   Intentions formed during the last night are left out.
 - **Affinity change**: mean absolute change per day over all directed pairs.
@@ -203,8 +217,8 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 
 ## How to...
 
-- **add an action**: `ActionType` in `models/llm_io.py`, then `_CHECKS`, `legal_actions` and
-  `execute` in `world/actions.py`, `_apply` in `sim/deciding.py`, the rules in
+- **add an action**: `ActionType` in `models/llm_io.py`, then `_CHECKS` and `legal_actions` in
+  `world/actions.py`, `_apply` in `sim/deciding.py`, the rules in
   `agents/prompts/decide.py`, and the mock.
 - **change a prompt**: edit the text in `agents/prompts/`. Old logs then re-render in the new form.
 - **add a god intervention**: a model in `models/content.py`, a case in `sim/god.py`.

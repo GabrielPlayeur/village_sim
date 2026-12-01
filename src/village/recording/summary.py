@@ -7,8 +7,6 @@ from village.models.activity import Trigger, primary_trigger
 from village.models.records import CallRecord, Event
 from village.recording.metrics import (
     affinity_metrics,
-    confrontation_metrics,
-    gathering_metrics,
     intention_metrics,
     plan_metrics,
     ratio,
@@ -36,8 +34,6 @@ def build_summary(events: list[Event], calls: list[CallRecord]) -> dict[str, Any
             "count": len(ended),
             "turns": sum(event.payload["turns"] for event in ended),
         },
-        "confrontations": confrontation_metrics(events),
-        "gatherings": gathering_metrics(events),
         "intentions": intention_metrics(events),
         "plans": plan_metrics(events),
         "affinity": affinity_metrics(events),

@@ -1,6 +1,6 @@
 """Who knows which rumor, in which version, from whom and since when."""
 
-from village.models.memory import Rumor, RumorVersion
+from village.models.memory import Rumor, RumorVersion, Via
 
 
 class RumorBook:
@@ -23,7 +23,7 @@ class RumorBook:
         return rumor
 
     def learn(
-        self, rumor_id: str, npc: str, text: str, source: str, tick: int
+        self, rumor_id: str, npc: str, text: str, source: str, tick: int, via: Via
     ) -> RumorVersion | None:
         """Record what the NPC heard, or return None if it already knew the rumor.
 
@@ -33,7 +33,12 @@ class RumorBook:
         if (rumor_id, npc) in self._versions:
             return None
         version = RumorVersion(
-            rumor_id=rumor_id, holder=npc, text=text, learned_from=source, tick=tick
+            rumor_id=rumor_id,
+            holder=npc,
+            text=text,
+            learned_from=source,
+            via=via,
+            tick=tick,
         )
         self._versions[rumor_id, npc] = version
         return version

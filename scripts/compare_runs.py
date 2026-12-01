@@ -12,7 +12,6 @@ from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
 from statistics import mean
-from typing import Any
 
 from village.agents.retrieval import keywords
 
@@ -26,8 +25,6 @@ class Story:
     name: str
     scenario: str
     seed: int
-    gatherings: set[tuple[Any, ...]]  # (host, location, day, time of day)
-    confrontations: set[tuple[str, ...]]  # (who, whom)
     intentions: dict[str, set[str]]  # NPC -> keywords of everything it intended
     affinity: dict[str, dict[str, int]]  # at the end of the run
 
@@ -38,18 +35,12 @@ def load_story(run_dir: Path) -> Story:
     scenario = config["scenario"]
     with (run_dir / "events.jsonl").open(encoding="utf-8") as lines:
         events = [json.loads(line) for line in lines]
-    gatherings, confrontations = set(), set()
     intentions: dict[str, set[str]] = {
         card["id"]: set() for card in config["characters"]
     }
     for event in events:
         payload = event["payload"]
-        if event["type"] == "gathering_proposed":
-            g = payload["gathering"]
-            gatherings.add((g["host"], g["location"], g["day"], g["time_of_day"]))
-        elif event["type"] == "confront_start":
-            confrontations.add(tuple(event["actors"]))
-        elif event["type"] == "reflect":
+        if event["type"] == "reflect":
             for intention in payload["intentions"]:
                 intentions[intention["npc"]] |= keywords(intention["text"])
     last_affinity = sorted((run_dir / "snapshots").glob("affinity_day_*.json"))[-1]
@@ -58,8 +49,6 @@ def load_story(run_dir: Path) -> Story:
         run_dir.name,
         scenario["name"],
         scenario["seed"],
-        gatherings,
-        confrontations,
         intentions,
         affinity,
     )
@@ -96,10 +85,6 @@ def compare(stories: list[Story]) -> dict[str, float | None]:
     """Mean distance over all pairs of runs, for each aspect of the story."""
     pairs = list(combinations(stories, 2))
     distances = {
-        "gatherings": [set_distance(a.gatherings, b.gatherings) for a, b in pairs],
-        "confrontations": [
-            set_distance(a.confrontations, b.confrontations) for a, b in pairs
-        ],
         "intentions": [intention_distance(a, b) for a, b in pairs],
         "final_affinity": [affinity_distance(a, b) for a, b in pairs],
     }
@@ -126,10 +111,7 @@ def main(argv: list[str] | None = None) -> None:
 
     print(f"Scenario {stories[0].scenario}, {len(stories)} runs")
     for story in stories:
-        print(
-            f"  seed {story.seed}: {len(story.gatherings)} gatherings, "
-            f"{len(story.confrontations)} confronting pairs  ({story.name})"
-        )
+        print(f"  seed {story.seed}: {story.name}")
     result = compare(stories)
     print("Mean distance between runs (0 = same story, 1 = nothing in common):")
     for aspect, value in result.items():

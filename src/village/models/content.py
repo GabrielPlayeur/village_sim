@@ -20,8 +20,9 @@ class Location(Content):
 
 
 class World(Content):
-    """Locations, and the undirected edges between them."""
+    """Locations, and the undirected edges between them: a star around `center`."""
 
+    center: str
     locations: list[Location]
     edges: list[tuple[str, str]]
 
@@ -34,6 +35,7 @@ class RetrievalSettings(Content):
     recency_weight: float = 1.0
     importance_weight: float = 1.0
     relevance_weight: float = 1.0
+    own_action_weight: float = 0.5  # multiplies the whole score
 
 
 class SimSettings(Content):
@@ -45,7 +47,6 @@ class SimSettings(Content):
     max_turns: int = Field(default=4, ge=1)
     interrupt_importance: int = Field(default=7, ge=1, le=10)
     arrival_cooldown_ticks: int = Field(default=3, ge=0)
-    gathering_lead_ticks: int = Field(default=2, ge=0)
     arrival_min_affinity: int = Field(default=3, ge=0, le=5)
     prompt_style: PromptStyle = "full"
     temperature: float = 0.7

@@ -1,7 +1,7 @@
 """Text blocks shared by several prompts."""
 
 from village.models.content import PromptStyle
-from village.models.contexts import ClockView, GatheringView, Named, PersonView
+from village.models.contexts import ClockView, Named, PersonView
 from village.models.memory import MemoryEntry
 from village.models.social import Intention
 from village.models.village import Character, Role
@@ -60,6 +60,13 @@ def people_section(people: list[PersonView]) -> str:
     return "\n".join(["People here:", *[f"- {person_line(p)}" for p in people]])
 
 
+def opinions_section(title: str, people: list[PersonView]) -> list[str]:
+    """Opinions of people who are not in the conversation or not here."""
+    if not people:
+        return []
+    return ["\n".join([title, *[f"- {person_line(person)}" for person in people]])]
+
+
 def memories_section(memories: list[MemoryEntry], now: ClockView) -> str:
     """Retrieved memories, oldest first."""
     if not memories:
@@ -76,22 +83,6 @@ def intentions_section(intentions: list[Intention]) -> str:
         return "You have no particular intention."
     lines = [f"- ({intention.id}) {intention.text}" for intention in intentions]
     return "\n".join(["Your intentions:", *lines])
-
-
-def gathering_lines(gatherings: list[GatheringView], clock: ClockView) -> list[str]:
-    """Known gatherings, with ids."""
-    if not gatherings:
-        return []
-    lines = [
-        f"- ({g.id}) {g.purpose}, hosted by {named(g.host)}, at {named(g.location)}, "
-        f"{_day_name(g.day, clock.day)} {g.time_of_day}"
-        for g in gatherings
-    ]
-    return ["Gatherings you know about:", *lines]
-
-
-def _day_name(day: int, today: int) -> str:
-    return {0: "today", 1: "tomorrow"}.get(day - today, f"day {day}")
 
 
 def _age(then: int, now: int) -> str:

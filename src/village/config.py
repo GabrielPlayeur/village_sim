@@ -45,6 +45,8 @@ def check_config(config: ResolvedConfig) -> None:
     locations = unique("location", [loc.id for loc in config.world.locations])
     for edge in config.world.edges:
         require(f"edge {edge}", edge, locations)
+        if config.world.center not in edge:
+            raise ValueError(f"edge {edge} does not touch {config.world.center}")
     LocationGraph(config.world).check_connected()
 
     ticks_per_day = config.scenario.settings.ticks_per_day

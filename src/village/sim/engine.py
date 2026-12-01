@@ -13,7 +13,6 @@ from village.recording.summary import build_summary
 from village.sim.activities import finish_due_activities
 from village.sim.conversation import run_conversations
 from village.sim.deciding import decide_step
-from village.sim.gatherings import open_and_close, record_presence
 from village.sim.god import apply_interventions
 from village.sim.night import run_night_tick
 from village.sim.simulation import Simulation
@@ -72,7 +71,6 @@ async def run_tick(sim: Simulation) -> None:
     """One tick. Consequences of this tick trigger decisions at the next one."""
     finish_due_activities(sim)
     _emit_tick_started(sim)
-    open_and_close(sim)  # before the night, so that reflections remember the evening
     apply_interventions(sim)
     if sim.clock.is_night(sim.tick):
         await run_night_tick(sim)
@@ -80,7 +78,6 @@ async def run_tick(sim: Simulation) -> None:
     triggers = collect(sim)
     meetings = await decide_step(sim, triggers)
     await run_conversations(sim, meetings)
-    record_presence(sim)
 
 
 def _emit_tick_started(sim: Simulation) -> None:

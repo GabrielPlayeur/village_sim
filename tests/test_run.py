@@ -50,6 +50,9 @@ def test_logged_calls_rerender_exactly(tmp_path, style):
         context = CONTEXT_MODELS[record.task].model_validate(record.context)
         assert render(record.task, context, record.prompt_style) == record.messages
         tasks.add(record.task)
+        spoken = record.parsed_output.get("whisper")
+        assert record.whisper == spoken
+        assert (spoken is not None) == (record.task == "speak")
     assert tasks == {"decide", "speak", "reflect"}
 
 

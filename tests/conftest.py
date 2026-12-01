@@ -19,7 +19,7 @@ TEST_VILLAGE = Path(__file__).parent / "village.yaml"
 
 
 class ScriptedController:
-    """Plays queued actions and lines; otherwise NPCs rest and end conversations."""
+    """Plays queued actions and lines; otherwise NPCs doze and end conversations."""
 
     def __init__(self) -> None:
         self.actions: dict[str, list[Action]] = {}
@@ -29,15 +29,16 @@ class ScriptedController:
         self.reflect_calls = []
         self.reflections: dict[str, ReflectOutput] = {}  # used every night
         self.reflections_valid = True
+        self.valid = True  # of decisions
 
     async def decide(self, contexts):
         decisions = []
         for context in contexts:
             self.decide_calls.append(context)
             queue = self.actions.get(context.card.id, [])
-            action = queue.pop(0) if queue else Action(type="rest", duration=8)
+            action = queue.pop(0) if queue else work(8, kind="rest", text="dozing")
             decisions.append(
-                Decision(action, "test", f"d{len(self.decide_calls)}", True)
+                Decision(action, "test", f"d{len(self.decide_calls)}", self.valid)
             )
         return decisions
 
@@ -67,10 +68,34 @@ class ScriptedController:
         return [c.card.id for c in self.decide_calls if c.clock.tick == tick]
 
 
-def say(text: str, end: bool = False, **mentions: str) -> SpeakOutput:
+def say(
+    text: str, end: bool = False, whisper: bool = False, **mentions: str
+) -> SpeakOutput:
     return SpeakOutput(
-        utterance=text, emotion="neutral", end_conversation=end, **mentions
+        utterance=text,
+        emotion="neutral",
+        whisper=whisper,
+        end_conversation=end,
+        **mentions,
     )
+
+
+def work(
+    duration: int = 1, kind="work", text: str = "sweeping the floor", **fields
+) -> Action:
+    """A valid task."""
+    return Action(
+        type="do_task", task=text, task_kind=kind, duration=duration, **fields
+    )
+
+
+def talk(target: str, topic: str = "the weather", **fields) -> Action:
+    return Action(type="talk_to", target=target, topic=topic, **fields)
+
+
+def contents(npc) -> list[str]:
+    """What an NPC remembers, as text."""
+    return [memory.content for memory in npc.memories.entries]
 
 
 def run_ticks(sim: Simulation, count: int) -> None:

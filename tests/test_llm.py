@@ -19,7 +19,10 @@ from village.models.activity import Trigger
 from village.models.llm_io import output_schema
 from village.recording.call_log import CallLog
 
-GOOD = '{"reason": "ok", "action": {"type": "rest", "duration": 2}}'
+GOOD = (
+    '{"reason": "ok", "action": {"type": "do_task", "task": "resting", '
+    '"task_kind": "rest", "duration": 2}}'
+)
 
 
 class FakeClient:
@@ -95,7 +98,7 @@ def test_retry_then_success(sim, tmp_path):
 def test_two_failures_give_a_flagged_fallback(sim, tmp_path):
     client = FakeClient(LLMResponse(text="oops"), LLMResponse(text="again"))
     decision, record = _decide(sim, tmp_path, client)
-    assert decision.action.type == "rest"
+    assert decision.action.task == "resting"
     assert not record.valid and record.retry_count == 1
     assert record.errors == ["invalid_json", "invalid_json"]
 

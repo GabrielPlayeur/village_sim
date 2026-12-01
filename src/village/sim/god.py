@@ -2,13 +2,13 @@
 
 from village.agents.reflection import new_intention
 from village.models.content import Inspire, Intervention, Whisper, WorldEvent
+from village.models.memory import RUMOR_IMPORTANCE
 from village.models.provenance import Provenance
 from village.sim.perception import remember
 from village.sim.simulation import Simulation
 
 STRANGER = "a stranger"
 GOD = "god"
-WHISPER_IMPORTANCE = 9
 EVENT_IMPORTANCE = 8
 
 
@@ -43,7 +43,7 @@ def _whisper(sim: Simulation, whisper: Whisper) -> None:
         message=whisper.message,
     )
     version = sim.state.rumors.learn(
-        rumor.id, target.id, whisper.message, STRANGER, sim.tick
+        rumor.id, target.id, whisper.message, STRANGER, sim.tick, "god"
     )
     sim.events.emit(
         sim.tick, "rumor_learned", [target.id], version=version.model_dump()
@@ -54,7 +54,7 @@ def _whisper(sim: Simulation, whisper: Whisper) -> None:
         "rumor",
         f"A stranger whispered to me: {whisper.message}",
         STRANGER,
-        WHISPER_IMPORTANCE,
+        RUMOR_IMPORTANCE["god"],
         seed_ids=[seed],
         rumor_id=rumor.id,
     )

@@ -1,13 +1,12 @@
 """Nightly reflection, plans, and what they change during the next day."""
 
 import pytest
-from conftest import events_of, run_ticks
+from conftest import events_of, run_ticks, work
 
 from village.agents.contexts import decide_context
 from village.agents.prompts import render
 from village.llm.parsing import parse_output
 from village.models.llm_io import (
-    Action,
     IntentionUpdate,
     OpinionUpdate,
     PlanItem,
@@ -155,7 +154,7 @@ def test_a_failed_reflection_keeps_opinions_and_intentions(sim):
     assert mara.opinions == before
     assert [i.text for i in mara.active_intentions] == ["X"]
     assert mara.plan == []
-    assert mara.reflected_count == 0
+    assert mara.last_reflection == -1
 
 
 def test_only_new_memories_are_reflected_upon(sim):
@@ -192,14 +191,11 @@ def test_plan_slot_triggers_a_decision(sim):
             activity="visit Greta",
         )
     ]
-    sim.controller.actions["mara"] = [Action(type="work", duration=8)]
+    sim.controller.actions["mara"] = [work(8)]
     run_ticks(sim, 4)
     context = sim.controller.decide_calls[-1]
     assert (context.card.id, context.clock.tick) == ("mara", 3)
     assert [t.type for t in context.triggers] == ["plan_slot"]
-    for style in ("full", "short"):
-        text = render("decide", context, style)[1].content
-        assert "To reach Greta's house (house_2), go to Greta's house (house_2)" in text
 
 
 def test_arrival_is_relevant_through_intentions_and_plan(sim):
@@ -226,9 +222,7 @@ def test_arrival_is_relevant_through_intentions_and_plan(sim):
 
 
 def test_unknown_intention_is_dropped_but_the_action_stands(sim):
-    sim.controller.actions["mara"] = [
-        Action(type="work", duration=2, intention_id="int_mara_7_7")
-    ]
+    sim.controller.actions["mara"] = [work(2, intention_id="int_mara_7_7")]
     run_ticks(sim, 1)
     action = next(e for e in events_of(sim, "action") if e.actors == ["mara"])
     assert action.payload["outcome"] == "executed"
@@ -240,9 +234,7 @@ def test_unknown_intention_is_dropped_but_the_action_stands(sim):
 def test_known_intention_follows_the_activity(sim):
     mara = sim.state.npcs["mara"]
     mara.intentions = [Intention(id="int_mara_0_1", npc="mara", text="X", day=0)]
-    sim.controller.actions["mara"] = [
-        Action(type="work", duration=2, intention_id="int_mara_0_1")
-    ]
+    sim.controller.actions["mara"] = [work(2, intention_id="int_mara_0_1")]
     run_ticks(sim, 1)
     assert mara.activity.intention_id == "int_mara_0_1"
 

@@ -20,7 +20,6 @@ def collect(sim: Simulation) -> dict[str, list[Trigger]]:
     result = {}
     for npc in sim.state.npcs.values():
         triggers = [t for t in npc.pending_triggers if t.type != "arrival"]
-        triggers += _gatherings(sim, npc)
         triggers += _plan_slots(sim, npc)
         triggers += _arrivals(sim, npc)
         npc.pending_triggers.clear()
@@ -35,12 +34,6 @@ def is_relevant_arrival(sim: Simulation, npc: NpcState, mover_id: str) -> bool:
     """Only people the NPC cares about are worth an interruption."""
     if abs(npc.opinions[mover_id].affinity) >= sim.settings.arrival_min_affinity:
         return True
-    if any(
-        gathering.host == mover_id
-        or (gathering.status == "ongoing" and gathering.location == npc.location)
-        for gathering in sim.state.known_gatherings(npc.id)
-    ):
-        return True
     texts = [intention.text for intention in npc.active_intentions]
     slot = npc.plan_slot(sim.tick)
     if slot is not None:
@@ -54,24 +47,6 @@ def _mentions(text: str, npc: NpcState) -> bool:
     """Whole words only, so that "Tom" is not found in "tomorrow"."""
     names = "|".join(re.escape(name) for name in (npc.id, npc.name))
     return re.search(rf"\b({names})\b", text, re.IGNORECASE) is not None
-
-
-def _gatherings(sim: Simulation, npc: NpcState) -> list[Trigger]:
-    triggers = []
-    for gathering in sim.state.known_gatherings(npc.id):
-        start = sim.state.start_tick(gathering)
-        warning = start - sim.settings.gathering_lead_ticks
-        # Nobody is awake to be warned at night: warn at dawn instead.
-        if sim.clock.is_night(warning):
-            warning = start
-        is_starting_here = sim.tick == start and npc.location == gathering.location
-        if sim.tick == warning or is_starting_here:
-            when = "starts now" if sim.tick == start else "is about to start"
-            detail = f"A gathering {when} at {gathering.location}: {gathering.purpose}"
-            triggers.append(
-                Trigger(type="gathering", detail=detail, gathering_id=gathering.id)
-            )
-    return triggers
 
 
 def _plan_slots(sim: Simulation, npc: NpcState) -> list[Trigger]:

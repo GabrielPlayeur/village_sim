@@ -28,11 +28,13 @@ def score(
     relevance: RelevanceFn = keyword_overlap,
 ) -> float:
     """Weighted sum of recency, importance and relevance, each between 0 and 1."""
-    return (
+    total = (
         settings.recency_weight * settings.recency_decay ** (tick - memory.tick)
         + settings.importance_weight * memory.importance / 10
         + settings.relevance_weight * relevance(query, memory.content)
     )
+    # What an NPC did itself is plentiful, and rarely worth telling.
+    return total * (settings.own_action_weight if memory.kind == "own_action" else 1)
 
 
 def retrieve(

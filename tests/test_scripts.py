@@ -101,7 +101,7 @@ def test_other_seeds_diverge(tmp_path, capsys):
     assert "Scenario smoke, 3 runs" in capsys.readouterr().out
     result = json.loads(out.read_text())
     assert result["final_affinity"] > 0
-    assert result["gatherings"] > 0
+    assert result["intentions"] > 0
 
 
 def test_set_distance():

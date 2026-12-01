@@ -15,7 +15,7 @@ async def reflect_step(sim: Simulation) -> None:
     for npc, context, reflection in zip(npcs, contexts, reflections):
         if reflection.valid:
             result = apply_reflection(npc, context, reflection.output, sim.clock)
-            npc.reflected_count = len(npc.memories.entries)
+            npc.last_reflection = sim.tick
         else:
             # A failed call must not erase who the NPC is: opinions and intentions
             # stay, and tonight's memories wait for the next reflection.

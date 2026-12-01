@@ -6,15 +6,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 Task = Literal["decide", "speak", "reflect"]
 DayPeriod = Literal["morning", "afternoon", "evening"]
-ActionType = Literal[
-    "continue",
-    "go_to",
-    "talk_to",
-    "work",
-    "rest",
-    "propose_gathering",
-    "confront",
-]
+ActionType = Literal["continue", "go_to", "talk_to", "do_task"]
+TaskKind = Literal["work", "craft", "leisure", "expression", "rest"]
 Emotion = Literal[
     "neutral", "happy", "angry", "afraid", "sad", "curious", "suspicious", "amused"
 ]
@@ -26,11 +19,11 @@ class Action(BaseModel):
     type: ActionType
     target: str | None = None
     location: str | None = None
+    topic: str | None = None
+    task: str | None = None
+    task_kind: TaskKind | None = None
     duration: int | None = None
     intention_id: str | None = None
-    when_day: int | None = None  # 0 = today
-    when_time: DayPeriod | None = None
-    purpose: str | None = None  # of a gathering, or topic of a confrontation
 
 
 class DecideOutput(BaseModel):
@@ -45,8 +38,8 @@ class SpeakOutput(BaseModel):
 
     utterance: str
     emotion: Emotion
+    whisper: bool
     mentions_rumor: str | None = None
-    mentions_gathering: str | None = None
     end_conversation: bool
 
 
@@ -95,9 +88,15 @@ OUTPUT_MODELS: dict[str, type[BaseModel]] = {
 # Used when a model fails twice: harmless, and never mistaken for a real choice
 # because the call is flagged invalid in the call log.
 FALLBACKS: dict[str, BaseModel] = {
-    "decide": DecideOutput(reason="(fallback)", action=Action(type="rest", duration=1)),
+    "decide": DecideOutput(
+        reason="(fallback)",
+        action=Action(type="do_task", task="resting", task_kind="rest", duration=1),
+    ),
     "speak": SpeakOutput(
-        utterance="Hm. I must be going.", emotion="neutral", end_conversation=True
+        utterance="Hm. I must be going.",
+        emotion="neutral",
+        whisper=False,
+        end_conversation=True,
     ),
     "reflect": ReflectOutput(opinions=[], intentions=[], plan=[]),
 }

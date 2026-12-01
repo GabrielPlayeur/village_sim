@@ -1,25 +1,22 @@
-"""The action catalogue: what is legal, and what each action does.
+"""The action catalogue: what is legal, and what moving looks like.
 
-To add an action: extend `ActionType`, then `_CHECKS`, `legal_actions` and `execute`.
+To add an action: extend `ActionType`, then `_CHECKS` and `legal_actions`, and say what it
+does in `sim/deciding.py`.
 """
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
 
 from village.models.llm_io import Action
 from village.world.state import NpcState, WorldState
 
 MIN_DURATION = 1
 MAX_DURATION = 8
-MAX_GATHERING_DELAY = 2  # days
+MAX_TASK_WORDS = 12
 
 
-@dataclass
-class Effect:
-    """What an executed action looks like, from inside and outside."""
-
-    own_memory: str
-    witnessed: list[tuple[str, str]] = field(default_factory=list)  # (location, text)
+def resting() -> Action:
+    """The one-tick rest imposed when an action cannot happen."""
+    return Action(type="do_task", task="resting", task_kind="rest", duration=1)
 
 
 def check(state: WorldState, npc: NpcState, action: Action) -> str | None:
@@ -28,8 +25,9 @@ def check(state: WorldState, npc: NpcState, action: Action) -> str | None:
 
 
 def _check_continue(state: WorldState, npc: NpcState, action: Action) -> str | None:
-    # Finished activities are cleared, so having one means being interrupted.
-    return None if npc.activity is not None else "nothing_to_continue"
+    if npc.activity is None or npc.activity.remaining(state.tick) == 0:
+        return "nothing_to_continue"
+    return None
 
 
 def _check_go_to(state: WorldState, npc: NpcState, action: Action) -> str | None:
@@ -40,7 +38,7 @@ def _check_go_to(state: WorldState, npc: NpcState, action: Action) -> str | None
     return None
 
 
-def _check_target(state: WorldState, npc: NpcState, action: Action) -> str | None:
+def _check_talk_to(state: WorldState, npc: NpcState, action: Action) -> str | None:
     if action.target is None:
         return "missing_target"
     if action.target == npc.id:
@@ -49,10 +47,20 @@ def _check_target(state: WorldState, npc: NpcState, action: Action) -> str | Non
         return "unknown_target"
     if state.npcs[action.target].location != npc.location:
         return "target_not_here"
+    if not (action.topic or "").strip():
+        return "missing_topic"
     return None
 
 
-def _check_duration(state: WorldState, npc: NpcState, action: Action) -> str | None:
+def _check_do_task(state: WorldState, npc: NpcState, action: Action) -> str | None:
+    # Whether the task makes sense is for a judge to say, not for the engine.
+    words = (action.task or "").split()
+    if not words:
+        return "missing_task"
+    if len(words) > MAX_TASK_WORDS:
+        return "task_too_long"
+    if action.task_kind is None:
+        return "missing_task_kind"
     if action.duration is None:
         return "missing_duration"
     if not MIN_DURATION <= action.duration <= MAX_DURATION:
@@ -60,80 +68,21 @@ def _check_duration(state: WorldState, npc: NpcState, action: Action) -> str | N
     return None
 
 
-def _check_work(state: WorldState, npc: NpcState, action: Action) -> str | None:
-    if npc.location != npc.role.workplace:
-        return "not_at_workplace"
-    return _check_duration(state, npc, action)
-
-
-def _check_confront(state: WorldState, npc: NpcState, action: Action) -> str | None:
-    if not action.purpose:
-        return "missing_purpose"
-    return _check_target(state, npc, action)
-
-
-def _check_gathering(state: WorldState, npc: NpcState, action: Action) -> str | None:
-    if action.location is None:
-        return "missing_location"
-    if action.location not in {loc.id for loc in state.world.locations}:
-        return "unknown_location"
-    if not action.purpose:
-        return "missing_purpose"
-    if action.when_day is None or action.when_time is None:
-        return "missing_when"
-    if not 0 <= action.when_day <= MAX_GATHERING_DELAY:
-        return "bad_when_day"
-    day = state.clock.day(state.tick) + action.when_day
-    if state.clock.period_start(day, action.when_time) <= state.tick:
-        return "window_already_started"
-    wanted = (npc.id, action.location, day, action.when_time)
-    for other in state.gatherings.values():
-        if (other.host, other.location, other.day, other.time_of_day) == wanted:
-            return "duplicate_gathering"
-    return None
-
-
 _CHECKS: dict[str, Callable[[WorldState, NpcState, Action], str | None]] = {
     "continue": _check_continue,
     "go_to": _check_go_to,
-    "talk_to": _check_target,
-    "work": _check_work,
-    "rest": _check_duration,
-    "propose_gathering": _check_gathering,
-    "confront": _check_confront,
+    "talk_to": _check_talk_to,
+    "do_task": _check_do_task,
 }
 
 
 def legal_actions(state: WorldState, npc: NpcState) -> list[Action]:
-    """All legal actions, as templates: details such as durations are left open."""
-    others = [other.id for other in state.at(npc.location, exclude=(npc.id,))]
-    neighbors = state.graph.neighbors(npc.location)
-    actions = [Action(type="continue")] if npc.activity is not None else []
-    actions += [Action(type="go_to", location=place) for place in neighbors]
-    actions += [Action(type="talk_to", target=other) for other in others]
-    actions += [Action(type="confront", target=other) for other in others]
-    if npc.location == npc.role.workplace:
-        actions.append(Action(type="work"))
-    actions += [Action(type="propose_gathering"), Action(type="rest")]
+    """All legal actions, as templates: topics, tasks and durations are left open."""
+    resume = Action(type="continue")
+    actions = [resume] if check(state, npc, resume) is None else []
+    for place in state.graph.neighbors(npc.location):
+        actions.append(Action(type="go_to", location=place))
+    for other in state.at(npc.location, exclude=(npc.id,)):
+        actions.append(Action(type="talk_to", target=other.id))
+    actions.append(Action(type="do_task"))
     return actions
-
-
-def execute(state: WorldState, npc: NpcState, action: Action) -> Effect:
-    """Apply an already validated action to the world.
-
-    Conversations and gatherings have their own modules, and `continue` changes nothing.
-    """
-    here = npc.location
-    if action.type == "go_to":
-        npc.location = action.location
-        origin, goal = state.location_name(here), state.location_name(action.location)
-        return Effect(
-            f"I went from {origin} to {goal}.",
-            [
-                (here, f"{npc.name} left for {goal}."),
-                (npc.location, f"{npc.name} arrived from {origin}."),
-            ],
-        )
-    if action.type == "work":
-        return Effect("I started to work.", [(here, f"{npc.name} is at work.")])
-    return Effect(f"I rested at {state.location_name(here)}.")
