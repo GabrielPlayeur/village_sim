@@ -1,67 +1,29 @@
-"""Models for the YAML content: world, characters and scenarios."""
+"""Models for the world, the scenarios and the resolved configuration of a run."""
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
+
+from village.models.base import Content
+from village.models.village import Character, Role, Village
 
 PromptStyle = Literal["full", "short"]
 
 
-class Content(BaseModel):
-    """Base for YAML models. A typo in a key must fail loudly, not be ignored."""
-
-    model_config = ConfigDict(extra="forbid")
-
-
 class Location(Content):
-    """One node of the village graph."""
+    """One node of the village graph. A house is named after who lives there."""
 
     id: str
     name: str
     description: str
-
-
-class Item(Content):
-    """A thing that can be owned. `location` is where it starts if nobody owns it."""
-
-    id: str
-    name: str
-    location: str | None = None
+    is_house: bool = False
 
 
 class World(Content):
-    """Locations, the undirected edges between them, and all items."""
+    """Locations, and the undirected edges between them."""
 
     locations: list[Location]
     edges: list[tuple[str, str]]
-    items: list[Item] = []
-
-
-class Relationship(Content):
-    """How a character feels about another one at the start of the run."""
-
-    affinity: int = Field(ge=-5, le=5)
-    note: str
-
-
-class Character(Content):
-    """A character card."""
-
-    id: str
-    name: str
-    role: str
-    traits: list[str]
-    speech_style: str
-    goals: list[str]
-    secret: str
-    facts: list[str] = []
-    relationships: dict[str, Relationship] = {}
-    home: str
-    workplace: str
-    work_description: str
-    start_location: str
-    inventory: list[str] = []
-    knowledge_limits: str
 
 
 class RetrievalSettings(Content):
@@ -101,7 +63,11 @@ class SimSettings(Content):
 
 
 class _Timed(Content):
-    """Common fields of god interventions."""
+    """Common fields of god interventions.
+
+    Scenario files point at people by slot ("guard", "villager_2"), and their texts may
+    use {slot} for a name. Loading a config replaces both with the actual people.
+    """
 
     day: int = Field(ge=1)
     tick_of_day: int = Field(ge=0)
@@ -131,31 +97,19 @@ class WorldEvent(_Timed):
     description: str
     location: str | None = None
     witnesses: list[str] = []  # told in any case, even if they are elsewhere
-    add_items: list[str] = []
-    remove_items: list[str] = []
 
 
-class Give(_Timed):
-    """Put an item in one NPC's hands."""
-
-    kind: Literal["give"]
-    target: str
-    item: str
-
-
-Intervention = Annotated[
-    Whisper | Inspire | WorldEvent | Give, Field(discriminator="kind")
-]
+Intervention = Annotated[Whisper | Inspire | WorldEvent, Field(discriminator="kind")]
 
 
 class Scenario(Content):
-    """One run to simulate."""
+    """One run to simulate, with any village."""
 
     name: str
     description: str = ""
     seed: int = 0
     days: int = Field(default=5, ge=1)
-    cast: list[str]
+    village: str | None = None  # default village file, relative to the config folder
     interventions: list[Intervention] = []
     settings: SimSettings = SimSettings()
 
@@ -170,5 +124,7 @@ class ResolvedConfig(Content):
     """Everything needed to reproduce a run; copied into the run folder."""
 
     world: World
-    characters: list[Character]
+    roles: list[Role]
+    village: Village
+    characters: list[Character]  # in slot order
     scenario: Scenario

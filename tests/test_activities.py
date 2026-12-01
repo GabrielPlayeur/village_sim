@@ -21,10 +21,10 @@ def test_npc_keeps_working_without_calls_until_the_end(sim):
 
 def _greta_visits_mara(sim, affinity):
     """Greta reaches the inn at tick 0, while Mara starts a long shift."""
-    sim.state.npcs["greta"].location = "square"
+    sim.state.npcs["greta"].location = "farm"
     sim.state.npcs["mara"].opinions["greta"] = Opinion(affinity=affinity, note="")
     sim.controller.actions["mara"] = [_work(8)]
-    sim.controller.actions["greta"] = [Action(type="go_to", location="inn")]
+    sim.controller.actions["greta"] = [Action(type="go_to", location="tavern")]
 
 
 @pytest.mark.parametrize("affinity, interrupted", [(3, True), (-3, True), (2, False)])
@@ -56,9 +56,9 @@ def test_arrival_trigger_is_recorded_everywhere(sim):
 
 
 def test_departures_trigger_nothing(sim):
-    sim.state.npcs["greta"].location = "inn"
+    sim.state.npcs["greta"].location = "tavern"
     sim.controller.actions["mara"] = [_work(8)]
-    sim.controller.actions["greta"] = [Action(type="go_to", location="square")]
+    sim.controller.actions["greta"] = [Action(type="go_to", location="farm")]
     run_ticks(sim, 2)
     assert "mara" not in sim.controller.who_decided(1)
 
@@ -69,10 +69,10 @@ def test_arrival_cooldown(sim):
     go = lambda place: Action(type="go_to", location=place)
     # Arrives at ticks 0, 2 and 4: seen by Mara at ticks 1, 3 and 5.
     sim.controller.actions["greta"] += [
-        go("square"),
-        go("inn"),
-        go("square"),
-        go("inn"),
+        go("farm"),
+        go("tavern"),
+        go("farm"),
+        go("tavern"),
     ]
     run_ticks(sim, 6)
     ticks = [c.clock.tick for c in sim.controller.decide_calls if c.card.id == "mara"]
@@ -93,7 +93,7 @@ def test_important_memory_interrupts_despite_cooldown(sim):
 
 
 def test_illegal_action_becomes_rest(sim):
-    sim.controller.actions["mara"] = [Action(type="go_to", location="forge")]
+    sim.controller.actions["mara"] = [Action(type="go_to", location="tavern")]
     run_ticks(sim, 1)
     payload = next(e for e in events_of(sim, "action") if e.actors == ["mara"]).payload
     assert payload["outcome"] == "illegal"
@@ -104,7 +104,7 @@ def test_illegal_action_becomes_rest(sim):
 def test_losing_a_race_is_a_conflict_and_keeps_the_activity(sim):
     """Both want the same partner; only one can have them."""
     for npc in ("mara", "tom", "greta"):
-        sim.state.npcs[npc].location = "inn"
+        sim.state.npcs[npc].location = "tavern"
     sim.controller.actions["mara"] = [_work(8), Action(type="talk_to", target="greta")]
     run_ticks(sim, 1)
     remember(sim, sim.state.npcs["mara"], "observation", "News!", "x", importance=9)
@@ -125,13 +125,13 @@ def test_losing_a_race_is_a_conflict_and_keeps_the_activity(sim):
 
 def test_illegal_attempts_are_not_remembered(sim):
     """Remembering them would help weak models and blur the legality metric."""
-    sim.controller.actions["mara"] = [Action(type="go_to", location="forge")]
+    sim.controller.actions["mara"] = [Action(type="go_to", location="tavern")]
     run_ticks(sim, 1)
     assert sim.state.npcs["mara"].memories.entries == []
 
 
 def test_mutual_talk_gives_one_conversation(sim):
-    sim.state.npcs["tom"].location = "inn"
+    sim.state.npcs["tom"].location = "tavern"
     sim.controller.actions["mara"] = [Action(type="talk_to", target="tom")]
     sim.controller.actions["tom"] = [Action(type="talk_to", target="mara")]
     run_ticks(sim, 1)
@@ -145,15 +145,15 @@ def test_mutual_talk_gives_one_conversation(sim):
 
 
 def test_night_walk_home_and_sleep_without_calls(sim):
-    sim.state.npcs["mara"].location = "guard_post"  # three edges away from home
+    sim.state.npcs["mara"].location = "guard_post"
     sim.controller.actions = {}
     sim.tick = 18
     run_ticks(sim, 6)
     assert sim.controller.decide_calls == []
-    assert sim.state.npcs["mara"].location == "inn"
+    assert sim.state.npcs["mara"].location == "tavern"
     assert all(npc.is_asleep for npc in sim.state.npcs.values())
     run_ticks(sim, 1)
-    assert len(sim.controller.who_decided(24)) == 4
+    assert len(sim.controller.who_decided(24)) == 8
 
 
 def test_night_news_waits_until_dawn(sim):

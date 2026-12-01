@@ -49,7 +49,7 @@ def _answer(request: LLMRequest) -> str:
 
 
 def _decide(context: DecideContext, rng: random.Random) -> str:
-    # Choosing the type first keeps frequent templates (gifts) from dominating.
+    # Choosing the type first keeps types with many templates from dominating.
     kinds = sorted({action.type for action in context.legal_actions})
     # Always legal, so without this the village would drown in gatherings.
     weights = [_RARE if kind in _RARE_ACTIONS else 1 for kind in kinds]

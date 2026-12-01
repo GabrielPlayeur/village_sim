@@ -4,7 +4,7 @@ import asyncio
 import json
 
 import pytest
-from conftest import SMOKE
+from conftest import SMOKE, TEST_VILLAGE
 
 from village.agents.prompts import render
 from village.config import load_config
@@ -17,7 +17,7 @@ from village.sim.engine import run_simulation
 
 
 def _run(root, seed=1, style="full"):
-    config = load_config(SMOKE)
+    config = load_config(SMOKE, TEST_VILLAGE)
     config.scenario.seed = seed
     config.scenario.settings.prompt_style = style
     run_dir = create_run_dir(root, config, "mock")

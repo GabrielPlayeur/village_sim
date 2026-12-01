@@ -52,14 +52,6 @@ def _check_target(state: WorldState, npc: NpcState, action: Action) -> str | Non
     return None
 
 
-def _check_give_item(state: WorldState, npc: NpcState, action: Action) -> str | None:
-    if action.item is None:
-        return "missing_item"
-    if action.item not in npc.inventory:
-        return "item_not_owned"
-    return _check_target(state, npc, action)
-
-
 def _check_duration(state: WorldState, npc: NpcState, action: Action) -> str | None:
     if action.duration is None:
         return "missing_duration"
@@ -69,7 +61,7 @@ def _check_duration(state: WorldState, npc: NpcState, action: Action) -> str | N
 
 
 def _check_work(state: WorldState, npc: NpcState, action: Action) -> str | None:
-    if npc.location != npc.card.workplace:
+    if npc.location != npc.role.workplace:
         return "not_at_workplace"
     return _check_duration(state, npc, action)
 
@@ -106,7 +98,6 @@ _CHECKS: dict[str, Callable[[WorldState, NpcState, Action], str | None]] = {
     "go_to": _check_go_to,
     "talk_to": _check_target,
     "work": _check_work,
-    "give_item": _check_give_item,
     "rest": _check_duration,
     "propose_gathering": _check_gathering,
     "confront": _check_confront,
@@ -121,13 +112,8 @@ def legal_actions(state: WorldState, npc: NpcState) -> list[Action]:
     actions += [Action(type="go_to", location=place) for place in neighbors]
     actions += [Action(type="talk_to", target=other) for other in others]
     actions += [Action(type="confront", target=other) for other in others]
-    if npc.location == npc.card.workplace:
+    if npc.location == npc.role.workplace:
         actions.append(Action(type="work"))
-    actions += [
-        Action(type="give_item", item=item, target=other)
-        for item in npc.inventory
-        for other in others
-    ]
     actions += [Action(type="propose_gathering"), Action(type="rest")]
     return actions
 
@@ -148,16 +134,6 @@ def execute(state: WorldState, npc: NpcState, action: Action) -> Effect:
                 (npc.location, f"{npc.name} arrived from {origin}."),
             ],
         )
-    if action.type == "give_item":
-        target = state.npcs[action.target]
-        npc.inventory.remove(action.item)
-        target.inventory.append(action.item)
-        item = state.item_name(action.item)
-        text = f"{npc.name} gave {item} to {target.name}."
-        return Effect(f"I gave {item} to {target.name}.", [(here, text)])
     if action.type == "work":
-        task = npc.card.work_description
-        return Effect(
-            f"I started to work: {task}.", [(here, f"{npc.name} is at work: {task}.")]
-        )
+        return Effect("I started to work.", [(here, f"{npc.name} is at work.")])
     return Effect(f"I rested at {state.location_name(here)}.")

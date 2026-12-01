@@ -21,7 +21,6 @@ Actions:
 - go_to: walk to a neighboring place (set location)
 - talk_to: start a conversation with someone here (set target)
 - work: do your job, only at your workplace (set duration, 1-8 hours)
-- give_item: give something you own to someone here (set item and target)
 - rest: take a break (set duration, 1-8 hours)
 - propose_gathering: plan to host a gathering, then tell people about it (set location, \
 when_day: 0 today, 1 tomorrow, 2 the day after, when_time: morning, afternoon or evening, \
@@ -32,21 +31,23 @@ Your plan is a guide: you may deviate from it.
 Use the ids in parentheses. Set the fields you do not need to null."""
 
 _RULES_SHORT = """\
-Choose your next action: continue, go_to, talk_to, work, give_item, rest,
+Choose your next action: continue, go_to, talk_to, work, rest,
 propose_gathering or confront.
 Use the ids in parentheses, null for unused fields."""
 
 _FORMAT = """\
 Answer with JSON only:
 {"reason": "<max 20 words>", "action": {"type": "...", "target": null, \
-"location": null, "item": null, "duration": null, "intention_id": null, \
+"location": null, "duration": null, "intention_id": null, \
 "when_day": null, "when_time": null, "purpose": null}}"""
 
 
 def render_decide(context: DecideContext, style: PromptStyle) -> tuple[str, str]:
     """System and user text of a decide call."""
     rules = _RULES_FULL if style == "full" else _RULES_SHORT
-    system = "\n\n".join([card_section(context.card, style), rules, _FORMAT])
+    system = "\n\n".join(
+        [card_section(context.card, context.role, style), rules, _FORMAT]
+    )
     parts = [
         _situation(context),
         people_section(context.present),
@@ -62,15 +63,14 @@ def render_decide(context: DecideContext, style: PromptStyle) -> tuple[str, str]
 
 
 def _situation(context: DecideContext) -> str:
+    work = named(context.workplace) if context.workplace else "none"
     return "\n".join(
         [
             clock_line(context.clock),
             f"You are at {named(context.location)}. {context.location_description}",
             f"Neighboring places: {named_list(context.neighbors)}",
             f"All places: {named_list(context.places)}",
-            f"Your workplace: {named(context.workplace)}",
-            f"You carry: {named_list(context.inventory)}",
-            f"Lying here: {named_list(context.items_here)}",
+            f"Your workplace: {work}. You sleep at: {named(context.home)}.",
         ]
     )
 

@@ -32,7 +32,9 @@ Answer with JSON only:
 def render_speak(context: SpeakContext, style: PromptStyle) -> tuple[str, str]:
     """System and user text of a speak call."""
     rules = _RULES_FULL if style == "full" else _RULES_SHORT
-    system = "\n\n".join([card_section(context.card, style), rules, _FORMAT])
+    system = "\n\n".join(
+        [card_section(context.card, context.role, style), rules, _FORMAT]
+    )
     user = "\n\n".join(
         [
             f"{clock_line(context.clock)} You are at {named(context.location)}.",

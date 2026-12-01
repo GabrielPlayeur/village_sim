@@ -1,28 +1,32 @@
 """Text blocks shared by several prompts."""
 
-from village.models.content import Character, PromptStyle
+from village.models.content import PromptStyle
 from village.models.contexts import ClockView, GatheringView, Named, PersonView
 from village.models.memory import MemoryEntry
 from village.models.social import Intention
+from village.models.village import Character, Role
 
 
-def card_section(card: Character, style: PromptStyle) -> str:
+def card_section(card: Character, role: Role, style: PromptStyle) -> str:
     """Who the NPC is. The short style keeps one line."""
+    traits = ", ".join(card.traits)
     if style == "short":
+        secret = f" Secret: {card.secret}" if card.secret else ""
         return (
-            f"You are {card.name}, {card.role}. {', '.join(card.traits)}. "
-            f"Goal: {card.goals[0]}. Secret: {card.secret}"
+            f"You are {card.name}, {card.age}, {role.name}. {traits}. "
+            f"Goal: {card.goals[0]}.{secret}"
         )
     lines = [
-        f"You are {card.name}, {card.role} in a small medieval village.",
-        f"Personality: {', '.join(card.traits)}.",
+        f"You are {card.name}, {card.age}, {role.name} in a small medieval village.",
+        role.description,
+        f"Your story: {card.backstory}",
+        f"Personality: {traits}.",
         f"How you speak: {card.speech_style}",
         "Your goals:",
         *[f"- {goal}" for goal in card.goals],
-        f"Your secret: {card.secret}",
     ]
-    if card.facts:
-        lines += ["Facts you know:", *[f"- {fact}" for fact in card.facts]]
+    if card.secret:
+        lines.append(f"Your secret: {card.secret}")
     lines.append(f"What you cannot know: {card.knowledge_limits}")
     return "\n".join(lines)
 

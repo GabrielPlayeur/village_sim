@@ -1,13 +1,14 @@
 """Clock, graph and action validation."""
 
 import pytest
+from conftest import run_ticks
 from pydantic import ValidationError
 
 from village.config import check_config
 from village.models.activity import Activity
 from village.models.content import SimSettings
 from village.models.llm_io import Action
-from village.world.actions import check, execute, legal_actions
+from village.world.actions import check, legal_actions
 from village.world.clock import Clock
 
 
@@ -30,14 +31,33 @@ def test_ticks_per_day_must_split_in_four():
         SimSettings(ticks_per_day=10)
 
 
-def test_next_step_follows_shortest_path(sim):
-    assert sim.state.graph.next_step("inn", "inn") is None
-    assert sim.state.graph.next_step("inn", "square") == "square"
-    assert sim.state.graph.next_step("inn", "guard_post") == "square"
+def test_next_step_goes_through_the_tavern(sim):
+    graph = sim.state.graph
+    assert graph.next_step("tavern", "tavern") is None
+    assert graph.next_step("tavern", "farm") == "farm"
+    assert graph.next_step("farm", "house_1") == "tavern"
+
+
+def test_the_map_is_a_star(sim):
+    leaves = [loc.id for loc in sim.state.world.locations if loc.id != "tavern"]
+    assert sim.state.graph.neighbors("tavern") == sorted(leaves)
+    for leaf in leaves:
+        assert sim.state.graph.neighbors(leaf) == ["tavern"]
+
+
+def test_moving_between_two_leaves_takes_two_ticks(sim):
+    sim.controller.actions["tom"] = [
+        Action(type="go_to", location="tavern"),
+        Action(type="go_to", location="farm"),
+    ]
+    run_ticks(sim, 1)
+    assert sim.state.npcs["tom"].location == "tavern"
+    run_ticks(sim, 1)
+    assert sim.state.npcs["tom"].location == "farm"
 
 
 def test_unknown_ids_in_config_are_rejected(config):
-    config.characters[0].home = "castle"
+    config.world.edges.append(("tavern", "castle"))
     with pytest.raises(ValueError, match="castle"):
         check_config(config)
 
@@ -45,7 +65,7 @@ def test_unknown_ids_in_config_are_rejected(config):
 def _gathering(**changes):
     fields = {
         "type": "propose_gathering",
-        "location": "well",
+        "location": "house_3",
         "when_day": 1,
         "when_time": "evening",
         "purpose": "a feast",
@@ -57,10 +77,9 @@ def _gathering(**changes):
     "action, reason",
     [
         (Action(type="continue"), "nothing_to_continue"),
-        (Action(type="go_to", location="square"), None),
+        (Action(type="go_to", location="farm"), None),
         (Action(type="go_to"), "missing_location"),
-        (Action(type="go_to", location="forge"), "not_adjacent"),
-        (Action(type="go_to", location="inn"), "not_adjacent"),
+        (Action(type="go_to", location="tavern"), "not_adjacent"),
         (Action(type="go_to", location="moon"), "not_adjacent"),
         (Action(type="talk_to", target="tom"), None),
         (Action(type="talk_to"), "missing_target"),
@@ -73,10 +92,6 @@ def _gathering(**changes):
         (Action(type="rest", duration=1), None),
         (Action(type="rest"), "missing_duration"),
         (Action(type="rest", duration=0), "bad_duration"),
-        (Action(type="give_item", item="ale_cask", target="tom"), None),
-        (Action(type="give_item", target="tom"), "missing_item"),
-        (Action(type="give_item", item="silver_ring", target="tom"), "item_not_owned"),
-        (Action(type="give_item", item="ale_cask", target="greta"), "target_not_here"),
         (Action(type="confront", target="tom", purpose="the price"), None),
         (Action(type="confront", target="tom"), "missing_purpose"),
         (Action(type="confront", purpose="x"), "missing_target"),
@@ -93,25 +108,35 @@ def _gathering(**changes):
     ],
 )
 def test_action_validation(sim, action, reason):
-    sim.state.npcs["tom"].location = "inn"
+    sim.state.npcs["tom"].location = "tavern"
     assert check(sim.state, sim.state.npcs["mara"], action) == reason
 
 
 def test_work_needs_the_workplace(sim):
     mara = sim.state.npcs["mara"]
-    mara.location = "square"
+    mara.location = "farm"
     action = Action(type="work", duration=2)
     assert check(sim.state, mara, action) == "not_at_workplace"
 
 
+def test_people_without_a_workplace_cannot_work(sim):
+    action = Action(type="work", duration=2)
+    assert check(sim.state, sim.state.npcs["tom"], action) == "not_at_workplace"
+
+
+def test_leaves_are_not_adjacent(sim):
+    action = Action(type="go_to", location="house_2")
+    assert check(sim.state, sim.state.npcs["tom"], action) == "not_adjacent"
+
+
 def test_continue_is_legal_only_with_a_running_activity(sim):
     mara = sim.state.npcs["mara"]
-    mara.activity = Activity(type="work", location="inn", start_tick=0, duration=4)
+    mara.activity = Activity(type="work", location="tavern", start_tick=0, duration=4)
     assert check(sim.state, mara, Action(type="continue")) is None
 
 
 def test_every_listed_legal_action_passes_validation(sim):
-    sim.state.npcs["tom"].location = "inn"
+    sim.state.npcs["tom"].location = "tavern"
     mara = sim.state.npcs["mara"]
     for action in legal_actions(sim.state, mara):
         if action.type in ("work", "rest"):
@@ -121,11 +146,3 @@ def test_every_listed_legal_action_passes_validation(sim):
         if action.type == "propose_gathering":
             action = _gathering()
         assert check(sim.state, mara, action) is None
-
-
-def test_give_item_moves_the_item(sim):
-    sim.state.npcs["tom"].location = "inn"
-    mara = sim.state.npcs["mara"]
-    execute(sim.state, mara, Action(type="give_item", item="ale_cask", target="tom"))
-    assert mara.inventory == []
-    assert "ale_cask" in sim.state.npcs["tom"].inventory

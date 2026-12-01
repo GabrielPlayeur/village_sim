@@ -27,7 +27,7 @@ def _reflect(opinions=(), intentions=(), plan=()):
     )
 
 
-def _slot(period="morning", location="inn", **fields):
+def _slot(period="morning", location="tavern", **fields):
     return PlanItem(time_of_day=period, location=location, activity="chat", **fields)
 
 
@@ -53,7 +53,7 @@ def _dropped(sim):
 def test_one_reflection_per_npc_per_day(sim):
     run_ticks(sim, 48)
     calls = [(c.card.id, c.clock.day) for c in sim.controller.reflect_calls]
-    assert len(calls) == len(set(calls)) == 8
+    assert len(calls) == len(set(calls)) == 16
     assert {c.clock.tick for c in sim.controller.reflect_calls} == {18, 42}
 
 
@@ -102,7 +102,7 @@ def test_continued_intentions_keep_their_id_and_others_stop(sim):
         "int_mara_1_2": ("B", False),
         "int_mara_2_1": ("C", True),
     }
-    last = events_of(sim, "reflect")[-4:]
+    last = events_of(sim, "reflect")[-8:]
     dropped = next(e.payload["dropped"] for e in last if e.actors == ["mara"])
     assert dropped["unknown_continued_intention"] == 1
 
@@ -188,7 +188,7 @@ def test_plan_slot_triggers_a_decision(sim):
             start_tick=3,
             end_tick=6,
             time_of_day="morning",
-            location="forge",
+            location="house_2",
             activity="visit Greta",
         )
     ]
@@ -199,7 +199,7 @@ def test_plan_slot_triggers_a_decision(sim):
     assert [t.type for t in context.triggers] == ["plan_slot"]
     for style in ("full", "short"):
         text = render("decide", context, style)[1].content
-        assert "To reach the forge (forge), go to the village square (square)" in text
+        assert "To reach Greta's house (house_2), go to Greta's house (house_2)" in text
 
 
 def test_arrival_is_relevant_through_intentions_and_plan(sim):
@@ -217,7 +217,7 @@ def test_arrival_is_relevant_through_intentions_and_plan(sim):
             start_tick=0,
             end_tick=6,
             time_of_day="morning",
-            location="inn",
+            location="tavern",
             activity="drink",
             with_npc="tom",
         )
@@ -267,7 +267,7 @@ def test_opinions_and_intentions_reach_the_prompts(sim):
 def test_reflect_parsing_uses_the_with_key(key):
     raw = (
         '{"opinions": [], "intentions": [], "plan": [{"time_of_day": "evening", '
-        f'"location": "inn", "activity": "drink", "{key}": "tom"}}]}}'
+        f'"location": "tavern", "activity": "drink", "{key}": "tom"}}]}}'
     )
     output, error = parse_output("reflect", raw)
     assert error is None

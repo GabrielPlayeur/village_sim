@@ -2,10 +2,10 @@ name: inspire_party
 description: One character is inspired to throw a party. Who hears about it, and who comes?
 seed: 1
 days: 5
-cast: [mara, aldric, tom, greta, osric, lena, bram, finn]
+village: villages/default.yaml
 interventions:
   - kind: inspire
     day: 1
     tick_of_day: 2
-    target: mara
-    desire: "You want to throw a birthday party for Tom at the inn on the evening of day 3."
+    target: tavern_keeper
+    desire: "You want to throw a birthday party for {villager_1} at the tavern on the evening of day 3."

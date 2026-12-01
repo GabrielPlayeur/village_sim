@@ -3,7 +3,7 @@
 import asyncio
 import json
 
-from conftest import SMOKE
+from conftest import SMOKE, TEST_VILLAGE
 
 from village.config import load_config
 from village.llm.mock import MockLLM
@@ -75,7 +75,7 @@ def test_intention_metrics():
                 _intention("i4", text="more"),
             ],
         ),
-        _tick(24, a="inn"),
+        _tick(24, a="tavern"),
         _action(24, "i1"),
         _action(24, "i2", type="continue"),
         _action(24, "i3", outcome="conflict"),
@@ -93,8 +93,8 @@ def test_plan_metrics_need_half_of_the_slot():
     def slot(start, end, place):
         return {"start_tick": start, "end_tick": end, "location": place}
 
-    plan = [slot(24, 28, "inn"), slot(28, 32, "inn"), slot(48, 52, "inn")]
-    places = {25: "inn", 26: "inn", 29: "inn"}
+    plan = [slot(24, 28, "tavern"), slot(28, 32, "tavern"), slot(48, 52, "tavern")]
+    places = {25: "tavern", 26: "tavern", 29: "tavern"}
     events = _events(
         _reflect(18, plan=plan),
         *[_tick(t, a=places.get(t, "well")) for t in range(24, 33)],
@@ -153,7 +153,7 @@ def test_rumor_metrics():
 
 
 def test_summary_contains_every_metric(tmp_path):
-    config = load_config(SMOKE)
+    config = load_config(SMOKE, TEST_VILLAGE)
     run_dir = create_run_dir(tmp_path, config, "mock")
     clients = dict.fromkeys(TASKS, MockLLM())
     asyncio.run(run_simulation(config, clients, run_dir))
@@ -179,7 +179,7 @@ def test_summary_contains_every_metric(tmp_path):
 
 def test_no_seed_means_no_seeded_or_exposed_outcome(tmp_path):
     """Ground truth for the three buckets: without a god, everything is emergent."""
-    config = load_config(SMOKE)
+    config = load_config(SMOKE, TEST_VILLAGE)
     config.scenario.interventions = []
     run_dir = create_run_dir(tmp_path, config, "mock")
     clients = dict.fromkeys(TASKS, MockLLM())

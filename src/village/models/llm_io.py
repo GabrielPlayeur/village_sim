@@ -11,7 +11,6 @@ ActionType = Literal[
     "go_to",
     "talk_to",
     "work",
-    "give_item",
     "rest",
     "propose_gathering",
     "confront",
@@ -27,7 +26,6 @@ class Action(BaseModel):
     type: ActionType
     target: str | None = None
     location: str | None = None
-    item: str | None = None
     duration: int | None = None
     intention_id: str | None = None
     when_day: int | None = None  # 0 = today

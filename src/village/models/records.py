@@ -30,7 +30,6 @@ EventType = Literal[
     "god_whisper",
     "god_inspire",
     "god_event",
-    "god_give",
     "reflect",
     "sleep_started",
     "run_ended",
@@ -81,7 +80,6 @@ class NpcSnapshot(BaseModel):
     """Full state of one NPC."""
 
     location: str
-    inventory: list[str]
     activity: Activity | None
     memories: list[MemoryEntry]
     opinions: dict[str, Opinion]
@@ -97,4 +95,3 @@ class Snapshot(BaseModel):
     time_of_day: str
     npcs: dict[str, NpcSnapshot]
     gatherings: list[Gathering]
-    location_items: dict[str, list[str]]

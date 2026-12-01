@@ -43,7 +43,6 @@ def write_snapshot(run_dir: Path, state: WorldState) -> None:
         npcs={
             npc.id: NpcSnapshot(
                 location=npc.location,
-                inventory=npc.inventory,
                 activity=npc.activity,
                 memories=npc.memories.entries,
                 opinions=npc.opinions,
@@ -53,7 +52,6 @@ def write_snapshot(run_dir: Path, state: WorldState) -> None:
             for npc in state.npcs.values()
         },
         gatherings=list(state.gatherings.values()),
-        location_items=state.location_items,
     )
     path = run_dir / "snapshots" / f"tick_{tick:05d}.json"
     path.write_text(snapshot.model_dump_json(indent=2), encoding="utf-8")

@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from conftest import SMOKE
+from conftest import SMOKE, TEST_VILLAGE
 
 from village.models.records import CallRecord
 from village.run import main as run_main
@@ -28,7 +28,17 @@ compare_runs = _load("compare_runs")
 
 def _run(root, *options):
     before = set(root.iterdir())
-    run_main(["--scenario", str(SMOKE), "--runs-dir", str(root), *options])
+    run_main(
+        [
+            "--scenario",
+            str(SMOKE),
+            "--village",
+            str(TEST_VILLAGE),
+            "--runs-dir",
+            str(root),
+            *options,
+        ]
+    )
     (run_dir,) = set(root.iterdir()) - before
     return run_dir
 

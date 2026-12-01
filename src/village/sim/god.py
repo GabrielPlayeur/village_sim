@@ -1,17 +1,15 @@
 """Apply the god interventions of a scenario. Each one is a seed."""
 
 from village.agents.reflection import new_intention
-from village.models.content import Give, Inspire, Intervention, Whisper, WorldEvent
+from village.models.content import Inspire, Intervention, Whisper, WorldEvent
 from village.models.provenance import Provenance
 from village.sim.perception import remember
 from village.sim.simulation import Simulation
-from village.world.state import WorldState
 
 STRANGER = "a stranger"
 GOD = "god"
 WHISPER_IMPORTANCE = 9
 EVENT_IMPORTANCE = 8
-GIFT_IMPORTANCE = 7
 
 
 def apply_interventions(sim: Simulation) -> None:
@@ -31,8 +29,6 @@ def _apply(sim: Simulation, intervention: Intervention) -> None:
             _inspire(sim, intervention)
         case WorldEvent():
             _event(sim, intervention)
-        case Give():
-            _give(sim, intervention)
 
 
 def _whisper(sim: Simulation, whisper: Whisper) -> None:
@@ -95,10 +91,6 @@ def _inspire(sim: Simulation, inspire: Inspire) -> None:
 
 
 def _event(sim: Simulation, event: WorldEvent) -> None:
-    for item in event.remove_items + event.add_items:
-        _take_away(sim.state, item)
-    for item in event.add_items:
-        sim.state.location_items[event.location].append(item)
     witnesses = [
         npc
         for npc in sim.state.npcs.values()
@@ -113,8 +105,6 @@ def _event(sim: Simulation, event: WorldEvent) -> None:
         seed_id=event.seed_id,
         location=event.location,
         description=event.description,
-        add_items=event.add_items,
-        remove_items=event.remove_items,
     )
     for npc in witnesses:
         remember(
@@ -126,31 +116,3 @@ def _event(sim: Simulation, event: WorldEvent) -> None:
             EVENT_IMPORTANCE,
             seed_ids=[event.seed_id],
         )
-
-
-def _give(sim: Simulation, give: Give) -> None:
-    target = sim.state.npcs[give.target]
-    _take_away(sim.state, give.item)
-    target.inventory.append(give.item)
-    sim.events.emit(
-        sim.tick, "god_give", [target.id], seed_id=give.seed_id, item=give.item
-    )
-    remember(
-        sim,
-        target,
-        "observation",
-        f"I found {sim.state.item_name(give.item)} among my things.",
-        GOD,
-        GIFT_IMPORTANCE,
-        seed_ids=[give.seed_id],
-    )
-
-
-def _take_away(state: WorldState, item: str) -> None:
-    """An item exists in one place at most: remove it wherever it is."""
-    for holder in [npc.inventory for npc in state.npcs.values()]:
-        if item in holder:
-            holder.remove(item)
-    for items in state.location_items.values():
-        if item in items:
-            items.remove(item)

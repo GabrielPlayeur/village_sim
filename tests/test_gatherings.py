@@ -15,11 +15,11 @@ AFTERNOON = 6
 @pytest.fixture
 def planned(sim):
     """Mara plans a feast at the inn for the same afternoon, then tells Tom."""
-    sim.state.npcs["tom"].location = "inn"
+    sim.state.npcs["tom"].location = "tavern"
     sim.controller.actions["mara"] = [
         Action(
             type="propose_gathering",
-            location="inn",
+            location="tavern",
             when_day=0,
             when_time="afternoon",
             purpose="a feast",
@@ -59,7 +59,7 @@ def test_attendance(planned):
     """Mara and Tom attend, Greta passes by, Aldric never comes."""
     planned.state.gatherings["gath_1"].known_by.append("aldric")
     run_ticks(planned, AFTERNOON - planned.tick)
-    planned.state.npcs["greta"].location = "inn"
+    planned.state.npcs["greta"].location = "tavern"
     run_ticks(planned, 7)
     ended = events_of(planned, "gathering_ended")[0].payload
     attendees = {a["npc"]: a for a in ended["attendees"]}
@@ -100,7 +100,7 @@ def test_evening_gathering_is_remembered_by_the_same_night(sim):
     sim.controller.actions["mara"] = [
         Action(
             type="propose_gathering",
-            location="inn",
+            location="tavern",
             when_day=1,
             when_time="evening",
             purpose="songs",
@@ -120,7 +120,7 @@ def test_duplicate_gathering_is_illegal(planned):
     planned.controller.actions["mara"] = [
         Action(
             type="propose_gathering",
-            location="inn",
+            location="tavern",
             when_day=0,
             when_time="afternoon",
             purpose="again",
@@ -139,13 +139,13 @@ def test_arrival_is_relevant_when_a_gathering_is_involved(planned):
     gathering.known_by.append("aldric")
     assert is_relevant_arrival(planned, aldric, "mara")  # the host
     assert not is_relevant_arrival(planned, aldric, "tom")
-    gathering.status, aldric.location = "ongoing", "inn"
+    gathering.status, aldric.location = "ongoing", "tavern"
     assert is_relevant_arrival(planned, aldric, "tom")
 
 
 def test_confrontation(sim):
     for npc in ("tom", "greta", "aldric"):
-        sim.state.npcs[npc].location = "inn"
+        sim.state.npcs[npc].location = "tavern"
     sim.controller.actions["greta"] = [
         Action(type="confront", target="tom", purpose="the cheap iron")
     ]
@@ -156,7 +156,7 @@ def test_confrontation(sim):
     assert started["is_confrontation"] is True
     payload = events_of(sim, "confront_start")[0].payload
     assert payload["topic"] == "the cheap iron"
-    assert payload["witnesses"] == ["mara", "aldric"]
+    assert payload["witnesses"] == ["aldric", "mara"]
     assert sim.controller.speak_calls[0].is_confrontation
     for style in ("full", "short"):
         text = render("speak", sim.controller.speak_calls[1], style)[1].content

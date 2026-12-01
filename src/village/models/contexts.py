@@ -7,10 +7,10 @@ another style without re-running the simulation.
 from pydantic import BaseModel
 
 from village.models.activity import Activity, Trigger
-from village.models.content import Character
 from village.models.llm_io import Action
 from village.models.memory import MemoryEntry
 from village.models.social import Intention, PlanSlot
+from village.models.village import Character, Role
 
 
 class ClockView(BaseModel):
@@ -75,14 +75,14 @@ class DecideContext(BaseModel):
 
     clock: ClockView
     card: Character
+    role: Role
     location: Named
     location_description: str
     neighbors: list[Named]
-    workplace: Named
+    workplace: Named | None
+    home: Named
     places: list[Named]
     present: list[PersonView]
-    inventory: list[Named]
-    items_here: list[Named]
     memories: list[MemoryEntry]
     activity: Activity | None
     activity_remaining: int
@@ -99,6 +99,7 @@ class SpeakContext(BaseModel):
 
     clock: ClockView
     card: Character
+    role: Role
     location: Named
     partner: PersonView
     transcript: list[Line]
@@ -116,6 +117,7 @@ class ReflectContext(BaseModel):
 
     clock: ClockView
     card: Character
+    role: Role
     memories: list[MemoryEntry]  # everything since the last reflection
     people: list[PersonView]
     intentions: list[Intention]

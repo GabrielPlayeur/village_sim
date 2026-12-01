@@ -182,14 +182,14 @@ def test_openai_client_turns_failures_into_error_responses(sim, tmp_path):
 def test_only_the_full_style_lists_legal_actions(sim):
     full = render("decide", _context(sim), "full")[1].content
     short = render("decide", _context(sim), "short")[1].content
-    assert "go_to(location=square)" in full
+    assert "go_to(location=farm)" in full
     assert "go_to(" not in short
     for text in (full, short):
-        assert "the village square (square)" in text
+        assert "the farm (farm)" in text
         assert "Your workplace" in text
 
 
 def test_short_style_keeps_present_people_with_opinions(sim):
-    sim.state.npcs["greta"].location = "inn"
+    sim.state.npcs["greta"].location = "tavern"
     short = render("decide", _context(sim), "short")[1].content
-    assert "Greta (greta), blacksmith: affinity +3" in short
+    assert "Greta (greta), villager: affinity +3" in short

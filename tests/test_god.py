@@ -4,7 +4,7 @@ import pytest
 from conftest import events_of, run_ticks, say
 
 from village.config import check_config
-from village.models.content import Give, Inspire, Scenario, Whisper, WorldEvent
+from village.models.content import Inspire, Scenario, Whisper, WorldEvent
 from village.models.llm_io import Action, IntentionUpdate, ReflectOutput
 from village.models.provenance import bucket_of
 
@@ -15,7 +15,6 @@ def _at_start(kind, **fields):
             Whisper: "whisper",
             Inspire: "inspire",
             WorldEvent: "event",
-            Give: "give",
         }[kind],
         day=1,
         tick_of_day=0,
@@ -40,7 +39,6 @@ def _talk(sim, *lines):
 def test_seeds_are_numbered_by_the_scenario():
     scenario = Scenario(
         name="x",
-        cast=["a"],
         interventions=[
             {
                 "kind": "inspire",
@@ -49,7 +47,7 @@ def test_seeds_are_numbered_by_the_scenario():
                 "target": "a",
                 "desire": "d",
             },
-            {"kind": "give", "day": 1, "tick_of_day": 0, "target": "a", "item": "i"},
+            {"kind": "event", "day": 1, "tick_of_day": 0, "description": "d"},
         ],
     )
     assert [i.seed_id for i in scenario.interventions] == ["seed_1", "seed_2"]
@@ -109,34 +107,22 @@ def test_unknown_mentions_are_dropped_and_counted(sim):
     assert payload["dropped"] == {"unknown_rumor": 1, "unknown_gathering": 1}
 
 
-def test_event_moves_items_and_reaches_absent_witnesses(sim):
+def test_event_reaches_people_there_and_absent_witnesses(sim):
     sim.config.scenario.interventions = [
         _at_start(
             WorldEvent,
-            location="well",
-            description="The ring is in the well!",
+            location="house_1",
+            description="The roof fell in!",
             witnesses=["greta"],
-            add_items=["silver_ring"],
         )
     ]
     run_ticks(sim, 1)
-    assert "silver_ring" in sim.state.location_items["well"]
-    assert "silver_ring" not in sim.state.npcs["tom"].inventory
-    contents = {
-        npc.id: [m.content for m in npc.memories.entries]
+    told = {
+        npc.id
         for npc in sim.state.npcs.values()
+        if "The roof fell in!" in [m.content for m in npc.memories.entries]
     }
-    assert "The ring is in the well!" in contents["greta"]
-    assert "The ring is in the well!" not in contents["mara"]
-
-
-def test_give_moves_the_item(sim):
-    sim.config.scenario.interventions = [
-        _at_start(Give, target="aldric", item="silver_ring")
-    ]
-    run_ticks(sim, 1)
-    assert "silver_ring" in sim.state.npcs["aldric"].inventory
-    assert "silver_ring" not in sim.state.npcs["tom"].inventory
+    assert told == {"tom", "greta"}
 
 
 @pytest.mark.parametrize(
@@ -156,7 +142,7 @@ def _inspire(sim):
 def _party(intention_id=None):
     return Action(
         type="propose_gathering",
-        location="inn",
+        location="tavern",
         when_day=0,
         when_time="evening",
         purpose="a party",
@@ -241,7 +227,7 @@ def test_only_the_initiator_of_a_seeded_talk_passes_the_seed_on(sim):
 def test_seed_passes_through_a_gathering_trigger(sim):
     """A guest who acts because a seeded gathering starts is part of the story."""
     _inspire(sim)
-    sim.state.npcs["tom"].location = "inn"
+    sim.state.npcs["tom"].location = "tavern"
     sim.controller.actions["mara"] = [_party("int_mara_1_1")]
     run_ticks(sim, 1)
     sim.state.gatherings["gath_1"].known_by.append("tom")
@@ -255,7 +241,7 @@ def test_seed_passes_through_a_gathering_trigger(sim):
 @pytest.mark.parametrize("cites, carried", [(True, ["seed_1"]), (False, [])])
 def test_routine_actions_carry_seeds_only_through_an_intention(sim, cites, carried):
     _inspire(sim)
-    sim.state.npcs["tom"].location = "inn"
+    sim.state.npcs["tom"].location = "tavern"
     intention = "int_mara_1_1" if cites else None
     sim.controller.actions["mara"] = [
         Action(type="work", duration=2, intention_id=intention)
@@ -272,15 +258,3 @@ def test_routine_actions_carry_seeds_only_through_an_intention(sim, cites, carri
         if m.content.startswith("Mara is at work")
     )
     assert own.seed_ids == seen.seed_ids == carried
-
-
-def test_a_gift_still_carries_the_seed_of_its_trigger(sim):
-    _inspire(sim)
-    sim.state.npcs["tom"].location = "inn"
-    sim.controller.actions["mara"] = [
-        Action(type="give_item", item="ale_cask", target="tom")
-    ]
-    run_ticks(sim, 1)
-    entries = sim.state.npcs["tom"].memories.entries
-    memory = next(m for m in entries if m.content.startswith("Mara gave"))
-    assert memory.seed_ids == ["seed_1"]

@@ -1,0 +1,30 @@
+# A hand-written village for the tests: Mara starts at the tavern, Tom and Greta in their
+# houses, Aldric at the guard post.
+seed: 0
+split: train
+residents:
+  - {slot: guard, character: aldric}
+  - {slot: farmer, character: edda}
+  - {slot: tavern_keeper, character: mara}
+  - {slot: baker, character: bram}
+  - {slot: apprentice, character: pip}
+  - {slot: villager_1, character: tom, house: house_1}
+  - {slot: villager_2, character: greta, house: house_2}
+  - {slot: villager_3, character: finn, house: house_3}
+relationships:
+  mara:
+    aldric: {affinity: -2, note: "Drinks for free and calls it protection."}
+    tom: {affinity: 2, note: "Good customer."}
+    greta: {affinity: 3, note: "Honest woman, and a dear friend."}
+  aldric:
+    mara: {affinity: 1, note: "Talks too much."}
+    tom: {affinity: 2, note: "Pays on time."}
+    greta: {affinity: -3, note: "Watches me like a hawk."}
+  tom:
+    mara: {affinity: 2, note: "A useful pair of ears."}
+    aldric: {affinity: 1, note: "He looks the other way."}
+    greta: {affinity: -4, note: "Stubborn and late with her debt."}
+  greta:
+    mara: {affinity: 3, note: "A true friend."}
+    aldric: {affinity: -3, note: "Crooked."}
+    tom: {affinity: -4, note: "A cheat."}

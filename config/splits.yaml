@@ -1,0 +1,3 @@
+# Kept aside for the test split: villages of the train split may not use any of it.
+held_out_characters: []
+held_out_scenarios: [missing_coin]

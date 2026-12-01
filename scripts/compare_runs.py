@@ -34,11 +34,14 @@ class Story:
 
 def load_story(run_dir: Path) -> Story:
     """Read a run folder."""
-    scenario = json.loads((run_dir / "config.json").read_text("utf-8"))["scenario"]
+    config = json.loads((run_dir / "config.json").read_text("utf-8"))
+    scenario = config["scenario"]
     with (run_dir / "events.jsonl").open(encoding="utf-8") as lines:
         events = [json.loads(line) for line in lines]
     gatherings, confrontations = set(), set()
-    intentions: dict[str, set[str]] = {npc: set() for npc in scenario["cast"]}
+    intentions: dict[str, set[str]] = {
+        card["id"]: set() for card in config["characters"]
+    }
     for event in events:
         payload = event["payload"]
         if event["type"] == "gathering_proposed":

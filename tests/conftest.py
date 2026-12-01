@@ -13,7 +13,9 @@ from village.sim.engine import run_tick
 from village.sim.simulation import Simulation
 from village.world.state import initial_state
 
-SMOKE = Path(__file__).parent.parent / "config" / "scenarios" / "smoke.yaml"
+CONFIG = Path(__file__).parent.parent / "config"
+SMOKE = CONFIG / "scenarios" / "smoke.yaml"
+TEST_VILLAGE = Path(__file__).parent / "village.yaml"
 
 
 class ScriptedController:
@@ -84,8 +86,8 @@ def events_of(sim: Simulation, type: str):
 
 @pytest.fixture
 def config():
-    """The smoke scenario without its god seeds: tests plant their own."""
-    loaded = load_config(SMOKE)
+    """The smoke scenario in the test village, without its god seeds."""
+    loaded = load_config(SMOKE, TEST_VILLAGE)
     loaded.scenario.interventions = []
     return loaded
 

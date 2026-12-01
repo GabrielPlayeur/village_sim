@@ -33,17 +33,18 @@ def decide_context(
     )
     here = next(loc for loc in state.world.locations if loc.id == npc.location)
     neighbors = state.graph.neighbors(npc.location)
+    workplace = npc.role.workplace
     return DecideContext(
         clock=_clock_view(state),
         card=npc.card,
+        role=npc.role,
         location=_location(state, npc.location),
         location_description=here.description,
         neighbors=[_location(state, loc) for loc in neighbors],
-        workplace=_location(state, npc.card.workplace),
+        workplace=workplace and _location(state, workplace),
+        home=_location(state, npc.home),
         places=[_location(state, loc.id) for loc in state.world.locations],
         present=present,
-        inventory=[_item(state, item) for item in npc.inventory],
-        items_here=[_item(state, item) for item in state.location_items[npc.location]],
         memories=_memories(state, settings, npc, query, npc.memories.entries),
         activity=npc.activity,
         activity_remaining=npc.activity.remaining(state.tick) if npc.activity else 0,
@@ -77,6 +78,7 @@ def speak_context(
     return SpeakContext(
         clock=_clock_view(state),
         card=npc.card,
+        role=npc.role,
         location=_location(state, npc.location),
         partner=_person(npc, partner),
         transcript=list(transcript),
@@ -108,6 +110,7 @@ def reflect_context(
     return ReflectContext(
         clock=_clock_view(state),
         card=npc.card,
+        role=npc.role,
         memories=[memory for memory in new if memory.id in kept],
         people=[_person(npc, o) for o in state.npcs.values() if o.id != npc.id],
         intentions=npc.active_intentions,
@@ -172,16 +175,12 @@ def _location(state: WorldState, location: str) -> Named:
     return Named(id=location, name=state.location_name(location))
 
 
-def _item(state: WorldState, item: str) -> Named:
-    return Named(id=item, name=state.item_name(item))
-
-
 def _person(npc: NpcState, other: NpcState) -> PersonView:
     opinion = npc.opinions[other.id]
     return PersonView(
         id=other.id,
         name=other.name,
-        role=other.card.role,
+        role=other.role.name,
         affinity=opinion.affinity,
         note=opinion.note,
     )

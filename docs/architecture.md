@@ -3,6 +3,25 @@
 The engine has no UI. It reads YAML, runs a tick loop, calls an LLM, and writes logs.
 Everything else (viewer, training, evaluation) works from those logs.
 
+## A run is a scenario in a village
+
+- A **scenario** (`config/scenarios/`) says how long to run and what the god does. It points at
+  people by **slot** (`guard`, `villager_2`) and writes their names as `{guard}`.
+- A **village** (`config/villages/`) says who fills each slot, who lives in which house, and who
+  likes whom. `--village` overrides the scenario's default.
+- `config.py` puts both together, replaces slots by people and checks every id. From there on the
+  engine only sees character ids.
+
+The map is a star: the tavern is the center and everything else is one step away from it, so
+going from one leaf to another takes two ticks. Roles are in `config/roles.yaml`: people with a
+profession sleep at their workplace, villagers in their own house.
+
+`config/splits.yaml` keeps characters and scenarios aside. Training villages cannot contain held-out
+characters, and held-out scenarios only run in villages with `split: test`.
+
+Villages are written by hand for now: their generation is developed separately. The contract is
+`models/village.py`: anything that writes such a file can feed the engine.
+
 ## One tick
 
 ```
@@ -118,7 +137,8 @@ style lists the legal actions: a student trained on `short` must learn the rules
 
 | Concept | File |
 |---|---|
-| YAML models, god interventions | `models/content.py`, `config.py` |
+| Scenario models, god interventions | `models/content.py`, `config.py` |
+| Roles, characters, villages | `models/village.py`, `library.py` |
 | LLM outputs and JSON Schemas | `models/llm_io.py` |
 | Prompt contexts | `models/contexts.py`, `agents/contexts.py` |
 | Prompt texts | `agents/prompts/` |
@@ -166,8 +186,7 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 | `sleep_started` | location |
 | `god_whisper` | seed_id, rumor_id, message |
 | `god_inspire` | seed_id, desire, intention |
-| `god_event` | seed_id, location, description, add_items, remove_items |
-| `god_give` | seed_id, item |
+| `god_event` | seed_id, location, description |
 
 ## Metric definitions
 
@@ -189,4 +208,7 @@ wall-clock value. `call_id` links to `calls.jsonl`.
   `agents/prompts/decide.py`, and the mock.
 - **change a prompt**: edit the text in `agents/prompts/`. Old logs then re-render in the new form.
 - **add a god intervention**: a model in `models/content.py`, a case in `sim/god.py`.
+- **add a role**: an entry in `config/roles.yaml`, characters in `config/characters/pool/`, and a
+  location if it has its own workplace. Then fill its slots in the villages. No code.
+- **add a character**: a file in `config/characters/pool/`. Never name other characters in it.
 - **add a metric**: a function in `recording/metrics.py`, called in `recording/summary.py`.

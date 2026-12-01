@@ -35,7 +35,9 @@ Answer with JSON only:
 def render_reflect(context: ReflectContext, style: PromptStyle) -> tuple[str, str]:
     """System and user text of a reflect call."""
     rules = _RULES_FULL if style == "full" else _RULES_SHORT
-    system = "\n\n".join([card_section(context.card, style), rules, _FORMAT])
+    system = "\n\n".join(
+        [card_section(context.card, context.role, style), rules, _FORMAT]
+    )
     known = gathering_lines(context.gatherings, context.clock)
     gatherings = ["\n".join(known)] if known else []
     user = "\n\n".join(

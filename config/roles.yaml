@@ -1,0 +1,39 @@
+# Adding a role: an entry here, characters in characters/pool/, and a location if it has
+# its own workplace. `count` is the number of slots; with more than one, slots are numbered
+# (villager_1, villager_2, ...). The description goes into the prompts.
+- id: guard
+  name: guard
+  workplace: guard_post
+  sleeps_at: workplace
+  count: 1
+  description: "You watch the road and keep order in the village."
+- id: farmer
+  name: farmer
+  workplace: farm
+  sleeps_at: workplace
+  count: 1
+  description: "You work the fields and tend the animals that feed the village."
+- id: tavern_keeper
+  name: tavern keeper
+  workplace: tavern
+  sleeps_at: workplace
+  count: 1
+  description: "You run the tavern, where everybody passes and stops to talk."
+- id: baker
+  name: baker
+  workplace: bakery
+  sleeps_at: workplace
+  count: 1
+  description: "You own the bakery, make the village's bread and teach an apprentice."
+- id: apprentice
+  name: baker's apprentice
+  workplace: bakery
+  sleeps_at: workplace
+  count: 1
+  description: "You learn the trade at the bakery and live there with the baker."
+- id: villager
+  name: villager
+  workplace: null
+  sleeps_at: own_house
+  count: 3
+  description: "You have no fixed workplace: your days are your own."

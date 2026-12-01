@@ -9,7 +9,7 @@ from village.models.llm_io import Action
 @pytest.fixture
 def talking(sim):
     """Mara will talk to Tom at tick 0."""
-    sim.state.npcs["tom"].location = "inn"
+    sim.state.npcs["tom"].location = "tavern"
     sim.controller.actions["mara"] = [Action(type="talk_to", target="tom")]
     return sim
 
@@ -43,7 +43,7 @@ def test_both_sides_remember_the_lines(talking):
 
 
 def test_bystanders_see_but_do_not_overhear(talking):
-    talking.state.npcs["greta"].location = "inn"
+    talking.state.npcs["greta"].location = "tavern"
     talking.controller.lines = [say("A deep secret.", end=True)]
     run_ticks(talking, 1)
     contents = [m.content for m in talking.state.npcs["greta"].memories.entries]

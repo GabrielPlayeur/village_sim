@@ -2,9 +2,8 @@ name: smoke
 description: A short run to check that the engine works, with one seed of each kind.
 seed: 1
 days: 2
-cast: [mara, aldric, tom, greta]
+village: villages/default.yaml
 interventions:
-  - {kind: whisper, day: 1, tick_of_day: 2, target: mara, message: "Aldric takes bribes from smugglers."}
-  - {kind: inspire, day: 1, tick_of_day: 3, target: tom, desire: "You want to throw a feast at the inn."}
-  - {kind: event, day: 1, tick_of_day: 8, location: forge, description: "A crate of iron is gone from the forge.", witnesses: [greta]}
-  - {kind: give, day: 2, tick_of_day: 1, target: aldric, item: old_bucket}
+  - {kind: whisper, day: 1, tick_of_day: 2, target: tavern_keeper, message: "{guard} takes bribes from smugglers."}
+  - {kind: inspire, day: 1, tick_of_day: 3, target: villager_1, desire: "You want to throw a feast at the tavern."}
+  - {kind: event, day: 1, tick_of_day: 8, location: farm, description: "A sack of grain is gone from the farm.", witnesses: [farmer]}

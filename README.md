@@ -41,25 +41,34 @@ python -m village.run --scenario config/scenarios/smoke.yaml --backend openai \
   different model for one task. Per-task keys: `VILLAGE_DECIDE_API_KEY`, `VILLAGE_SPEAK_API_KEY`,
   `VILLAGE_REFLECT_API_KEY`.
 
+## Villages
+
+A run needs a scenario and a village: who fills each slot, in which house, and who likes whom.
+`config/villages/default.yaml` is used unless you give another one with `--village`. Characters are in
+`config/characters/pool/`. Generating characters and relationships is developed separately.
+
 ## Scenarios
 
 | File in `config/scenarios/` | Story |
 |---|---|
-| `smoke.yaml` | 4 NPCs, 2 days, one god seed of each kind: checks that the engine works |
+| `smoke.yaml` | 2 days, one god seed of each kind: checks that the engine works |
 | `no_seed.yaml` | no god intervention: the emergence baseline |
-| `rumor.yaml` | flagship: a rumor is whispered to the innkeeper on day 1 |
+| `rumor.yaml` | flagship: a rumor is whispered to the tavern keeper on day 1 |
 | `inspire_party.yaml` | someone is inspired to throw a party |
-| `conflict.yaml` | an event pits the merchant and the blacksmith against each other |
+| `conflict.yaml` | an event sets a villager and the baker against each other |
+| `missing_coin.yaml` | held out for testing |
 
-A scenario lists its interventions. `day` starts at 1 and `tick_of_day` at 0 (dawn):
+A scenario lists its interventions. `day` starts at 1 and `tick_of_day` at 0 (dawn). People are
+named by slot, because the cast changes from one village to another: `guard`, `farmer`,
+`tavern_keeper`, `baker`, `apprentice`, `villager_1` to `villager_3`. In texts, `{guard}` becomes
+the guard's name.
 
 ```yaml
 interventions:
-  - {kind: whisper, day: 1, tick_of_day: 3, target: mara, message: "..."}
-  - {kind: inspire, day: 1, tick_of_day: 2, target: mara, desire: "You want to ..."}
-  - {kind: event, day: 1, tick_of_day: 4, location: market, description: "...",
-     witnesses: [tom], add_items: [forge_hammer], remove_items: []}
-  - {kind: give, day: 2, tick_of_day: 0, target: aldric, item: old_bucket}
+  - {kind: whisper, day: 1, tick_of_day: 3, target: tavern_keeper, message: "{guard} ..."}
+  - {kind: inspire, day: 1, tick_of_day: 2, target: baker, desire: "You want to ..."}
+  - {kind: event, day: 1, tick_of_day: 4, location: farm, description: "...",
+     witnesses: [farmer]}
 ```
 
 ## Output

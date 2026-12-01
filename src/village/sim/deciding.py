@@ -159,7 +159,7 @@ def _apply(
     """Carry out a valid action, and let people see it."""
     if action.type == "continue":
         return
-    if action.type in ("work", "rest", "give_item", "go_to"):
+    if action.type in ("work", "rest", "go_to"):
         effect = execute(sim.state, npc, action)
         seeds = carried_seeds(npc, action, provenance)
         remember(sim, npc, "own_action", effect.own_memory, npc.id, seed_ids=seeds)
