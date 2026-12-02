@@ -9,6 +9,7 @@ from village.models.contexts import (
     InterviewContext,
     ReflectContext,
     SpeakContext,
+    SummarizeContext,
 )
 from village.models.llm_io import (
     DecideOutput,
@@ -16,8 +17,10 @@ from village.models.llm_io import (
     InterviewOutput,
     OpinionUpdate,
     PlanItem,
+    Proposal,
     ReflectOutput,
     SpeakOutput,
+    SummarizeOutput,
 )
 from village.world.actions import MAX_DURATION, MIN_DURATION
 
@@ -37,6 +40,7 @@ _TASKS = [
     ("taking a nap", "rest"),
 ]
 _WHISPER = 0.2
+_PROPOSE = 0.1
 _EMOTIONS = ["neutral", "happy", "curious", "suspicious", "amused"]
 
 
@@ -58,6 +62,8 @@ def _answer(request: LLMRequest) -> str:
         return _speak(request.context, rng)
     if isinstance(request.context, ReflectContext):
         return _reflect(request.context, rng)
+    if isinstance(request.context, SummarizeContext):
+        return _summarize(request.context)
     if isinstance(request.context, InterviewContext):
         return _interview(request.context, rng)
     raise TypeError(f"the mock cannot answer {request.task}")
@@ -71,6 +77,9 @@ def _decide(context: DecideContext, rng: random.Random) -> str:
     details: dict[str, Any] = {}
     if kind == "talk_to":
         details["topic"] = rng.choice(_TOPICS)
+    if kind == "go_to" and action.location is None:  # bringing someone along
+        places = [a.location for a in context.legal_actions if a.location]
+        details["location"] = rng.choice(places)
     if kind == "do_task":
         details["task"], details["task_kind"] = rng.choice(_TASKS)
         details["duration"] = rng.randint(MIN_DURATION, MAX_DURATION)
@@ -93,7 +102,25 @@ def _speak(context: SpeakContext, rng: random.Random) -> str:
         whisper=rng.random() < _WHISPER,
         because_memory_ids=[memory.id] if memory else [],
         end_conversation=bool(context.transcript) and rng.random() < 0.3,
+        propose=_propose(context, rng),
+        accept=rng.random() < 0.5 if context.proposal else None,
     ).model_dump_json()
+
+
+def _propose(context: SpeakContext, rng: random.Random) -> Proposal | None:
+    """Now and then, propose to go somewhere together after the conversation."""
+    if context.proposal or context.turns_left < 2 or rng.random() > _PROPOSE:
+        return None
+    return Proposal(type="go_to", location=rng.choice(context.places).id)
+
+
+def _summarize(context: SummarizeContext) -> str:
+    first = context.lines[0]
+    summary = (
+        f"{context.initiator.name} and {context.target.name} talked about "
+        f"{context.topic}. {first.speaker} said: {first.text}"
+    )
+    return SummarizeOutput(summary=summary).model_dump_json()
 
 
 def _interview(context: InterviewContext, rng: random.Random) -> str:

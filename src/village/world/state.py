@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 from village.agents.memory import MemoryStore
 from village.agents.retrieval import RelevanceFn, keyword_overlap
-from village.models.activity import Activity, DaySoFar, Trigger
+from village.models.activity import Activity, Agreement, DaySoFar, Trigger
 from village.models.content import ResolvedConfig, World
 from village.models.records import Snapshot
 from village.models.social import Intention, Opinion, PlanSlot
@@ -32,6 +32,8 @@ class NpcState:
     today: DaySoFar = field(default_factory=DaySoFar)  # reset every morning
     pending_triggers: list[Trigger] = field(default_factory=list)
     last_arrival_trigger: int | None = None  # tick, for the cooldown
+    # A joint action agreed in a conversation, carried out at the next tick without a call.
+    agreement: Agreement | None = None
 
     @property
     def id(self) -> str:

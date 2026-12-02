@@ -28,6 +28,7 @@ from village.sim.night import run_night_tick
 from village.sim.simulation import Simulation
 from village.sim.situation import give_facts
 from village.sim.triggers import collect
+from village.sim.walking import walk_on
 from village.world.state import WorldState, initial_state
 
 
@@ -132,6 +133,7 @@ async def run_tick(sim: Simulation) -> None:
     if sim.clock.is_night(sim.tick):
         await run_night_tick(sim)
         return
+    walk_on(sim)
     triggers = collect(sim)
     meetings = await decide_step(sim, triggers)
     await run_conversations(sim, meetings)

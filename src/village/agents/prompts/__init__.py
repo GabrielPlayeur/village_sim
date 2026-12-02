@@ -4,6 +4,7 @@ from village.agents.prompts.decide import render_decide
 from village.agents.prompts.interview import render_interview
 from village.agents.prompts.reflect import render_reflect
 from village.agents.prompts.speak import render_speak
+from village.agents.prompts.summarize import render_summarize
 from village.models.content import PromptStyle
 from village.models.contexts import Context
 from village.models.records import Message
@@ -12,6 +13,7 @@ _RENDERERS = {
     "decide": render_decide,
     "speak": render_speak,
     "reflect": render_reflect,
+    "summarize": render_summarize,
     "interview": render_interview,
 }
 

@@ -51,7 +51,8 @@ def _lines(path: Path, name: str) -> list[str]:
 
 def decide_section(run: Run) -> str:
     """One call: prompt, output, and what the engine did with it."""
-    action = max(run.of_type("action"), key=_interest)
+    decided = [a for a in run.of_type("action") if a.payload["call_id"]]
+    action = max(decided, key=_interest)
     call = run.calls[action.payload["call_id"]]
     npc = run.names[call.npc]
     prompts = "".join(

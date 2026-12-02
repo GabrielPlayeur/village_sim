@@ -170,15 +170,17 @@ Each run creates `runs/<timestamp>_<event>_<model>_<seed>/` (in `runs/pilot/` wi
 | `config.json` | the resolved configuration |
 | `run.json` | models, URLs, options and limits (never API keys) |
 | `events.jsonl` | everything that happened, one event per line (for the viewer) |
-| `calls.jsonl` | every LLM call with its context, prompt, output, tokens (prompt, cached, output), thinking flag and exact model (for the dataset) |
+| `calls.jsonl` | every LLM call (`decide`, `speak`, `summarize`, `reflect`) with its context, prompt, output, tokens (prompt, cached, output, reasoning), thinking flag, cost, provider and exact model (for the dataset) |
 | `snapshots/` | the full world state every few ticks, and the affinity matrix every night |
 | `summary.json` | the metrics of the run |
 | `interviews/` | answers of the NPCs to our questions, if we asked any |
 
-`action` and `utterance` events carry the `call_id` of the call that produced them.
+`action` and `utterance` events carry the `call_id` of the call that produced them; an action
+agreed in a conversation has `call_id: null` and the line that agreed it in `agreed_in`.
 
 In `action` events, `illegal` means the model chose something impossible in the state it saw.
-`conflict` means it was possible, but another NPC acted first.
+`conflict` means it was possible, but another NPC acted first (or, for a request to do something
+together, everyone asked said no). How the engine settles all this: [docs/architecture.md](docs/architecture.md).
 
 ## Interviews
 

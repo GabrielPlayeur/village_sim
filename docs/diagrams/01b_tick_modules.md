@@ -13,13 +13,16 @@ flowchart LR
         night["night<br/>run_night_tick"]:::code
         reflecting["reflecting<br/>reflect_step"]:::code
         perception["perception<br/>remember, witness"]:::code
+        walking["walking<br/>set_off, walk_on"]:::code
+        duties["duties<br/>notice_neglected_duties"]:::code
     end
     controller["agents/controller<br/>LLMController"]:::llm
     eventlog["recording/event_log<br/>EventLog"]:::data
-    engine --> situation & triggers & deciding & activities & conversation & night
+    engine --> situation & triggers & deciding & activities & conversation & night & walking & duties
+    deciding --> walking
     night --> reflecting
     conversation --> speech
-    deciding & situation & speech & activities --> perception
+    deciding & situation & speech & activities & walking & duties --> perception
     deciding & conversation & reflecting -- "Simulation.controller" --> controller
     perception -- "Simulation.events" --> eventlog
     classDef code fill:#DBEAFE,stroke:#2563EB,color:#111827

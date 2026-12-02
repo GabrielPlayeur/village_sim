@@ -5,9 +5,11 @@ speaker says it comes from, and of the reason the conversation was started for; 
 who catches it remembers it with those seeds. That is how the spread of a fact is traced.
 
 Each line is logged as it is said, but memories are written once, when the conversation
-ends: one memory per participant with the whole exchange, and, for each bystander, one
-memory with only the lines that told them something new or named them. A memory per line
-would fill everybody's memory with talk, and talk would then be all their prompts show.
+ends: one memory per participant, and, for each bystander, one memory with only the lines
+that told them something new or named them, word for word. Participants keep a summary of
+the conversation (a `summarize` call), or the whole exchange if it was short or the summary
+failed. A memory per line, or whole transcripts, would fill everybody's memory with talk,
+and talk would then be all their prompts show.
 """
 
 from dataclasses import dataclass
@@ -72,17 +74,30 @@ def spread_words(
 
 
 def remember_conversation(
-    sim: Simulation, initiator: str, target: str, topic: str, lines: list[Said]
+    sim: Simulation,
+    initiator: str,
+    target: str,
+    topic: str,
+    lines: list[Said],
+    summary: str | None = None,
 ) -> None:
-    """Called once a conversation is over."""
+    """Called once a conversation is over. Seeds and importance come from the lines,
+    whatever the summary says."""
     if not lines:
         return
     first, second = sim.state.npcs[initiator], sim.state.npcs[target]
     bystanders = _bystanders(sim, first, second)
     _remember_talk(
-        sim, first, second, f"I went to talk with {second.name} about {topic}.", lines
+        sim,
+        first,
+        second,
+        f"I went to talk with {second.name} about {topic}.",
+        lines,
+        summary,
     )
-    _remember_talk(sim, second, first, f"{first.name} came to talk with me.", lines)
+    _remember_talk(
+        sim, second, first, f"{first.name} came to talk with me.", lines, summary
+    )
     for npc in bystanders:
         _overhear(sim, npc, first, second, lines)
 
@@ -108,7 +123,12 @@ def _lines(sim: Simulation, lines: list[Said], me: str | None = None) -> str:
 
 
 def _remember_talk(
-    sim: Simulation, npc: NpcState, other: NpcState, opening: str, lines: list[Said]
+    sim: Simulation,
+    npc: NpcState,
+    other: NpcState,
+    opening: str,
+    lines: list[Said],
+    summary: str | None,
 ) -> None:
     """News matters more than what one already knew, and whispered news most."""
     known = _known_seeds(npc)
@@ -121,7 +141,7 @@ def _remember_talk(
         kind = "heard"
     importance = NEWS_IMPORTANCE[kind] if news else None
     seeds = merge(*[line.seeds for line in lines])
-    text = f"{opening} {_lines(sim, lines, npc.id)}"
+    text = f"{opening} {summary or _lines(sim, lines, npc.id)}"
     remember(sim, npc, kind, text, other.id, importance, seed_ids=seeds)
 
 

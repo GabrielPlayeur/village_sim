@@ -9,8 +9,48 @@ from village.models.memory import MemoryEntry
 RelevanceFn = Callable[[str, str], float]
 
 _STOPWORDS = frozenset(
-    "a an and are as at be by for from had has he her his i in is it its me my of on "
-    "or she so that the their them they this to was we were with you your".split()
+    [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "by",
+        "for",
+        "from",
+        "had",
+        "has",
+        "he",
+        "her",
+        "his",
+        "i",
+        "in",
+        "is",
+        "it",
+        "its",
+        "me",
+        "my",
+        "of",
+        "on",
+        "or",
+        "she",
+        "so",
+        "that",
+        "the",
+        "their",
+        "them",
+        "they",
+        "this",
+        "to",
+        "was",
+        "we",
+        "were",
+        "with",
+        "you",
+        "your",
+    ]
 )
 
 

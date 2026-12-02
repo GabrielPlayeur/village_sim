@@ -45,6 +45,12 @@ class Line(BaseModel):
     text: str
 
 
+class SaidLine(Line):
+    """A line as the record of a conversation keeps it."""
+
+    whisper: bool = False
+
+
 class DecideContext(BaseModel):
     """Input of a `decide` prompt."""
 
@@ -87,6 +93,8 @@ class SpeakContext(BaseModel):
     topic: str | None  # what the initiator came for, on their first line only
     memories: list[MemoryEntry]
     intentions: list[Intention]
+    places: list[Named] = []  # where one may propose to go together
+    proposal: str | None = None  # what the other one just proposed, to answer
 
 
 class ReflectContext(BaseModel):
@@ -116,11 +124,26 @@ class InterviewContext(BaseModel):
     question: str
 
 
-Context = DecideContext | SpeakContext | ReflectContext | InterviewContext
+class SummarizeContext(BaseModel):
+    """Input of a `summarize` prompt: a finished conversation, and nothing else."""
+
+    clock: ClockView
+    conversation_id: str
+    location: Named
+    initiator: Named
+    target: Named
+    topic: str
+    lines: list[SaidLine]
+
+
+Context = (
+    DecideContext | SpeakContext | ReflectContext | SummarizeContext | InterviewContext
+)
 
 CONTEXT_MODELS: dict[str, type[BaseModel]] = {
     "decide": DecideContext,
     "speak": SpeakContext,
     "reflect": ReflectContext,
+    "summarize": SummarizeContext,
     "interview": InterviewContext,
 }

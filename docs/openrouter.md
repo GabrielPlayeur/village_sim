@@ -18,7 +18,9 @@ it, prompt, cached, completion and `reasoning_tokens` (must stay 0), and `cost_u
 `summary.json` has the total under `usage.cost_usd`.
 
 Prices listed by DeepInfra for this model: $0.098 per million input tokens, $0.294 output,
-$0.0029 cached. Measured: about $0.00006 per decide or speak call, $0.0002 per reflect call.
+$0.0029 cached. Measured: about $0.00006 per decide or speak call, $0.0002 per reflect call,
+and $0.05 to $0.06 per simulated day of 8 NPCs (with 4-line conversations; 8-line conversations
+and invitations will cost more: check the first run).
 
 ## The key
 
@@ -37,22 +39,22 @@ cd ~/village_sim && source .venv/bin/activate
 # 0. Check the backend: raw call, one call per task, cache (about $0.001)
 python scripts/check_model.py --backend openrouter --show
 
-# 1. Smoke: one day of the smoke event (about $0.02, capped at $0.05)
+# 1. Smoke: one day of the smoke event (about $0.06, capped at $0.25)
 python -m village.run --event config/events/smoke.yaml --backend openrouter --pilot \
-    --days 1 --max-cost-usd 0.05
+    --days 1 --max-cost-usd 0.25
 
-# 2. Pilot: 7 days of the rumor event (estimate $0.10 to $0.30, capped at $1)
+# 2. Pilot: 7 days of the rumor event (estimate $0.40 to $0.80, capped at $1.50)
 python -m village.run --event config/events/rumor.yaml --backend openrouter --pilot \
-    --days 7 --max-cost-usd 1
+    --days 7 --max-cost-usd 1.5
 ```
 
-### Comparing behaviours (about $0.20)
+### Comparing behaviours (about $0.40)
 
 Same cast with and without a starting situation, and the rumor event, two days each:
 
 ```bash
 for E in config/events/smoke.yaml config/events/controls/quiet_smoke.yaml config/events/rumor.yaml; do
-  python -m village.run --event $E --backend openrouter --pilot --days 2 --max-cost-usd 0.15
+  python -m village.run --event $E --backend openrouter --pilot --days 2 --max-cost-usd 0.50
 done
 python scripts/behaviour_report.py $(ls -td runs/pilot/*/ | head -3)
 python scripts/behaviour_report.py $(ls -td runs/pilot/*/ | head -3) --day 2

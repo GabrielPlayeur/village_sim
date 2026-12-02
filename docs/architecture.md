@@ -105,6 +105,7 @@ an NPC to decide only for these reasons:
 | Trigger | Condition |
 |---|---|
 | `missed` | lost a race earlier in the same tick (see below) |
+| `invited` | someone here asks to go somewhere or do a task together (see Walking) |
 | `important_memory` | a memory with importance >= `interrupt_importance` |
 | `plan_slot` | a slot of today's plan starts |
 | `arrival` | someone relevant arrived, and the cooldown is over |
@@ -128,7 +129,7 @@ A call with several triggers is counted once in the metrics, under the first typ
 | `illegal` | impossible from the start | rest for one tick |
 | `fallback` | the model gave no usable output | rest for one tick |
 | `conflict` | lost a race | keep the current activity, or choose again at once |
-| `interrupted` | drawn into a conversation first | keep the current activity, or stay free |
+| `interrupted` | drawn into a conversation, taken along by someone, or replaced by the answer to an invitation (`invited`) | keep the current activity, or stay free |
 
 A rest imposed this way is not a choice, so nobody sees it or remembers it.
 
@@ -141,9 +142,57 @@ legal targets. There is no third call: if the second choice also loses a race, t
 (`executed: null`) until the next tick; choosing someone shown as busy is `illegal`
 (`target_busy`).
 
-There are four actions: `continue`, `go_to` (one edge), `talk_to` (with a topic) and `do_task`
-(free text of at most 12 words, a kind, 1 to 8 ticks). The engine does not judge whether a task
-makes sense: a judge can do it later from the log.
+There are four actions: `continue`, `go_to` (any place), `talk_to` (with a topic) and `do_task`
+(free text of at most 12 words, a kind, 1 to 8 ticks); `go_to` and `do_task` may ask
+`companions` along (see below). The engine does not judge whether a task makes sense: a judge can
+do it later from the log.
+
+Call ids say which call it was: `decide-<tick>-<npc>` for the first round, `-2` for the second,
+and `-invited` for an answer to an invitation (`decide-<tick>-<npc>-invited`); a summary is
+`summarize-<conversation id>`.
+
+## Walking, alone or together
+
+`go_to` names any place (`sim/walking.py`). The walker takes one step of the graph at once and one
+more at the start of each following tick (`walk_on`), so a place two steps away is reached at the
+next tick; it decides again the tick after arriving, unless something on the way interrupts it.
+Everybody it passes sees "<name> left for <destination>." and "<name> arrived from <place>.", and
+people present see it as "Now: walking to the farm with Tom.".
+
+### Doing something together
+
+`go_to` and `do_task` take `companions`: people here, awake and not in a conversation, asked to
+come along or join in (`check_companion`: `companion_not_here`, `companion_asleep`,
+`companion_busy`). Nobody is asked from afar. Nobody is taken along without wanting it, and a
+request is never set aside for a talk, which would only start the same conversation again:
+
+1. requests are settled first in each round, in random order among themselves; nobody is in two
+   requests;
+2. every companion is asked at once, in the same round, with the reason: "Mara asks you to go to
+   the farm together. Mara's reason: \"...\"" (trigger `invited`). This answer replaces any choice
+   it made in the same round (logged `interrupted`, `invited`). Only a companion that already
+   chose the same with the asker (the same walk, or a task with them) is not asked;
+3. accepting is answering with a joint action with the asker: the asker leads, and everyone who
+   accepted comes (`interrupted`, `taken_along`);
+4. a refusal is carried out as answered, before the other decisions. If nobody accepted, the
+   asker lost a race (`conflict`, `companion_declined`), learns what the others are doing and
+   chooses again.
+
+Then they walk together, or do the same task for the same time; people see "Mara and Tom left
+for the farm." or "Mara is fixing the cart with Tom at the tavern.".
+
+### Agreed in a conversation
+
+A `speak` line may also `propose` a joint action for right after the conversation (`go_to` a
+place, or a `do_task`), not on the last line. The partner's next line answers with `accept`. If
+it accepts, the conversation ends (`why: agreed`) and the next tick is locked: neither is asked
+anything (no decide call, its triggers wait), and the engine carries the action out with the one
+who proposed it leading (`action` event with `reason: agreed`, `call_id: null` and `agreed_in`,
+the call id of the accepting line). A refusal lets the conversation go on. Night cancels an
+agreement.
+
+Conversations last at most 8 lines (`max_turns`), and the `speak` rules ask to end one once it has
+done its job: said what one came to say, agreed on something, or going round in circles.
 
 ## Tasks are independent but visible
 
@@ -172,13 +221,23 @@ everybody's memory with talk, so that talk would be all their prompts show.
 
 | | What they remember |
 |---|---|
-| the one who started it | one memory: 'I went to talk with Y about <topic>. Me: "..." Y: "..."' |
-| the other | one memory: 'X came to talk with me. X: "..." Me: "..."' |
+| the one who started it | one memory: 'I went to talk with Y about <topic>. <summary>' |
+| the other | one memory: 'X came to talk with me. <summary>' |
 | everybody else here | only the lines that carried a fact new to them or named them: 'I overheard X and Y: X: "..."'; nothing if there are none |
 | | a whisper is never overheard, only noticed: "X whispered something to Y." |
 
-Whispered lines are marked `(whispering)` in the participants' memory. Its kind is `heard`
-(`whispered` if a whispered line brought them news, `conversation` if the other one said nothing).
+The summary comes from one `summarize` call per conversation of at least `summary_min_lines`
+lines (3), all the conversations of a tick in one batch. Its prompt has no character card and
+no memory: only the place, the two names, the topic and the lines, whispers marked. It asks for at
+most 40 words in the third person, keeping every fact, name, place, time, promise, refusal,
+agreement and lie, and marking what was whispered. A shorter conversation, or a failed summary,
+is kept word for word ('Me: "..." Y: "..."', whispers marked `(whispering)`). Bystanders always
+keep the exact words they caught: what they catch depends on what each one already knew, and the
+exact words show how a rumor changes. The participants' memory has kind `heard` (`whispered` if a
+whispered line brought them news, `conversation` if the other one said nothing); its seeds and
+importance come from the lines, whatever the summary says. `conversation_ended` holds the summary
+and its call id. Summarizing costs one small call per conversation, and saves several hundred
+tokens in every later prompt that shows the memory.
 
 There are no rumors as such: what someone hears is a memory like any other. A line carries the
 seeds of the memories its speaker cites (`because_memory_ids` of `speak`, only among those its
@@ -265,6 +324,10 @@ context into messages with the pure function `render(task, context, style)`. Con
 `calls.jsonl`, so `scripts/rerender.py` can rebuild any prompt in either style. Only the `full`
 style lists the legal actions: a student trained on `short` must learn the rules.
 
+The dataset has four tasks: `decide`, `speak`, `reflect` and `summarize`. The student summarizes
+too: small models tend to drop or invent details, and a lost fact would spread through every
+later memory. `interview` calls stay out of it.
+
 The `decide` prompt also gives facts about the moment, never advice: the exact hour, what each
 person present is doing ("Now: kneading dough."), and the NPC's own day so far ("Your day so far:
 2h of work. You talked with Hilda (the theft at 9:00, the cart at 11:00) and Tom (the cart at
@@ -328,10 +391,10 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 | `tick_started` | day, time_of_day, positions, activities (at the start of the tick) |
 | `activity_started`, `activity_ended` | activity (type, location, start_tick, duration, task, task_kind, ...), time_of_day |
 | `activity_interrupted` | activity, remaining, triggers, continued |
-| `action` | triggers, was_interrupted, requested, executed (null: stayed free), outcome, reason, thought, call_id, intention_id, attempt, dropped, seed_ids, exposed_seed_ids |
+| `action` | triggers, was_interrupted, requested, executed (null: stayed free), outcome, reason, thought, call_id (null when agreed in a conversation), agreed_in, intention_id, attempt, dropped, seed_ids, exposed_seed_ids |
 | `conversation_started` | conversation_id, location, topic, intention_id, seed_ids, exposed_seed_ids |
-| `utterance` | conversation_id, turn, text, emotion, whisper, location, overheard_by, noticed_by, because_memory_ids, seed_ids, dropped, call_id |
-| `conversation_ended` | conversation_id, turns, why (`ended_by_speaker` or `turn_limit`), ended_by |
+| `utterance` | conversation_id, turn, text, emotion, whisper, location, overheard_by, noticed_by, because_memory_ids, seed_ids, dropped, call_id, propose, accept |
+| `conversation_ended` | conversation_id, turns, why (`agreed`, `ended_by_speaker` or `turn_limit`), ended_by, summary, summary_call_id (null when kept word for word) |
 | `memory_added`, `memory_refreshed` | memory (the full entry) |
 | `reflect` | call_id, valid, opinion_changes, intentions, plan, dropped |
 | `sleep_started` | location |

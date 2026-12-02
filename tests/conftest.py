@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from village.agents.controller import Decision, Reflection, Speech
+from village.agents.controller import Decision, Reflection, Speech, Summary
 from village.config import load_config
-from village.models.llm_io import Action, ReflectOutput, SpeakOutput
+from village.models.llm_io import Action, ReflectOutput, SpeakOutput, SummarizeOutput
 from village.models.options import BudgetLimits, ModelChoice, RunOptions
 from village.recording.event_log import EventLog
 from village.run import TASKS
@@ -40,11 +40,13 @@ class ScriptedController:
         self.decide_calls = []
         self.speak_calls = []
         self.reflect_calls = []
+        self.summarize_calls = []
+        self.summaries: list[str] = []  # "" makes an invalid-looking empty summary
         self.reflections: dict[str, ReflectOutput] = {}  # used every night
         self.reflections_valid = True
         self.valid = True  # of decisions
 
-    async def decide(self, contexts, attempt=1):
+    async def decide(self, contexts, attempt=1, invited=False):
         decisions = []
         for context in contexts:
             self.decide_calls.append(context)
@@ -62,6 +64,22 @@ class ScriptedController:
             line = self.lines.pop(0) if self.lines else say("Bye.", end=True)
             speeches.append(Speech(line, f"s{len(self.speak_calls)}", True))
         return speeches
+
+    async def summarize(self, contexts):
+        results = []
+        for context in contexts:
+            self.summarize_calls.append(context)
+            text = (
+                self.summaries.pop(0)
+                if self.summaries
+                else f"{len(context.lines)} lines."
+            )
+            results.append(
+                Summary(
+                    SummarizeOutput(summary=text), f"m{len(self.summarize_calls)}", True
+                )
+            )
+        return results
 
     async def reflect(self, contexts):
         empty = ReflectOutput(opinions=[], intentions=[], plan=[])

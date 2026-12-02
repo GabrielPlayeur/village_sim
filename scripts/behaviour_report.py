@@ -53,6 +53,24 @@ def _hours(events: list[dict[str, Any]]) -> Counter[str]:
     return hours
 
 
+def _in_conversation(events: list[dict[str, Any]]) -> float:
+    """Share of waking hours spent in a conversation, on either side. `hours talking`
+    counts only the one who started it: the other keeps its own activity."""
+    talking = {
+        (npc, e["tick"])
+        for e in events
+        if e["type"] == "conversation_started"
+        for npc in e["actors"]
+    }
+    waking = [
+        (npc, e["tick"])
+        for e in events
+        if e["type"] == "tick_started" and e["payload"]["time_of_day"] != "night"
+        for npc in e["actors"]
+    ]
+    return sum(hour in talking for hour in waking) / (len(waking) or 1)
+
+
 def _talks(events: list[dict[str, Any]]) -> tuple[int, int, int]:
     """Conversations, those between a pair who had already talked that day, and those
     that brought a starting fact to someone who did not know it."""
@@ -115,6 +133,12 @@ def measure(run_dir: Path, day: int | None = None) -> dict[str, Any]:
         "conflicts": outcomes["conflict"],
         "drawn into talk": outcomes["interrupted"],
         "second tries": sum(a.get("attempt", 1) > 1 for a in actions),
+        "invitations": sum(
+            t["type"] == "invited" for a in actions for t in a["triggers"]
+        ),
+        "came along": sum(a["reason"] == "taken_along" for a in actions),
+        "declined requests": sum(a["reason"] == "companion_declined" for a in actions),
+        "agreed in talk": sum(a["reason"] == "agreed" for a in actions),
         "tasks started": len(chosen),
         "distinct tasks": len({t["task"].lower() for t in chosen}),
         **{
@@ -123,6 +147,7 @@ def measure(run_dir: Path, day: int | None = None) -> dict[str, Any]:
         },
         "hours imposed rest": f"{hours['imposed rest'] / total:.0%}",
         "hours talking": f"{hours['talk_to'] / total:.0%}",
+        "in conversation": f"{_in_conversation(events):.0%}",
         "hours walking": f"{hours['go_to'] / total:.0%}",
         "hours free": f"{hours['free'] / total:.0%}",
         "conversations": talks,

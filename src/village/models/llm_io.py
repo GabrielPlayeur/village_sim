@@ -4,9 +4,9 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-Task = Literal["decide", "speak", "reflect"]
+Task = Literal["decide", "speak", "reflect", "summarize"]
 # Interviews are not part of the simulation, nor of the training data.
-CallTask = Literal["decide", "speak", "reflect", "interview"]
+CallTask = Literal["decide", "speak", "reflect", "summarize", "interview"]
 DayPeriod = Literal["morning", "afternoon", "evening"]
 ActionType = Literal["continue", "go_to", "talk_to", "do_task"]
 TaskKind = Literal["work", "craft", "leisure", "expression", "rest"]
@@ -26,6 +26,18 @@ class Action(BaseModel):
     task_kind: TaskKind | None = None
     duration: int | None = None
     intention_id: str | None = None
+    # go_to and do_task: people here asked to come along or join in; they may refuse.
+    companions: list[str] = []
+
+
+class Proposal(BaseModel):
+    """Something to do together right after a conversation, proposed in it."""
+
+    type: Literal["go_to", "do_task"]
+    location: str | None = None
+    task: str | None = None
+    task_kind: TaskKind | None = None
+    duration: int | None = None
 
 
 class DecideOutput(BaseModel):
@@ -43,6 +55,8 @@ class SpeakOutput(BaseModel):
     whisper: bool
     because_memory_ids: list[str] = []  # what the line passes on, if anything
     end_conversation: bool
+    propose: Proposal | None = None  # to do together once the conversation is over
+    accept: bool | None = None  # the answer to the other one's proposal
 
 
 class OpinionUpdate(BaseModel):
@@ -81,6 +95,12 @@ class ReflectOutput(BaseModel):
     plan: list[PlanItem]
 
 
+class SummarizeOutput(BaseModel):
+    """Output of the `summarize` task: what both people remember of a conversation."""
+
+    summary: str
+
+
 class InterviewOutput(BaseModel):
     """Output of the `interview` task."""
 
@@ -93,6 +113,7 @@ OUTPUT_MODELS: dict[str, type[BaseModel]] = {
     "decide": DecideOutput,
     "speak": SpeakOutput,
     "reflect": ReflectOutput,
+    "summarize": SummarizeOutput,
     "interview": InterviewOutput,
 }
 
@@ -110,6 +131,8 @@ FALLBACKS: dict[str, BaseModel] = {
         end_conversation=True,
     ),
     "reflect": ReflectOutput(opinions=[], intentions=[], plan=[]),
+    # Empty: the engine then keeps the conversation word for word.
+    "summarize": SummarizeOutput(summary=""),
     "interview": InterviewOutput(
         answer="(no answer)", emotion="neutral", because_memory_ids=[]
     ),

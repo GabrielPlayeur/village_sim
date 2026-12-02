@@ -4,19 +4,25 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from village.models.llm_io import TaskKind
+from village.models.llm_io import Action, TaskKind
 
 ActivityType = Literal["go_to", "talk_to", "task", "sleep"]
 # Ordered by priority: the first one present is the "primary" trigger in metrics.
 TRIGGER_PRIORITY = (
     "missed",
+    "invited",
     "important_memory",
     "plan_slot",
     "arrival",
     "activity_ended",
 )
 TriggerType = Literal[
-    "missed", "important_memory", "plan_slot", "arrival", "activity_ended"
+    "missed",
+    "invited",
+    "important_memory",
+    "plan_slot",
+    "arrival",
+    "activity_ended",
 ]
 
 
@@ -32,6 +38,8 @@ class Activity(BaseModel):
     intention_id: str | None = None
     seed_ids: list[str] = []  # passed on to whoever sees it
     is_chosen: bool = True  # False for a rest imposed by the engine: nobody notices it
+    destination: str | None = None  # of a walk chosen by `go_to`
+    companions: list[str] = []  # who set off on the same walk
 
     @property
     def is_visible(self) -> bool:
@@ -51,6 +59,17 @@ class Activity(BaseModel):
     def remaining(self, tick: int) -> int:
         """Ticks left, counting the given tick."""
         return max(0, self.end_tick - tick)
+
+
+class Agreement(BaseModel):
+    """A joint action agreed in a conversation, carried out at the next tick: the
+    choice is already made, so nobody involved is asked again."""
+
+    action: Action  # with its companions
+    leader: str  # who proposed it
+    tick: int  # of the conversation
+    call_id: str  # of the line that accepted it
+    proposal: str  # the line that proposed it
 
 
 class Talk(BaseModel):

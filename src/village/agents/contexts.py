@@ -11,7 +11,9 @@ from village.models.contexts import (
     Named,
     PersonView,
     ReflectContext,
+    SaidLine,
     SpeakContext,
+    SummarizeContext,
 )
 from village.models.memory import MemoryEntry
 from village.world.actions import legal_actions
@@ -35,7 +37,8 @@ def decide_context(
         + [trigger.detail for trigger in triggers]
     )
     here = next(loc for loc in state.world.locations if loc.id == npc.location)
-    neighbors = state.graph.neighbors(npc.location)
+    # Every other place: go_to walks there step by step.
+    neighbors = [loc.id for loc in state.world.locations if loc.id != npc.location]
     workplace = npc.role.workplace
     return DecideContext(
         clock=_clock_view(state),
@@ -70,6 +73,7 @@ def speak_context(
     transcript: list[Line],
     turns_left: int,
     topic: str | None,
+    proposal: str | None = None,
 ) -> SpeakContext:
     """Everything an NPC knows when it must say one line."""
     last_line = transcript[-1].text if transcript else ""
@@ -95,6 +99,32 @@ def speak_context(
         topic=topic,
         memories=_memories(state, settings, npc, query, earlier),
         intentions=npc.active_intentions,
+        places=[
+            _location(state, loc.id)
+            for loc in state.world.locations
+            if loc.id != npc.location
+        ],
+        proposal=proposal,
+    )
+
+
+def summarize_context(
+    state: WorldState,
+    conversation_id: str,
+    initiator: NpcState,
+    target: NpcState,
+    topic: str,
+    lines: list[SaidLine],
+) -> SummarizeContext:
+    """A finished conversation, to be summarized for both people."""
+    return SummarizeContext(
+        clock=_clock_view(state),
+        conversation_id=conversation_id,
+        location=_location(state, initiator.location),
+        initiator=Named(id=initiator.id, name=initiator.name),
+        target=Named(id=target.id, name=target.name),
+        topic=topic,
+        lines=lines,
     )
 
 
@@ -184,8 +214,9 @@ def _doing(state: WorldState, npc: NpcState) -> str | None:
     activity = npc.activity
     if activity is None or (activity.type == "task" and not activity.is_chosen):
         return None
-    if activity.type == "task":
-        return activity.label
+    if activity.type == "task" or activity.destination is not None:
+        company = [state.npcs[other].name for other in activity.companions]
+        return activity.label + (f" with {' and '.join(company)}" if company else "")
     return {"talk_to": "talking", "go_to": "walking", "sleep": "sleeping"}[
         activity.type
     ]

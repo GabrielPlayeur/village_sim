@@ -33,8 +33,34 @@ def _check_continue(state: WorldState, npc: NpcState, action: Action) -> str | N
 def _check_go_to(state: WorldState, npc: NpcState, action: Action) -> str | None:
     if action.location is None:
         return "missing_location"
-    if not state.graph.are_adjacent(npc.location, action.location):
-        return "not_adjacent"
+    if action.location not in {loc.id for loc in state.world.locations}:
+        return "unknown_location"
+    if action.location == npc.location:
+        return "already_here"
+    return _check_companions(state, npc, action)
+
+
+def _check_companions(state: WorldState, npc: NpcState, action: Action) -> str | None:
+    for other in action.companions:
+        reason = check_companion(state, npc, other)
+        if reason is not None:
+            return reason
+    return None
+
+
+def check_companion(state: WorldState, npc: NpcState, other: str) -> str | None:
+    """Can `npc` ask `other` to come along or join in? Only someone here, awake and
+    not in a conversation: nobody is asked from afar."""
+    if other == npc.id:
+        return "companion_is_self"
+    if other not in state.npcs:
+        return "unknown_companion"
+    if state.npcs[other].location != npc.location:
+        return "companion_not_here"
+    if state.npcs[other].is_asleep:
+        return "companion_asleep"
+    if other in state.talking:
+        return "companion_busy"
     return None
 
 
@@ -68,7 +94,7 @@ def _check_do_task(state: WorldState, npc: NpcState, action: Action) -> str | No
         return "missing_duration"
     if not MIN_DURATION <= action.duration <= MAX_DURATION:
         return "bad_duration"
-    return None
+    return _check_companions(state, npc, action)
 
 
 _CHECKS: dict[str, Callable[[WorldState, NpcState, Action], str | None]] = {
@@ -83,8 +109,12 @@ def legal_actions(state: WorldState, npc: NpcState) -> list[Action]:
     """All legal actions, as templates: topics, tasks and durations are left open."""
     resume = Action(type="continue")
     actions = [resume] if check(state, npc, resume) is None else []
-    for place in state.graph.neighbors(npc.location):
-        actions.append(Action(type="go_to", location=place))
+    for place in state.world.locations:
+        if place.id != npc.location:
+            actions.append(Action(type="go_to", location=place.id))
+    for other in state.at(npc.location, exclude=(npc.id,)):
+        if check_companion(state, npc, other.id) is None:
+            actions.append(Action(type="go_to", companions=[other.id]))
     for other in state.at(npc.location, exclude=(npc.id,)):
         if (
             check(state, npc, Action(type="talk_to", target=other.id, topic="-"))
@@ -92,4 +122,7 @@ def legal_actions(state: WorldState, npc: NpcState) -> list[Action]:
         ):
             actions.append(Action(type="talk_to", target=other.id))
     actions.append(Action(type="do_task"))
+    for other in state.at(npc.location, exclude=(npc.id,)):
+        if check_companion(state, npc, other.id) is None:
+            actions.append(Action(type="do_task", companions=[other.id]))
     return actions

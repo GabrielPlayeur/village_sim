@@ -18,10 +18,6 @@ class LocationGraph:
         """Locations one edge away, in a stable order."""
         return sorted(self._neighbors[location])
 
-    def are_adjacent(self, a: str, b: str) -> bool:
-        """True if one edge links a and b."""
-        return b in self._neighbors.get(a, [])
-
     def next_step(self, start: str, goal: str) -> str | None:
         """First location on a shortest path, or None if already there."""
         if start == goal:
@@ -38,6 +34,13 @@ class LocationGraph:
                     seen.add(other)
                     queue.append(other)
         raise ValueError(f"no path from {start} to {goal}")
+
+    def distance(self, start: str, goal: str) -> int:
+        """Number of edges on a shortest path."""
+        steps = 0
+        while (step := self.next_step(start, goal)) is not None:
+            start, steps = step, steps + 1
+        return steps
 
     def check_connected(self) -> None:
         """Raise ValueError if some location cannot be reached."""

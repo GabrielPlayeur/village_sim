@@ -7,12 +7,19 @@ from village.agents.prompts import render
 from village.llm.caller import LLMCaller
 from village.llm.client import LLMRequest
 from village.models.content import SimSettings
-from village.models.contexts import Context, DecideContext, ReflectContext, SpeakContext
+from village.models.contexts import (
+    Context,
+    DecideContext,
+    ReflectContext,
+    SpeakContext,
+    SummarizeContext,
+)
 from village.models.llm_io import (
     Action,
     DecideOutput,
     ReflectOutput,
     SpeakOutput,
+    SummarizeOutput,
     output_schema,
 )
 
@@ -45,14 +52,23 @@ class Reflection:
     valid: bool
 
 
+@dataclass
+class Summary:
+    """The record of a conversation and the call it came from."""
+
+    output: SummarizeOutput
+    call_id: str
+    valid: bool
+
+
 class Controller(Protocol):
     """Chooses for a batch of NPCs at once, so LLM calls can run concurrently."""
 
     async def decide(
-        self, contexts: list[DecideContext], attempt: int = 1
+        self, contexts: list[DecideContext], attempt: int = 1, invited: bool = False
     ) -> list[Decision]:
-        """One decision per context, in the same order. `attempt` counts the calls of
-        the same NPCs in the same tick."""
+        """One decision per context, in the same order. `attempt` counts the rounds of
+        the tick; `invited` marks the answers to an invitation, made in the same round."""
         ...
 
     async def speak(self, contexts: list[SpeakContext]) -> list[Speech]:
@@ -61,6 +77,10 @@ class Controller(Protocol):
 
     async def reflect(self, contexts: list[ReflectContext]) -> list[Reflection]:
         """One reflection per context, in the same order."""
+        ...
+
+    async def summarize(self, contexts: list[SummarizeContext]) -> list[Summary]:
+        """One summary per finished conversation, in the same order."""
         ...
 
 
@@ -73,10 +93,10 @@ class LLMController:
         self._seed = seed
 
     async def decide(
-        self, contexts: list[DecideContext], attempt: int = 1
+        self, contexts: list[DecideContext], attempt: int = 1, invited: bool = False
     ) -> list[Decision]:
         """See Controller."""
-        again = f"-{attempt}" if attempt > 1 else ""
+        again = (f"-{attempt}" if attempt > 1 else "") + ("-invited" if invited else "")
         requests = [
             self._request(
                 "decide", ctx, f"decide-{ctx.clock.tick}-{ctx.card.id}{again}"
@@ -118,14 +138,33 @@ class LLMController:
             reflections.append(Reflection(result.output, request.call_id, result.valid))
         return reflections
 
-    def _request(self, task: str, context: Context, call_id: str) -> LLMRequest:
+    async def summarize(self, contexts: list[SummarizeContext]) -> list[Summary]:
+        """See Controller."""
+        requests = [
+            self._request(
+                "summarize",
+                ctx,
+                f"summarize-{ctx.conversation_id}",
+                npc=ctx.initiator.id,
+            )
+            for ctx in contexts
+        ]
+        summaries = []
+        for request, result in zip(requests, await self._caller.call(requests)):
+            assert isinstance(result.output, SummarizeOutput)
+            summaries.append(Summary(result.output, request.call_id, result.valid))
+        return summaries
+
+    def _request(
+        self, task: str, context: Context, call_id: str, npc: str | None = None
+    ) -> LLMRequest:
         settings = self._settings
         style = settings.prompt_style
         is_reflect = task == "reflect"
         return LLMRequest(
             call_id=call_id,
             task=task,
-            npc=context.card.id,
+            npc=npc or context.card.id,  # type: ignore[union-attr]
             tick=context.clock.tick,
             prompt_style=style,
             context=context,

@@ -53,7 +53,7 @@ def test_logged_calls_rerender_exactly(tmp_path, style):
         spoken = record.parsed_output.get("whisper")
         assert record.whisper == spoken
         assert (spoken is not None) == (record.task == "speak")
-    assert tasks == {"decide", "speak", "reflect"}
+    assert tasks == {"decide", "speak", "reflect", "summarize"}
 
 
 def test_mock_outputs_are_always_legal(tmp_path):
@@ -96,7 +96,11 @@ def test_event_call_ids_match_the_call_log(tmp_path):
     used = [
         e.payload["call_id"]
         for e in events
-        if e.type in ("action", "utterance", "reflect")
+        if e.type in ("action", "utterance", "reflect") and e.payload["call_id"]
+    ] + [
+        e.payload["summary_call_id"]
+        for e in events
+        if e.type == "conversation_ended" and e.payload["summary_call_id"]
     ]
     assert len(used) == len(set(used)) and set(used) == calls
 

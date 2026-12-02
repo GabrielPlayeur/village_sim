@@ -6,7 +6,7 @@ Examples:
 
 Steps (a few hundredths of a cent with OpenRouter):
 1. one raw call with a tiny prompt that must answer {"msg": "..."};
-2. one call per task of the engine (decide, speak, reflect, interview), built by the engine
+2. one call per task of the engine (decide, speak, reflect, summarize, interview), built by the engine
    from the first NPCs of an event at tick 0, shown in full with --show;
 3. the same calls again: the second round should read most of its prompt from the cache.
 It fails if an answer contains reasoning, is not valid for its schema, is too long, or if
@@ -26,6 +26,7 @@ from village.agents.contexts import (
     interview_context,
     reflect_context,
     speak_context,
+    summarize_context,
 )
 from village.agents.prompts import render
 from village.config import load_config
@@ -33,6 +34,7 @@ from village.llm.build import add_model_options, api_key, build_client
 from village.llm.client import LLMClient, LLMRequest, LLMResponse
 from village.llm.parsing import parse_output
 from village.models.activity import Trigger
+from village.models.contexts import SaidLine
 from village.models.llm_io import output_schema
 from village.models.options import (
     OPENROUTER_MODEL,
@@ -47,7 +49,13 @@ from village.models.records import Message
 from village.world.state import initial_state
 
 ROOT = Path(__file__).parent.parent
-MAX_TOKENS = {"decide": 200, "speak": 150, "reflect": 1200, "interview": 300}
+MAX_TOKENS = {
+    "decide": 200,
+    "speak": 150,
+    "reflect": 1200,
+    "summarize": 120,
+    "interview": 300,
+}
 QUESTION = "What do you think of the people of this village?"
 RAW_ID = "check-raw"
 RAW_SCHEMA = {
@@ -72,6 +80,22 @@ def requests(event: Path, npcs: int = 8) -> list[LLMRequest]:
             "decide": decide_context(state, settings, npc, free),
             "speak": speak_context(state, settings, npc, partner, [], 4, "the news"),
             "reflect": reflect_context(state, settings, npc),
+            "summarize": summarize_context(
+                state,
+                f"check_{npc.id}",
+                npc,
+                partner,
+                "the news",
+                [
+                    SaidLine(speaker=npc.name, text="Have you heard about the mill?"),
+                    SaidLine(speaker=partner.name, text="No. What about it?"),
+                    SaidLine(
+                        speaker=npc.name,
+                        text="The miller sold it, but keep it to yourself.",
+                        whisper=True,
+                    ),
+                ],
+            ),
             "interview": interview_context(state, settings, npc, QUESTION, ""),
         }
         for task, context in contexts.items():

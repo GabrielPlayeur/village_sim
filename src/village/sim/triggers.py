@@ -5,9 +5,13 @@ from village.sim.simulation import Simulation
 from village.world.state import NpcState
 
 
-def queue_arrival(sim: Simulation, mover: NpcState) -> None:
-    """Tell people at the mover's new location; `collect` filters at the next tick."""
-    for npc in sim.state.at(mover.location, exclude=(mover.id,)):
+def queue_arrival(
+    sim: Simulation, mover: NpcState, exclude: tuple[str, ...] = ()
+) -> None:
+    """Tell people at the mover's new location; `collect` filters at the next tick.
+
+    `exclude`: those who came with the mover."""
+    for npc in sim.state.at(mover.location, exclude=(mover.id, *exclude)):
         npc.pending_triggers.append(
             Trigger(type="arrival", detail=f"{mover.name} just arrived.", npc=mover.id)
         )
@@ -17,6 +21,8 @@ def collect(sim: Simulation) -> dict[str, list[Trigger]]:
     """Consume queued triggers. NPCs that are absent from the result keep going."""
     result = {}
     for npc in sim.state.npcs.values():
+        if npc.agreement is not None:
+            continue  # already chose, in a conversation; its triggers wait
         triggers = [t for t in npc.pending_triggers if t.type != "arrival"]
         triggers += _plan_slots(sim, npc)
         triggers += _arrivals(sim, npc)

@@ -24,7 +24,7 @@ A 9B model in Q4 is about 6 GB, so it fits on an 8–12 GB gaming GPU, without a
 |---|---|---|
 | God mode: interventions at given ticks | **No god.** A starting situation and starting facts, then no outside event | simpler, and the story comes from the NPCs |
 | Output: the demo and automatic metrics | Logs and metrics, **plus interviews of the NPCs** | it shows whether an NPC's story really changed it |
-| 2 tasks: `decide`, `speak` | 3 tasks: `decide`, `speak`, `reflect`, plus `interview` outside of the simulation | opinions, intentions and plans need a nightly reflection |
+| 2 tasks: `decide`, `speak` | 4 tasks: `decide`, `speak`, `reflect`, `summarize`, plus `interview` outside of the simulation | opinions, intentions and plans need a nightly reflection; summaries keep memories short |
 | Every NPC decides at every tick | Activities last several ticks; an NPC decides only when triggered | far fewer calls |
 | `go_to`, `talk_to`, `work`, `give_item`, `rest` | `continue`, `go_to`, `talk_to`, `do_task` (free text) | social-only village: no objects, no money |
 | 5–6 NPCs with hand-made tensions | 8 NPCs in fixed roles, generated for each event; a model writes their backstories | many different villages for the dataset |
@@ -37,7 +37,7 @@ A 9B model in Q4 is about 6 GB, so it fits on an 8–12 GB gaming GPU, without a
 ### Still true
 
 - The simulation runs without UI on the server and is replayed locally from its logs.
-- Conversations are capped at 4 lines.
+- Conversations are capped at 8 lines (`max_turns`), and end earlier once they have done their job.
 - Data comes from distillation: the logs of a large teacher model.
 - We compare several sizes up to 9B, base and fine-tuned, with the teacher as the reference.
 - No player in scope. The `Controller` interface keeps the door open.
@@ -55,16 +55,17 @@ Each fact is a seed (`seed_1`, ...). Intentions, actions and gatherings are **se
 
 ## State of the code
 
-The engine is complete and tested with a mock model. **No real model has ever been called**, so every number we have only checks the plumbing. How it works: [architecture.md](architecture.md). Diagrams: [engine_overview.html](engine_overview.html).
+The engine is complete and tested with a mock model. Pilot runs of 1 to 2 days used the teacher through OpenRouter (DeepSeek V4.1 Flash 1017, [openrouter.md](openrouter.md)); they led to the behaviour changes below and are compared with `scripts/behaviour_report.py`. How it works: [architecture.md](architecture.md). Diagrams: [engine_overview.html](engine_overview.html).
 
 | Part | State |
 |---|---|
 | World, clock, tick loop, actions, conversations, whispers, overhearing | done |
+| Walking anywhere, doing things together (requests, invitations, agreements in a talk), work that leaves traces | done, to measure on the teacher |
 | Memory: importance, deduplication, retrieval by keywords or embeddings | done |
 | Nightly reflection: opinions, intentions, plan of the next day | done |
 | Starting situation and facts (replaces the god) | done |
 | Traces of facts and their spread | done |
-| LLM clients (mock, OpenAI-compatible), retries, fallbacks, budget, resuming | done |
+| LLM clients (mock, OpenAI-compatible, OpenRouter), retries, fallbacks, budget, resuming | done |
 | Logs, snapshots, metrics, comparison of runs | done |
 | Re-rendering of the logs as a `short` style dataset | done |
 | Event generation: characters, personality, relationships, lore | done; backstories are written by a model ([backstories.md](backstories.md)) |
@@ -89,6 +90,8 @@ The engine is complete and tested with a mock model. **No real model has ever be
 - [x] Memory and retrieval, relationships that evolve, plans.
 - [x] Event log, call log, snapshots, resume.
 - [x] God interventions removed, replaced by the starting situation.
+- [x] Behaviour after the first pilots: tasks paused by a talk, facts about the day in the prompt, a usual day per character, one memory per conversation, a second decision after a lost race, neglected duties, walks anywhere, joint walks and tasks with consent, actions agreed in a talk, conversations remembered as a summary.
+- [ ] Check on the teacher that the village now does more than talk (`behaviour_report.py`), then the 7-day rumor pilot.
 
 ### 3. Event generation
 - [x] Merge of Esteban's random villagers and lores, and of the relationship rules of `npc-generation`.
@@ -125,7 +128,7 @@ Decided: we interview at the start and at the end; the model that played the vil
 
 ### 7. Data (distillation)
 - [ ] Teacher runs on many events.
-- [x] Extract and re-render `decide`, `speak` and `reflect` calls; invalid calls skipped; test villages refused.
+- [x] Extract and re-render `decide`, `speak`, `reflect` and `summarize` calls; invalid calls skipped; test villages refused.
 - [ ] Filters: illegal actions, loops, repetitions, out of character, duplicates. Manual review of a sample.
 - [ ] Hard cases: absurd facts, facts that contradict what the NPC knows.
 - [ ] Split into train, validation and test.

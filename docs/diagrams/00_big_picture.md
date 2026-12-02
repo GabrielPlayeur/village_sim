@@ -6,7 +6,7 @@ flowchart LR
     sit["situation<br/>what everybody knows"]:::data
     facts["facts<br/>what some people know"]:::data
     start["starting state<br/>WorldState, memories"]:::state
-    loop["the village lives on its own<br/>decide, speak, reflect"]:::llm
+    loop["the village lives on its own<br/>decide, speak, summarize, reflect"]:::llm
     mind["each NPC's story: memories,<br/>opinions, intentions"]:::state
     logs["events.jsonl, calls.jsonl,<br/>snapshots/, summary.json"]:::data
     ask["interview the NPCs<br/>same questions, start and end"]:::llm

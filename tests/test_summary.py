@@ -155,7 +155,7 @@ def test_summary_contains_every_metric(tmp_path):
     clients = dict.fromkeys(TASKS, MockLLM())
     asyncio.run(run_simulation(config, clients, run_dir))
     summary = json.loads((run_dir / "summary.json").read_text())
-    assert set(summary["llm_calls"]) == {"decide", "speak", "reflect"}
+    assert set(summary["llm_calls"]) == {"decide", "speak", "reflect", "summarize"}
     assert {"by_trigger", "if_every_tick", "continue_share"} <= set(
         summary["decide_calls"]
     )
@@ -168,12 +168,18 @@ def test_summary_contains_every_metric(tmp_path):
     assert {"count", "by_origin", "co_presence_episodes", "details"} <= set(
         summary["gatherings"]
     )
-    fact = summary["facts"]["seed_1"]
-    assert sum(fact["by_via"].values()) == fact["reached"]
-    assert fact["reached"] > 1  # the mock passes memories on
+    for fact in summary["facts"].values():
+        assert sum(fact["by_via"].values()) == fact["reached"]
+    # The mock passes memories on: at least one fact goes beyond who knew it.
+    assert max(fact["reached"] for fact in summary["facts"].values()) > 1
     assert summary["affinity"]["mean_absolute_change_per_day"] > 0
-    assert set(summary["invalid_outputs"]) == {"decide", "speak", "reflect"}
-    assert set(summary["token_usage"]) == {"decide", "speak", "reflect"}
+    assert set(summary["invalid_outputs"]) == {
+        "decide",
+        "speak",
+        "reflect",
+        "summarize",
+    }
+    assert set(summary["token_usage"]) == {"decide", "speak", "reflect", "summarize"}
     assert "seed_1: reached" in format_summary(summary)
 
 

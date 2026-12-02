@@ -2,13 +2,15 @@
 
 from dataclasses import dataclass, field
 
-from village.agents.contexts import speak_context
+from village.agents.contexts import speak_context, summarize_context
 from village.agents.controller import Speech
-from village.models.activity import Talk
-from village.models.contexts import Line, SpeakContext
+from village.models.activity import Agreement, Talk
+from village.models.contexts import Line, SaidLine, SpeakContext
+from village.models.llm_io import Action, Proposal
 from village.models.provenance import Provenance
 from village.sim.simulation import Simulation
 from village.sim.speech import Said, remember_conversation, spread_words
+from village.world.actions import check
 
 
 @dataclass
@@ -29,6 +31,11 @@ class _Conversation:
     transcript: list[Line] = field(default_factory=list)
     said: list[Said] = field(default_factory=list)
     ended_by: str | None = None
+    # A joint action proposed by the last speaker, which the next line answers.
+    proposal: Action | None = None
+    proposed_by: str | None = None
+    proposal_line: str = ""
+    agreed: bool = False
 
     @property
     def people(self) -> list[str]:
@@ -61,8 +68,40 @@ async def run_conversations(sim: Simulation, meetings: list[Meeting]) -> None:
         speeches = await sim.controller.speak(contexts)
         for conversation, context, speech in zip(active, contexts, speeches):
             _say(sim, conversation, context, speech)
+    summaries = await _summarize(sim, conversations)
     for conversation in conversations:
-        _end(sim, conversation)
+        _end(sim, conversation, *summaries.get(conversation.id, (None, None)))
+
+
+async def _summarize(
+    sim: Simulation, conversations: list[_Conversation]
+) -> dict[str, tuple[str | None, str | None]]:
+    """One summarize call per conversation long enough, all in one batch. Returns the
+    summary (None if it failed: the conversation is then kept word for word) and the
+    call id, per conversation."""
+    long = [c for c in conversations if len(c.said) >= sim.settings.summary_min_lines]
+    if not long:
+        return {}
+    npcs = sim.state.npcs
+    contexts = [
+        summarize_context(
+            sim.state,
+            c.id,
+            npcs[c.meeting.initiator],
+            npcs[c.meeting.target],
+            c.meeting.topic,
+            [
+                SaidLine(speaker=npcs[s.speaker].name, text=s.text, whisper=s.whisper)
+                for s in c.said
+            ],
+        )
+        for c in long
+    ]
+    results = await sim.controller.summarize(contexts)
+    return {
+        c.id: ((r.output.summary.strip() or None) if r.valid else None, r.call_id)
+        for c, r in zip(long, results)
+    }
 
 
 def _start(sim: Simulation, conversation: _Conversation) -> None:
@@ -98,7 +137,32 @@ def _context(
         conversation.transcript,
         turns_left,
         None if conversation.transcript else conversation.meeting.topic,
+        _describe(sim, conversation),
     )
+
+
+def _describe(sim: Simulation, conversation: _Conversation) -> str | None:
+    """The proposal the next speaker must answer, in words."""
+    action = conversation.proposal
+    if action is None or conversation.proposed_by is None:
+        return None
+    who = sim.state.npcs[conversation.proposed_by].name
+    if action.type == "go_to":
+        place = sim.state.location_name(action.location or "")
+        return f"{who} proposes that you go to {place} together, right after this."
+    return (
+        f"{who} proposes that you spend {action.duration}h {action.task} together, "
+        "right after this."
+    )
+
+
+def _proposed(sim: Simulation, speaker, listener, proposal: Proposal) -> Action | None:
+    """The joint action a line proposes, if it is legal for the speaker. The partner
+    is here by definition, and only busy talking with the speaker."""
+    alone = Action(**proposal.model_dump())
+    if check(sim.state, speaker, alone) is not None:
+        return None
+    return alone.model_copy(update={"companions": [listener.id]})
 
 
 def _say(
@@ -118,18 +182,53 @@ def _say(
         reason,
         conversation_id=conversation.id,
         turn=len(conversation.transcript) + 1,
+        propose=speech.output.propose and speech.output.propose.model_dump(),
+        accept=speech.output.accept,
     )
     conversation.said.append(said)
-    line = Line(speaker=speaker.name, text=speech.output.utterance)
+    output = speech.output
+    line = Line(speaker=speaker.name, text=output.utterance)
     conversation.transcript.append(line)
-    if speech.output.end_conversation:
+    if conversation.proposal is not None and output.accept:
+        # Agreed: the conversation is over, and the next tick is already chosen.
+        assert conversation.proposed_by is not None
+        deal = Agreement(
+            action=conversation.proposal,
+            leader=conversation.proposed_by,
+            tick=sim.tick,
+            call_id=speech.call_id,
+            proposal=conversation.proposal_line,
+        )
+        for npc in (speaker, listener):
+            npc.agreement = deal
+            npc.paused = None
+        conversation.ended_by, conversation.agreed = speaker.id, True
+        conversation.proposal = None
+        return
+    conversation.proposal = None
+    if output.propose is not None:
+        conversation.proposal = _proposed(sim, speaker, listener, output.propose)
+        conversation.proposed_by = speaker.id
+        conversation.proposal_line = output.utterance
+    # A proposal waits for its answer.
+    if output.end_conversation and conversation.proposal is None:
         conversation.ended_by = speaker.id
 
 
-def _end(sim: Simulation, conversation: _Conversation) -> None:
+def _end(
+    sim: Simulation,
+    conversation: _Conversation,
+    summary: str | None,
+    summary_call_id: str | None,
+) -> None:
     meeting = conversation.meeting
     remember_conversation(
-        sim, meeting.initiator, meeting.target, meeting.topic, conversation.said
+        sim,
+        meeting.initiator,
+        meeting.target,
+        meeting.topic,
+        conversation.said,
+        summary,
     )
     sim.events.emit(
         sim.tick,
@@ -137,6 +236,12 @@ def _end(sim: Simulation, conversation: _Conversation) -> None:
         conversation.people,
         conversation_id=conversation.id,
         turns=len(conversation.transcript),
-        why="ended_by_speaker" if conversation.ended_by else "turn_limit",
+        why="agreed"
+        if conversation.agreed
+        else "ended_by_speaker"
+        if conversation.ended_by
+        else "turn_limit",
         ended_by=conversation.ended_by,
+        summary=summary,
+        summary_call_id=summary_call_id,
     )

@@ -18,11 +18,14 @@ sequenceDiagram
     box rgb(220,252,231) Logs
         participant D as Recorder<br/>EventLog, CallLog
     end
-    E->>M: finish_due_activities: "I finished ..."
+    E->>M: finish_due_activities: "I finished ...", a task paused for a talk resumes
     E->>D: tick_started
     Note over E: at night, run_night_tick replaces all the rest
-    E->>T: who must decide, and why?
+    E->>M: notice_neglected_duties (after a morning or an afternoon)
+    E->>M: walk_on: walkers take one more step
+    E->>T: who must decide, and why? (not those who agreed in a talk)
     T-->>E: triggers per NPC
+    E->>M: carry out the actions agreed in last tick's talks, no call
     E->>R: one DecideContext per triggered NPC
     R->>M: retrieve top_k memories
     R->>P: context
@@ -30,22 +33,27 @@ sequenceDiagram
     L->>V: parse_output (one retry, then fallback)
     L->>D: CallRecord
     V-->>E: check against the state each NPC saw
-    Note over E: shuffle (seeded), then settle one by one
+    Note over E: shuffle (seeded), requests to do something together first
+    E->>L: invited companions answer, in the same round
     E->>V: check again (conflict?)
     E->>D: action event with its outcome
-    E->>M: _apply: move, task or talk, and witnesses
-    loop up to max_turns = 4, all conversations together
-        E->>R: speak_context
+    E->>M: _apply: walk, task or talk (alone or together), and witnesses
+    Note over E: a free NPC who lost a race decides once more (second round)
+    loop up to max_turns = 8, all conversations together
+        E->>R: speak_context (with a proposal to answer, if any)
         R->>P: context
         P->>L: one batch of lines
         L->>D: CallRecord
-        E->>M: spread_words: listener and bystanders
+        E->>D: utterance
     end
+    E->>L: summarize each conversation of 3 lines or more, one batch
+    E->>M: remember_conversation: a summary per participant, bystanders only news
+    E->>M: count the day: hours per task kind, work per period
     E->>D: snapshot every snapshot_every = 6 ticks
 ```
 
 The order is exactly the one of `run_tick` and `decide_step`. Nothing comes from outside during a run: the situation is set before tick 0. Only the calls inside one LLM batch run concurrently; the rest is sequential and deterministic.
-What happens in a tick (an arrival, an important memory) triggers decisions at the next tick, so nothing cascades.
-Every memory write also emits `memory_added` or `memory_refreshed`. Decision contexts are all built before any action is applied.
+What happens in a tick (an arrival, an important memory) triggers decisions at the next tick, so nothing cascades. Within a tick, at most two rounds of decisions: a lost race gets a second call.
+Every memory write also emits `memory_added` or `memory_refreshed`. Decision contexts of a round are all built before any action of that round is applied.
 
-Sources: `sim/engine.py`, `sim/deciding.py`, `sim/conversation.py`, `sim/triggers.py`, `sim/activities.py`, `agents/contexts.py`, `agents/controller.py`, `llm/caller.py`
+Sources: `sim/engine.py`, `sim/deciding.py`, `sim/conversation.py`, `sim/speech.py`, `sim/triggers.py`, `sim/activities.py`, `sim/walking.py`, `sim/duties.py`, `agents/contexts.py`, `agents/controller.py`, `llm/caller.py`

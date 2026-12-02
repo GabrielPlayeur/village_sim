@@ -8,7 +8,7 @@ classDiagram
         sociability 0 to 1
         traits 2 to 3
         speech_style, goals, secret
-        backstory, knowledge_limits
+        backstory, routine, knowledge_limits
     }
     class Relationship:::data {
         affinity -5 to 5
@@ -22,13 +22,13 @@ classDiagram
     class WorldState:::state {
         tick, world, graph, clock
         situation
-        npcs
+        npcs, talking
         at(location)
     }
     class NpcState:::state {
         location, home, role
-        pending_triggers
-        last_reflection
+        pending_triggers, paused, today
+        agreement, last_reflection
         active_intentions
         plan_slot(tick)
     }
@@ -36,6 +36,7 @@ classDiagram
         type go_to talk_to task sleep
         location, start_tick, duration
         task, task_kind
+        destination, companions
         intention_id, seed_ids, is_chosen
     }
     class Trigger:::state {

@@ -35,7 +35,7 @@ def start_activity(
             npc.location,
             _seen_as(sim, npc),
             npc.id,
-            (npc.id,),
+            (npc.id, *npc.activity.companions),
             seed_ids=npc.activity.seed_ids,
         )
 
@@ -121,7 +121,9 @@ def count_the_day(sim: Simulation) -> None:
 def _seen_as(sim: Simulation, npc: NpcState) -> str:
     assert npc.activity is not None
     place = sim.state.location_name(npc.activity.location)
-    return f"{npc.name} is {npc.activity.label} at {place}."
+    company = [sim.state.npcs[other].name for other in npc.activity.companions]
+    together = f" with {' and '.join(company)}" if company else ""
+    return f"{npc.name} is {npc.activity.label}{together} at {place}."
 
 
 def _emit(sim: Simulation, npc: NpcState, event: Any) -> None:

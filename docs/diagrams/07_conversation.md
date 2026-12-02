@@ -9,7 +9,7 @@ sequenceDiagram
     end
     box rgb(219,234,254) Pure code
         participant C as conversation.py<br/>run_conversations
-        participant S as speech.py<br/>spread_words
+        participant S as speech.py
     end
     box rgb(251,207,232) LLM
         participant L as speak call
@@ -19,25 +19,27 @@ sequenceDiagram
     end
     A->>C: talk_to(target, topic), legal and not busy
     C->>D: conversation_started (topic, seeds)
-    loop until end_conversation, at most max_turns = 4
+    loop until end_conversation or an agreement, at most max_turns = 8
         Note over A,O: the initiator speaks first, then they alternate
-        C->>L: SpeakContext (transcript, turns_left, topic on line 1)
-        L-->>C: utterance, emotion, whisper, because_memory_ids, end_conversation
-        C->>S: the line
-        S->>D: utterance (overheard_by or noticed_by)
-        alt normal line
-            S->>B: "A told me: ..."
-            S->>O: "A said to B: ..."
-        else whisper
-            S->>B: "A whispered to me: ..."
-            S->>O: "A whispered something to B."
+        C->>L: SpeakContext (transcript, turns_left, topic on line 1, proposal to answer)
+        L-->>C: utterance, emotion, whisper, because_memory_ids, end_conversation, propose, accept
+        C->>S: spread_words
+        S->>D: utterance (overheard_by or noticed_by, propose, accept)
+        opt accept of the other one's proposal
+            C->>A: agreement: the next tick is chosen for both
         end
     end
-    C->>D: conversation_ended (ended_by_speaker or turn_limit)
+    C->>L: summarize call (3 lines or more), all conversations in one batch
+    L-->>C: summary, at most 40 words
+    C->>S: remember_conversation
+    S->>A: one memory: "I went to talk with B about ... <summary>"
+    S->>B: one memory: "A came to talk with me. <summary>"
+    S->>O: only the lines new to them or naming them, and noticed whispers
+    C->>D: conversation_ended (why, summary, summary_call_id)
 ```
 
-A and B alternate as speaker and listener; the memories are drawn for a line by A. The speaker also remembers "I told B: ..." or "I whispered to B: ...".
-All conversations of a tick advance together, so one turn of all of them is a single LLM batch.
+A line may `propose` something to do together right after (a walk, or a task); the other one's next line answers with `accept`. Accepted, the conversation ends and, at the next tick, the engine carries it out without asking either of them. Refused, the conversation goes on.
+All conversations of a tick advance together, so one turn of all of them is a single LLM batch; so are their summaries. A conversation of one or two lines, or whose summary failed, is remembered word for word.
 Nobody else joins: bystanders only listen, and may react at the next tick.
 
-Sources: `sim/conversation.py`, `sim/speech.py`, `models/contexts.py`, `models/llm_io.py`
+Sources: `sim/conversation.py`, `sim/speech.py`, `sim/deciding.py`, `models/contexts.py`, `models/llm_io.py`, `models/activity.py`

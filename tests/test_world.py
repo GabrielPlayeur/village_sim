@@ -68,8 +68,20 @@ def test_unknown_ids_in_config_are_rejected(config):
         (Action(type="continue"), "nothing_to_continue"),
         (Action(type="go_to", location="farm"), None),
         (Action(type="go_to"), "missing_location"),
-        (Action(type="go_to", location="tavern"), "not_adjacent"),
-        (Action(type="go_to", location="moon"), "not_adjacent"),
+        (Action(type="go_to", location="tavern"), "already_here"),
+        (Action(type="go_to", location="moon"), "unknown_location"),
+        (Action(type="go_to", location="house_2"), None),  # two steps away
+        (Action(type="go_to", location="farm", companions=["tom"]), None),
+        (
+            Action(type="go_to", location="farm", companions=["greta"]),
+            "companion_not_here",
+        ),
+        (
+            Action(type="go_to", location="farm", companions=["mara"]),
+            "companion_is_self",
+        ),
+        (work(2, companions=["tom"]), None),
+        (work(2, companions=["tom", "greta"]), "companion_not_here"),
         (talk("tom"), None),
         (talk("tom", topic=None), "missing_topic"),
         (talk("tom", topic="  "), "missing_topic"),
@@ -101,9 +113,16 @@ def test_tasks_can_be_done_anywhere(sim):
             assert check(sim.state, npc, work(2, kind=kind)) is None
 
 
-def test_leaves_are_not_adjacent(sim):
-    action = Action(type="go_to", location="house_2")
-    assert check(sim.state, sim.state.npcs["tom"], action) == "not_adjacent"
+def test_only_people_here_and_free_can_be_asked_along(sim):
+    """Nobody is asked from afar, nor in the middle of a conversation."""
+    tom, mara = sim.state.npcs["tom"], sim.state.npcs["mara"]
+    action = Action(type="go_to", location="farm", companions=["tom"])
+    tom.location = "farm"
+    assert check(sim.state, mara, action) == "companion_not_here"
+    tom.location = "tavern"
+    assert check(sim.state, mara, action) is None
+    sim.state.talking["tom"] = "greta"
+    assert check(sim.state, mara, action) == "companion_busy"
 
 
 def test_continue_needs_a_task_with_time_left(sim):
@@ -123,7 +142,9 @@ def test_every_listed_legal_action_passes_validation(sim):
         if action.type == "talk_to":
             action.topic = "bread"
         if action.type == "do_task":
-            action = work(2)
+            action = work(2, companions=action.companions)
+        if action.type == "go_to" and action.location is None:
+            action.location = "farm"
         assert check(sim.state, mara, action) is None
 
 

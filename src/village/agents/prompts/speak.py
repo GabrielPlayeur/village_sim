@@ -20,16 +20,25 @@ Do not repeat what was already said. You may lie, gossip or keep secrets.
 Everybody here hears what you say aloud. Set whisper to true if only the person you talk to \
 should hear it: the others will see that you whisper.
 List in because_memory_ids the memories your line passes on, by their ids in brackets.
-Set end_conversation to true when there is nothing left to say."""
+Set end_conversation to true once the conversation has done its job: you have said what \
+you came to say, or you are going round in circles.
+To do something together right after this conversation, set propose (not on the last \
+line): {"type": "go_to", "location": "<place id>"} or {"type": "do_task", "task": "...", \
+"task_kind": "...", "duration": 1-8}; the other one answers. If the other one has just \
+proposed something, set accept to true (the conversation ends and you both do it) or false. \
+Otherwise leave propose and accept null."""
 
 _RULES_SHORT = """\
 Say your next line, in character, in one or two short sentences. Only the listener hears a
-whisper. Give the ids of the memories your line passes on."""
+whisper. Give the ids of the memories your line passes on. End the conversation once it has
+done its job. propose: something to do together right after (go_to or do_task); accept:
+your answer to a proposal."""
 
 _FORMAT = """\
 Answer with JSON only:
 {"utterance": "...", "emotion": "neutral|happy|angry|afraid|sad|curious|suspicious|amused", \
-"whisper": false, "because_memory_ids": [], "end_conversation": false}"""
+"whisper": false, "because_memory_ids": [], "end_conversation": false, "propose": null, \
+"accept": null}"""
 
 
 def render_speak(context: SpeakContext, style: PromptStyle) -> tuple[str, str]:
@@ -40,16 +49,19 @@ def render_speak(context: SpeakContext, style: PromptStyle) -> tuple[str, str]:
         situation_section(context.situation),
         card_section(context.card, context.role, style),
     )
+    places = ", ".join(named(place) for place in context.places)
     user = "\n\n".join(
         [
             intentions_section(context.intentions),
             *opinions_section("What you think of others:", context.others),
             memories_section(context.memories, context.clock, with_ids=True),
-            f"{clock_line(context.clock)} You are at {named(context.location)}.",
+            f"{clock_line(context.clock)} You are at {named(context.location)}. "
+            f"Other places: {places}.",
             f"You are talking with {person_line(context.partner, with_id=False)}",
             f"Also here: {', '.join(b.name for b in context.bystanders) or 'nobody'}",
             *_topic(context),
             _transcript(context),
+            *([context.proposal] if context.proposal else []),
             f"Lines left in this conversation, including yours: {context.turns_left}",
         ]
     )

@@ -12,6 +12,7 @@ async def run_night_tick(sim: Simulation) -> None:
         for npc in sim.state.npcs.values():
             end_activity(sim, npc)
             npc.paused = None  # a task does not go on the next day
+            npc.agreement = None
         await reflect_step(sim)
     for npc in sim.state.npcs.values():
         # Nobody may be interrupted at night, but news must still matter at dawn.

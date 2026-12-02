@@ -54,7 +54,12 @@ def test_rerender_all_tasks_in_both_styles(tmp_path):
         out = tmp_path / f"{style}.jsonl"
         rerender.main([str(run_dir), "--style", style, "--out", str(out)])
         examples = [json.loads(line) for line in out.read_text().splitlines()]
-        assert {e["task"] for e in examples} == {"decide", "speak", "reflect"}
+        assert {e["task"] for e in examples} == {
+            "decide",
+            "speak",
+            "reflect",
+            "summarize",
+        }
         assert len(examples) == len(calls)
         for example in examples:
             record = calls[example["call_id"]]
@@ -72,7 +77,9 @@ def test_a_full_run_rerenders_to_exactly_what_a_short_run_logs(tmp_path):
     full, short = _run(tmp_path), _run(tmp_path, "--prompt-style", "short")
     logged = _calls(short)
     examples = list(
-        rerender.rerender_run(full, "short", ["decide", "speak", "reflect"])
+        rerender.rerender_run(
+            full, "short", ["decide", "speak", "reflect", "summarize"]
+        )
     )
     assert len(examples) == len(logged)
     for example in examples:
@@ -159,11 +166,12 @@ check_model = _load("check_model")
 
 
 def test_check_model_flags_thinking_long_answers_and_missing_usage():
-    assert len(check_model.requests(TEST_EVENT, npcs=2)) == 8
+    assert len(check_model.requests(TEST_EVENT, npcs=2)) == 10  # 5 tasks, 2 NPCs
     assert {r.task for r in check_model.requests(TEST_EVENT)} == {
         "decide",
         "speak",
         "reflect",
+        "summarize",
         "interview",
     }
     good = {

@@ -26,10 +26,10 @@ def talking(sim):
 def test_turn_limit(talking):
     talking.controller.lines = [say(f"line {i}") for i in range(10)]
     run_ticks(talking, 1)
-    assert len(events_of(talking, "utterance")) == 4
+    assert len(events_of(talking, "utterance")) == talking.settings.max_turns == 8
     assert events_of(talking, "conversation_ended")[0].payload["why"] == "turn_limit"
     speakers = [e.actors[0] for e in events_of(talking, "utterance")]
-    assert speakers == ["mara", "tom", "mara", "tom"]
+    assert speakers == ["mara", "tom"] * 4
 
 
 def test_early_end(talking):
@@ -263,3 +263,80 @@ def test_addressed_npc_keeps_its_activity(talking):
     assert talking.controller.who_decided(1) == ["mara"]
     assert talking.state.npcs["tom"].activity.end_tick == 6
     assert len(events_of(talking, "conversation_started")) == 1
+
+
+def _three_lines(talking, summary=None, cited=None, whisper=False):
+    talking.state.npcs["greta"].location = "tavern"
+    if summary is not None:
+        talking.controller.summaries = [summary]
+    because = [cited] if cited else []
+    talking.controller.lines = [
+        say("The well is cursed.", whisper=whisper, because_memory_ids=because),
+        say("Who says so?"),
+        say("Everybody.", end=True),
+    ]
+    run_ticks(talking, 1)
+
+
+def test_participants_remember_a_summary_of_a_long_talk(talking):
+    _three_lines(talking, summary="Mara told Tom the well was cursed; Tom doubted it.")
+    (asked,) = talking.controller.summarize_calls
+    assert [(line.speaker, line.text) for line in asked.lines] == [
+        ("Mara", "The well is cursed."),
+        ("Tom", "Who says so?"),
+        ("Mara", "Everybody."),
+    ]
+    assert (asked.initiator.id, asked.target.id, asked.topic) == (
+        "mara",
+        "tom",
+        "the harvest",
+    )
+    (mara,) = _talk_memories(talking, "mara")
+    (tom,) = _talk_memories(talking, "tom")
+    assert mara.content == (
+        "I went to talk with Tom about the harvest. "
+        "Mara told Tom the well was cursed; Tom doubted it."
+    )
+    assert tom.content == (
+        "Mara came to talk with me. Mara told Tom the well was cursed; Tom doubted it."
+    )
+    ended = events_of(talking, "conversation_ended")[0].payload
+    assert ended["summary"] == "Mara told Tom the well was cursed; Tom doubted it."
+    assert ended["summary_call_id"] == "m1"
+
+
+def test_seeds_come_from_the_lines_whatever_the_summary_says(talking):
+    cited = _plant_fact(talking)
+    _three_lines(talking, summary="They chatted.", cited=cited)
+    (tom,) = _talk_memories(talking, "tom")
+    assert tom.seed_ids == ["seed_1"] and tom.importance == NEWS_IMPORTANCE["heard"]
+
+
+def test_bystanders_still_keep_the_words_they_caught(talking):
+    cited = _plant_fact(talking)
+    _three_lines(talking, summary="They chatted.", cited=cited)
+    (greta,) = _talk_memories(talking, "greta")
+    assert greta.content == 'I overheard Mara and Tom: Mara: "The well is cursed."'
+
+
+def test_a_short_talk_is_kept_word_for_word_without_a_call(talking):
+    talking.controller.lines = [say("Hello."), say("Bye.", end=True)]
+    run_ticks(talking, 1)
+    assert talking.controller.summarize_calls == []
+    (mara,) = _talk_memories(talking, "mara")
+    assert mara.content.endswith('Me: "Hello." Tom: "Bye."')
+
+
+def test_a_failed_summary_falls_back_to_the_words(talking):
+    _three_lines(talking, summary="")
+    (mara,) = _talk_memories(talking, "mara")
+    assert 'Me: "The well is cursed."' in mara.content
+
+
+def test_the_summarize_prompt_marks_whispers_and_needs_no_card(talking):
+    _three_lines(talking, whisper=True)
+    (asked,) = talking.controller.summarize_calls
+    system, user = (m.content for m in render("summarize", asked, "full"))
+    assert "Mara (whispering): The well is cursed." in user
+    assert "Mara came to talk with Tom about: the harvest" in user
+    assert "(whispered)" in system and "Mara" not in system

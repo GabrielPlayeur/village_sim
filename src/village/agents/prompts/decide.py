@@ -22,7 +22,7 @@ _RULES_FULL = """\
 Choose what to do next. Stay in character: act on your goals, feelings and memories.
 Actions:
 - continue: keep doing your current task (only if you were interrupted)
-- go_to: walk to a neighboring place (set location)
+- go_to: walk to any place (set location; one hour per step on the way)
 - talk_to: start a conversation with someone here (set target, and topic: what you want \
 to talk about)
 - do_task: do something for a while, anywhere (set task, task_kind and duration)
@@ -30,19 +30,22 @@ to talk about)
   task_kind: work (your job), craft (making or repairing), leisure, expression (singing, \
 praying, carving...) or rest
   duration: 1 to 8 hours
+companions (go_to and do_task): ids of people here you ask to come along or join in; \
+each one is asked and may refuse. [] to go or do it alone.
 intention_id: the intention this action serves, or null. Your plan is only a guide.
 Use the ids in parentheses, and null for the fields you do not need."""
 
 _RULES_SHORT = """\
 Choose your next action: continue, go_to, talk_to (with a topic) or do_task (task starting
 with an -ing verb, task_kind work, craft, leisure, expression or rest, duration 1 to 8).
+For go_to and do_task, companions: people here you ask to do it with you ([] if alone).
 Use the ids in parentheses, null for unused fields."""
 
 _FORMAT = """\
 Answer with JSON only:
 {"reason": "<max 20 words>", "action": {"type": "...", "target": null, \
 "location": null, "topic": null, "task": null, "task_kind": null, "duration": null, \
-"intention_id": null}}"""
+"intention_id": null, "companions": []}}"""
 
 
 def render_decide(context: DecideContext, style: PromptStyle) -> tuple[str, str]:
@@ -78,9 +81,9 @@ def _now(context: DecideContext, style: PromptStyle) -> str:
     ]
     if context.today is not None:
         lines.append(day_line(context.today))
-    # The full style lists the legal moves, neighbors included.
+    # The full style lists the legal moves, places included.
     if style == "short":
-        lines.append(f"From here you can go to: {named_list(context.neighbors)}")
+        lines.append(f"You can go to: {named_list(context.neighbors)}")
     return "\n".join(lines)
 
 
@@ -110,14 +113,21 @@ def _legal_actions(actions: list[Action]) -> str:
     for kind in dict.fromkeys(action.type for action in actions):
         same = [action for action in actions if action.type == kind]
         if kind == "go_to":
-            lines.append(
-                f"- go_to, location: {', '.join(a.location or '' for a in same)}"
-            )
+            places = ", ".join(a.location for a in same if a.location)
+            line = f"- go_to, location: {places}"
+            company = [c for a in same for c in a.companions]
+            if company:
+                line += f"; companions: {', '.join(company)}"
+            lines.append(line)
         elif kind == "talk_to":
             targets = ", ".join(a.target or "" for a in same)
             lines.append(f"- talk_to, target: {targets} (with a topic)")
         elif kind == "do_task":
-            lines.append("- do_task (task, task_kind, duration 1-8)")
+            line = "- do_task (task, task_kind, duration 1-8)"
+            company = [c for a in same for c in a.companions]
+            if company:
+                line += f"; companions: {', '.join(company)}"
+            lines.append(line)
         else:
             lines.append(f"- {kind}")
     return "\n".join(["You can:", *lines])

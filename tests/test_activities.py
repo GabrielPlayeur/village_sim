@@ -93,7 +93,7 @@ def test_illegal_action_becomes_rest(sim):
     run_ticks(sim, 1)
     payload = next(e for e in events_of(sim, "action") if e.actors == ["mara"]).payload
     assert payload["outcome"] == "illegal"
-    assert payload["reason"] == "not_adjacent"
+    assert payload["reason"] == "already_here"
     assert payload["executed"]["task"] == "resting"
 
 

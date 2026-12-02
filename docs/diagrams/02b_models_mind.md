@@ -23,12 +23,17 @@ classDiagram
         memories
         triggers, activity
         intentions, plan_slot
-        legal_actions
+        legal_actions, today
     }
     class SpeakContext:::llm {
         situation, partner, bystanders
         transcript, turns_left, topic
         memories, intentions
+        places, proposal
+    }
+    class SummarizeContext:::llm {
+        location, initiator, target
+        topic, lines with whispers
     }
     class ReflectContext:::llm {
         situation, memories, people
@@ -43,8 +48,9 @@ classDiagram
         context, messages
         raw_output, parsed_output
         valid, errors, whisper
-        tokens: prompt, cached, completion
+        tokens: prompt, cached, completion, reasoning
         thinking, served_model
+        provider, cost_usd
     }
     class Event:::data {
         seq, tick, type

@@ -23,6 +23,7 @@ READING = (
     "duty_neglected",
     "conversation_started",
     "utterance",
+    "conversation_ended",
     "reflect",
 )
 
@@ -72,6 +73,8 @@ class Story:
         if kind == "conversation_started":
             a, b = map(self.who, actors)
             return f"{a} starts talking to {b} about {p['topic']!r}{seeds}"
+        if kind == "conversation_ended" and p.get("summary"):
+            return f"  (remembered as: {p['summary']})"
         if kind == "utterance":
             a, b = map(self.who, actors)
             how = "whispers to" if p["whisper"] else "to"
@@ -141,7 +144,11 @@ def timeline(run_dir: Path, args: argparse.Namespace) -> list[str]:
                 and not _hears(event, args.npc)
             ):
                 continue
-            if args.talk and event["type"] not in ("conversation_started", "utterance"):
+            if args.talk and event["type"] not in (
+                "conversation_started",
+                "utterance",
+                "conversation_ended",
+            ):
                 continue
             if args.reading and event["type"] not in READING:
                 continue

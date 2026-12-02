@@ -3,12 +3,11 @@
 ```mermaid
 flowchart LR
     subgraph src["Who stores what (kind, importance)"]
-        own["own actions<br/>own_action 2"]:::code
-        see["witness: moves, tasks 2<br/>a noticed whisper 4"]:::code
-        said["own lines<br/>conversation 4"]:::code
-        told["told: heard 5<br/>whispered: whispered 6"]:::code
-        over["overheard 2<br/>own name in it: 8"]:::code
-        rum["words carrying a new fact: overheard 6,<br/>heard 8, whispered 9"]:::code
+        own["own actions, walks<br/>own_action 2"]:::code
+        see["witness: moves, tasks 2<br/>a noticed whisper 4<br/>a neglected duty 5"]:::code
+        talk["a conversation, once at its end,<br/>as a summary: heard 5, conversation 4"]:::code
+        rum["it brought a new fact: heard 8,<br/>whispered 9"]:::code
+        over["overheard: only news 6<br/>or own name 8"]:::code
         start["starting facts<br/>background 8"]:::code
     end
     rem["remember<br/>sim/perception.py"]:::code
@@ -17,7 +16,7 @@ flowchart LR
     ref["refresh: new tick, highest<br/>importance, merged seeds"]:::state
     ev["memory_added or<br/>memory_refreshed"]:::data
     tr["importance >= 7:<br/>pending Trigger"]:::code
-    own & see & said & told & over & rum & start --> rem --> dup
+    own & see & talk & rum & over & start --> rem --> dup
     dup -- no --> add
     dup -- yes --> ref
     add & ref --> ev
@@ -30,7 +29,7 @@ flowchart LR
 ```
 
 Importance is a fixed value per kind (`DEFAULT_IMPORTANCE`), overridden in a few special cases. Starting facts are given before tick 0 and trigger no decision.
-Overhearing again a fact one already knows counts 4. Overhearing one's own name counts 8, enough to react at the next tick.
+A bystander keeps nothing of lines that tell it nothing new. Overhearing one's own name counts 8, enough to react at the next tick.
 An identical memory is refreshed instead of repeated, and never interrupts twice. With `--embeddings`, its vector is computed here.
 
-Sources: `sim/perception.py`, `sim/speech.py`, `sim/situation.py`, `sim/activities.py`, `sim/deciding.py`, `agents/memory.py`, `models/memory.py`
+Sources: `sim/perception.py`, `sim/speech.py`, `sim/situation.py`, `sim/activities.py`, `sim/walking.py`, `sim/duties.py`, `agents/memory.py`, `models/memory.py`

@@ -10,9 +10,9 @@ from village.recording.common import ratio
 from village.recording.gatherings import gathering_metrics
 from village.recording.metrics import (
     affinity_metrics,
+    fact_metrics,
     intention_metrics,
     plan_metrics,
-    fact_metrics,
 )
 
 
@@ -88,7 +88,12 @@ def decide_metrics(events: list[Event]) -> dict[str, Any]:
 
     A call with several triggers counts once, under its primary trigger.
     """
-    actions = [event for event in events if event.type == "action"]
+    # An action agreed in a conversation was not a decide call.
+    actions = [
+        event
+        for event in events
+        if event.type == "action" and event.payload["reason"] != "agreed"
+    ]
     triggers = Counter(
         primary_trigger([Trigger.model_validate(t) for t in a.payload["triggers"]])
         for a in actions
