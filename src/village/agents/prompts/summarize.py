@@ -9,14 +9,15 @@ from village.models.content import PromptStyle
 from village.models.contexts import SummarizeContext
 
 _RULES_FULL = """\
-You keep the records of a village. Summarize the conversation below in at most 40 words, \
-in the third person and the past tense, with the names of the people.
-Keep every fact, name, place, time, promise, refusal, agreement and lie. Mark what was \
-whispered with (whispered). Do not interpret, judge or add anything."""
+You keep the records of a village. Summarize the conversation below in 2 or 3 short \
+sentences, at most 50 words, in the third person and the past tense, with the names of the \
+people. Keep only what will matter later: news passed on, promises, agreements, refusals, \
+lies. Leave out greetings, jokes and repetitions. Mark what was whispered with (whispered). \
+Do not interpret or add anything."""
 
 _RULES_SHORT = """\
-Summarize the conversation in at most 40 words, third person, past tense. Keep every fact,
-name, place, time, promise, refusal, agreement and lie; mark whispers with (whispered)."""
+Summarize the conversation in 2 or 3 short sentences, at most 50 words, third person, past
+tense: only news, promises, agreements, refusals and lies; mark whispers with (whispered)."""
 
 _FORMAT = """\
 Answer with JSON only:

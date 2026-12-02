@@ -6,10 +6,10 @@ flowchart LR
     seeds["seeds of the line: cited memories<br/>+ reason of the conversation"]:::code
     ut["utterance event<br/>overheard_by or noticed_by"]:::data
     endc["end of the conversation:<br/>remember_conversation"]:::code
-    sum["summarize call:<br/>at most 40 words, whispers marked"]:::llm
+    sum["summarize call:<br/>2-3 sentences, cut beyond 60 words"]:::llm
     p["each participant: one memory,<br/>the summary (or the words if short)"]:::state
     q{"bystander: a loud line<br/>new to them or naming them?"}:::code
-    o["one memory: those lines only<br/>overheard 6, own name 8"]:::state
+    o["one memory: at most 2 of those lines<br/>overheard 6, own name 8"]:::state
     none["nothing"]:::state
     w["a whisper: observation<br/>'X whispered something to Y', no content"]:::state
     news{"brought a fact new<br/>to the participant?"}:::code

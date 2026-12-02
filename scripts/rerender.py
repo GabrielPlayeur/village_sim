@@ -60,7 +60,7 @@ def _outcomes(run_dir: Path) -> dict[str, str]:
         event["payload"]["call_id"]: event["payload"]["outcome"]
         for event in events
         # An action agreed in a conversation points to the speak line that agreed it.
-        if event["type"] == "action" and event["payload"]["reason"] != "agreed"
+        if event["type"] == "action" and not event["payload"].get("agreed_in")
     }
 
 

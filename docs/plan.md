@@ -90,7 +90,7 @@ The engine is complete and tested with a mock model. Pilot runs of 1 to 2 days u
 - [x] Memory and retrieval, relationships that evolve, plans.
 - [x] Event log, call log, snapshots, resume.
 - [x] God interventions removed, replaced by the starting situation.
-- [x] Behaviour after the first pilots: tasks paused by a talk, facts about the day in the prompt, a usual day per character, one memory per conversation, a second decision after a lost race, neglected duties, walks anywhere, joint walks and tasks with consent, actions agreed in a talk, conversations remembered as a summary.
+- [x] Behaviour after the first pilots: tasks paused by a talk, facts about the day in the prompt, a usual day per character, one memory per conversation, a second decision after a lost race, neglected duties, walks anywhere in one tick, joint walks and tasks with consent, actions agreed in a talk (`come_along`), conversations remembered as a short summary, bystanders keeping at most two lines.
 - [ ] Check on the teacher that the village now does more than talk (`behaviour_report.py`), then the 7-day rumor pilot.
 
 ### 3. Event generation

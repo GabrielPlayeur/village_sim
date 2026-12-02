@@ -126,6 +126,11 @@ def _seen_as(sim: Simulation, npc: NpcState) -> str:
     return f"{npc.name} is {npc.activity.label}{together} at {place}."
 
 
+def emit_activity(sim: Simulation, npc: NpcState, event: Any) -> None:
+    """Log the start or the end of the NPC's current activity."""
+    _emit(sim, npc, event)
+
+
 def _emit(sim: Simulation, npc: NpcState, event: Any) -> None:
     assert npc.activity is not None
     sim.events.emit(

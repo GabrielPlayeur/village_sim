@@ -7,7 +7,7 @@ flowchart LR
         see["witness: moves, tasks 2<br/>a noticed whisper 4<br/>a neglected duty 5"]:::code
         talk["a conversation, once at its end,<br/>as a summary: heard 5, conversation 4"]:::code
         rum["it brought a new fact: heard 8,<br/>whispered 9"]:::code
-        over["overheard: only news 6<br/>or own name 8"]:::code
+        over["overheard: at most 2 lines,<br/>news 6 or own name 8"]:::code
         start["starting facts<br/>background 8"]:::code
     end
     rem["remember<br/>sim/perception.py"]:::code

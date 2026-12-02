@@ -103,7 +103,7 @@ def _speak(context: SpeakContext, rng: random.Random) -> str:
         because_memory_ids=[memory.id] if memory else [],
         end_conversation=bool(context.transcript) and rng.random() < 0.3,
         propose=_propose(context, rng),
-        accept=rng.random() < 0.5 if context.proposal else None,
+        come_along=rng.random() < 0.5 if context.proposal else None,
     ).model_dump_json()
 
 

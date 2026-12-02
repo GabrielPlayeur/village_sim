@@ -56,7 +56,8 @@ class SpeakOutput(BaseModel):
     because_memory_ids: list[str] = []  # what the line passes on, if anything
     end_conversation: bool
     propose: Proposal | None = None  # to do together once the conversation is over
-    accept: bool | None = None  # the answer to the other one's proposal
+    # The answer to the other one's proposal: true only to go or do it together.
+    come_along: bool | None = None
 
 
 class OpinionUpdate(BaseModel):

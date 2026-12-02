@@ -35,13 +35,6 @@ class LocationGraph:
                     queue.append(other)
         raise ValueError(f"no path from {start} to {goal}")
 
-    def distance(self, start: str, goal: str) -> int:
-        """Number of edges on a shortest path."""
-        steps = 0
-        while (step := self.next_step(start, goal)) is not None:
-            start, steps = step, steps + 1
-        return steps
-
     def check_connected(self) -> None:
         """Raise ValueError if some location cannot be reached."""
         first, *others = self._neighbors

@@ -17,7 +17,7 @@ what everybody knows and is in every prompt. `facts` are known by some people on
 decision by itself. Dates in these texts are absolute, because they are read again days later.
 
 The map is a star: the tavern is the center and everything else is one step away from it, so
-going from one leaf to another takes two ticks. Roles are in `config/roles.yaml`: people with a
+going from one leaf to another passes by the tavern. A walk takes one tick, whatever its length. Roles are in `config/roles.yaml`: people with a
 profession sleep at their workplace, villagers in their own house.
 
 ### How an event is generated
@@ -153,11 +153,11 @@ and `-invited` for an answer to an invitation (`decide-<tick>-<npc>-invited`); a
 
 ## Walking, alone or together
 
-`go_to` names any place (`sim/walking.py`). The walker takes one step of the graph at once and one
-more at the start of each following tick (`walk_on`), so a place two steps away is reached at the
-next tick; it decides again the tick after arriving, unless something on the way interrupts it.
-Everybody it passes sees "<name> left for <destination>." and "<name> arrived from <place>.", and
-people present see it as "Now: walking to the farm with Tom.".
+`go_to` names any place (`sim/walking.py`). The village is small: the walkers are there within
+the tick, whatever the distance, and decide again at the next one. Everybody sees them leave
+("<name> left for <destination>."), pass by the places on the way ("<name> passed by on the
+way to <destination>.") and arrive ("<name> arrived from <place>."); people at the destination
+see them as "Now: just arrived from the bakery with Tom.".
 
 ### Doing something together
 
@@ -184,7 +184,7 @@ for the farm." or "Mara is fixing the cart with Tom at the tavern.".
 ### Agreed in a conversation
 
 A `speak` line may also `propose` a joint action for right after the conversation (`go_to` a
-place, or a `do_task`), not on the last line. The partner's next line answers with `accept`. If
+place, or a `do_task`), not on the last line. The partner's next line answers with `come_along`: true only to go or do it together (letting the other go alone is false). If
 it accepts, the conversation ends (`why: agreed`) and the next tick is locked: neither is asked
 anything (no decide call, its triggers wait), and the engine carries the action out with the one
 who proposed it leading (`action` event with `reason: agreed`, `call_id: null` and `agreed_in`,
@@ -223,17 +223,19 @@ everybody's memory with talk, so that talk would be all their prompts show.
 |---|---|
 | the one who started it | one memory: 'I went to talk with Y about <topic>. <summary>' |
 | the other | one memory: 'X came to talk with me. <summary>' |
-| everybody else here | only the lines that carried a fact new to them or named them: 'I overheard X and Y: X: "..."'; nothing if there are none |
+| everybody else here | at most 2 lines, those that carried a fact new to them first, then those that named them: 'I overheard X and Y: X: "..."'; nothing if there are none |
 | | a whisper is never overheard, only noticed: "X whispered something to Y." |
 
 The summary comes from one `summarize` call per conversation of at least `summary_min_lines`
 lines (3), all the conversations of a tick in one batch. Its prompt has no character card and
-no memory: only the place, the two names, the topic and the lines, whispers marked. It asks for at
-most 40 words in the third person, keeping every fact, name, place, time, promise, refusal,
-agreement and lie, and marking what was whispered. A shorter conversation, or a failed summary,
-is kept word for word ('Me: "..." Y: "..."', whispers marked `(whispering)`). Bystanders always
-keep the exact words they caught: what they catch depends on what each one already knew, and the
-exact words show how a rumor changes. The participants' memory has kind `heard` (`whispered` if a
+no memory: only the place, the two names, the topic and the lines, whispers marked. It asks for 2
+or 3 short sentences, at most 50 words, in the third person: only what will matter later (news
+passed on, promises, agreements, refusals, lies), whispers marked. Models write longer than
+asked, so the engine cuts a summary of more than 60 words after its last full sentence
+(`MAX_SUMMARY_WORDS`). A shorter conversation, or a failed summary,
+is kept word for word ('Me: "..." Y: "..."', whispers marked `(whispering)`). Bystanders keep
+the exact words they caught (`MAX_OVERHEARD_LINES` = 2): what they catch depends on what each
+one already knew, and the exact words show how a rumor changes. The participants' memory has kind `heard` (`whispered` if a
 whispered line brought them news, `conversation` if the other one said nothing); its seeds and
 importance come from the lines, whatever the summary says. `conversation_ended` holds the summary
 and its call id. Summarizing costs one small call per conversation, and saves several hundred
@@ -393,7 +395,7 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 | `activity_interrupted` | activity, remaining, triggers, continued |
 | `action` | triggers, was_interrupted, requested, executed (null: stayed free), outcome, reason, thought, call_id (null when agreed in a conversation), agreed_in, intention_id, attempt, dropped, seed_ids, exposed_seed_ids |
 | `conversation_started` | conversation_id, location, topic, intention_id, seed_ids, exposed_seed_ids |
-| `utterance` | conversation_id, turn, text, emotion, whisper, location, overheard_by, noticed_by, because_memory_ids, seed_ids, dropped, call_id, propose, accept |
+| `utterance` | conversation_id, turn, text, emotion, whisper, location, overheard_by, noticed_by, because_memory_ids, seed_ids, dropped, call_id, propose, come_along |
 | `conversation_ended` | conversation_id, turns, why (`agreed`, `ended_by_speaker` or `turn_limit`), ended_by, summary, summary_call_id (null when kept word for word) |
 | `memory_added`, `memory_refreshed` | memory (the full entry) |
 | `reflect` | call_id, valid, opinion_changes, intentions, plan, dropped |

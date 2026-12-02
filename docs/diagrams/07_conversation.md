@@ -22,23 +22,23 @@ sequenceDiagram
     loop until end_conversation or an agreement, at most max_turns = 8
         Note over A,O: the initiator speaks first, then they alternate
         C->>L: SpeakContext (transcript, turns_left, topic on line 1, proposal to answer)
-        L-->>C: utterance, emotion, whisper, because_memory_ids, end_conversation, propose, accept
+        L-->>C: utterance, emotion, whisper, because_memory_ids, end_conversation, propose, come_along
         C->>S: spread_words
-        S->>D: utterance (overheard_by or noticed_by, propose, accept)
-        opt accept of the other one's proposal
+        S->>D: utterance (overheard_by or noticed_by, propose, come_along)
+        opt come_along: the other one's proposal accepted
             C->>A: agreement: the next tick is chosen for both
         end
     end
     C->>L: summarize call (3 lines or more), all conversations in one batch
-    L-->>C: summary, at most 40 words
+    L-->>C: summary, 2-3 sentences (cut beyond 60 words)
     C->>S: remember_conversation
     S->>A: one memory: "I went to talk with B about ... <summary>"
     S->>B: one memory: "A came to talk with me. <summary>"
-    S->>O: only the lines new to them or naming them, and noticed whispers
+    S->>O: at most 2 lines new to them or naming them, and noticed whispers
     C->>D: conversation_ended (why, summary, summary_call_id)
 ```
 
-A line may `propose` something to do together right after (a walk, or a task); the other one's next line answers with `accept`. Accepted, the conversation ends and, at the next tick, the engine carries it out without asking either of them. Refused, the conversation goes on.
+A line may `propose` something to do together right after (a walk, or a task); the other one's next line answers with `come_along` (true only to go or do it together). Accepted, the conversation ends and, at the next tick, the engine carries it out without asking either of them. Refused, the conversation goes on.
 All conversations of a tick advance together, so one turn of all of them is a single LLM batch; so are their summaries. A conversation of one or two lines, or whose summary failed, is remembered word for word.
 Nobody else joins: bystanders only listen, and may react at the next tick.
 

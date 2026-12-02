@@ -22,7 +22,7 @@ flowchart TB
     classDef planned fill:#F3F4F6,stroke:#9CA3AF,color:#6B7280,stroke-dasharray:5 4
 ```
 
-A star: every place is one step (one tick) from the tavern, so going from one leaf to another takes two ticks and passes through it.
+A star: every place is one step from the tavern, so going from one leaf to another passes by it. A walk takes one tick, whatever its length; the people at the tavern see the walker pass by.
 Roles with a workplace sleep there; villagers have no fixed workplace and sleep in their own house.
 This is the cast of `config/events/rumor.yaml`. Another event fills the same slots with other people.
 

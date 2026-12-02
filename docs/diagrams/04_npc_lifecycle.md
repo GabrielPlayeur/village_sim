@@ -5,7 +5,7 @@ stateDiagram-v2
     direction TB
     state "Deciding: decide call" as Deciding
     state "Doing a task: 1 to 8 ticks, alone or together" as Task
-    state "Walking: go_to, 1 tick per step" as Travel
+    state "Walking: go_to, 1 tick, any distance" as Travel
     state "In conversation: talk_to, 1 tick" as Talk
     state "Agreed in the talk: next tick chosen" as Agreed
     state "Reflecting: reflect call" as Reflect

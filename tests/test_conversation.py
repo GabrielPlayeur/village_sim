@@ -340,3 +340,32 @@ def test_the_summarize_prompt_marks_whispers_and_needs_no_card(talking):
     assert "Mara (whispering): The well is cursed." in user
     assert "Mara came to talk with Tom about: the harvest" in user
     assert "(whispered)" in system and "Mara" not in system
+
+
+def test_a_long_summary_is_cut_after_its_last_full_sentence():
+    from village.sim.conversation import shorten
+
+    text = "Mara told Tom about the well. " * 8  # 48 words
+    assert shorten(text, limit=60) == text.strip()
+    cut = shorten(text + "Tom then ranted on and on without end", limit=50)
+    assert cut.endswith("about the well.") and len(cut.split()) <= 50
+    assert shorten("one two three four", limit=2) == "one two..."
+
+
+def test_a_bystander_keeps_at_most_two_lines_news_first(talking):
+    cited = _plant_fact(talking)
+    talking.state.npcs["greta"].location = "tavern"
+    talking.controller.summaries = ["They talked."]
+    talking.controller.lines = [
+        say("Greta looks tired."),
+        say("Greta again?"),
+        say("Cursed!", because_memory_ids=[cited]),
+        say("Greta, always Greta.", end=True),
+    ]
+    run_ticks(talking, 1)
+    (memory,) = _talk_memories(talking, "greta")
+    # The news, then the first line naming her; the other lines are not kept.
+    assert memory.content == (
+        'I overheard Mara and Tom: Mara: "Greta looks tired." Mara: "Cursed!"'
+    )
+    assert memory.importance == OWN_NAME_IMPORTANCE

@@ -22,7 +22,6 @@ sequenceDiagram
     E->>D: tick_started
     Note over E: at night, run_night_tick replaces all the rest
     E->>M: notice_neglected_duties (after a morning or an afternoon)
-    E->>M: walk_on: walkers take one more step
     E->>T: who must decide, and why? (not those who agreed in a talk)
     T-->>E: triggers per NPC
     E->>M: carry out the actions agreed in last tick's talks, no call
@@ -37,7 +36,7 @@ sequenceDiagram
     E->>L: invited companions answer, in the same round
     E->>V: check again (conflict?)
     E->>D: action event with its outcome
-    E->>M: _apply: walk, task or talk (alone or together), and witnesses
+    E->>M: _apply: walk (the whole way, in the tick), task or talk, alone or together
     Note over E: a free NPC who lost a race decides once more (second round)
     loop up to max_turns = 8, all conversations together
         E->>R: speak_context (with a proposal to answer, if any)

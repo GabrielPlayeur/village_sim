@@ -24,6 +24,7 @@ from village.sim.simulation import Simulation
 from village.world.state import NpcState
 
 NOTICED_WHISPER_IMPORTANCE = 4
+MAX_OVERHEARD_LINES = 2  # a bystander keeps the lines that matter most to it
 OWN_NAME_IMPORTANCE = 8  # overhearing people talk about oneself
 
 
@@ -148,14 +149,17 @@ def _remember_talk(
 def _overhear(
     sim: Simulation, npc: NpcState, first: NpcState, second: NpcState, lines: list[Said]
 ) -> None:
-    """A bystander keeps only what was new to them or named them, and notices whispers."""
+    """A bystander keeps only what was new to them or named them, at most
+    MAX_OVERHEARD_LINES lines (news first, then its name), and notices whispers."""
     known = _known_seeds(npc)
     loud = [line for line in lines if not line.whisper]
     new = [line for line in loud if set(line.seeds) - known]
     named = [line for line in loud if npc.is_named_in(line.text)]
-    caught = [line for line in loud if line in new or line in named]
+    chosen = [*new, *[line for line in named if line not in new]][:MAX_OVERHEARD_LINES]
+    caught = [line for line in loud if any(line is pick for pick in chosen)]
     if caught:
-        importance = OWN_NAME_IMPORTANCE if named else NEWS_IMPORTANCE["overheard"]
+        about_me = any(npc.is_named_in(line.text) for line in caught)
+        importance = OWN_NAME_IMPORTANCE if about_me else NEWS_IMPORTANCE["overheard"]
         text = f"I overheard {first.name} and {second.name}: {_lines(sim, caught)}"
         seeds = merge(*[line.seeds for line in caught])
         speaker = caught[0].speaker

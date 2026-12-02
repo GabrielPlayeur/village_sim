@@ -22,7 +22,7 @@ _RULES_FULL = """\
 Choose what to do next. Stay in character: act on your goals, feelings and memories.
 Actions:
 - continue: keep doing your current task (only if you were interrupted)
-- go_to: walk to any place (set location; one hour per step on the way)
+- go_to: walk to any place (set location); you are there within the hour
 - talk_to: start a conversation with someone here (set target, and topic: what you want \
 to talk about)
 - do_task: do something for a while, anywhere (set task, task_kind and duration)

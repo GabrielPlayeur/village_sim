@@ -9,22 +9,22 @@ def go(place, *companions):
     return Action(type="go_to", location=place, companions=list(companions))
 
 
-def test_a_walk_takes_one_tick_per_step(sim):
+def test_a_walk_takes_one_tick_whatever_the_distance(sim):
     sim.state.npcs["tom"].location = "house_1"
+    sim.state.npcs["greta"].location = "tavern"
     sim.controller.actions["tom"] = [go("farm")]
     run_ticks(sim, 1)
     tom = sim.state.npcs["tom"]
-    assert tom.location == "tavern" and tom.activity.label == "walking to the farm"
-    run_ticks(sim, 1)
     assert tom.location == "farm"
-    assert "tom" not in sim.controller.who_decided(1)
-    run_ticks(sim, 1)
-    assert "tom" in sim.controller.who_decided(2)
+    assert tom.activity.label == "just arrived from Tom's house"
     walked = [m.content for m in tom.memories.entries if m.kind == "own_action"]
-    assert walked[:2] == [
-        "I went from Tom's house to the Copper Kettle tavern.",
-        "I went from the Copper Kettle tavern to the farm.",
-    ]
+    assert walked[0] == (
+        "I went from Tom's house to the farm, by the Copper Kettle tavern."
+    )
+    greta = [m.content for m in sim.state.npcs["greta"].memories.entries]
+    assert "Tom passed by on the way to the farm." in greta
+    run_ticks(sim, 1)
+    assert "tom" in sim.controller.who_decided(1)
 
 
 def _here(sim, *npcs):
@@ -164,7 +164,7 @@ def test_people_present_see_a_walk_and_who_walks_together(sim):
     _ask(sim, answer=go("farm", "mara"))
     context = decide_context(sim.state, sim.settings, sim.state.npcs["edda"], [])
     seen = {person.id: person.doing for person in context.present}
-    assert seen["mara"] == "walking to the farm with Tom"
+    assert seen["mara"] == "just arrived from the Copper Kettle tavern with Tom"
 
 
 def test_a_task_can_be_done_with_someone_who_agrees(sim):
@@ -190,7 +190,7 @@ def _agree_in_talk(sim, answer_accepts=True):
         say(
             "Come to the farm with me.", propose=Proposal(type="go_to", location="farm")
         ),
-        say("Yes, let's go." if answer_accepts else "No.", accept=answer_accepts),
+        say("Yes, let's go." if answer_accepts else "No.", come_along=answer_accepts),
         say("Pity.", end=True),
     ]
     run_ticks(sim, 1)
@@ -238,3 +238,8 @@ def test_nobody_can_be_asked_from_afar(sim):
 
     action = work(2, text="fixing the cart", companions=["greta"])
     assert check(sim.state, sim.state.npcs["mara"], action) == "companion_not_here"
+
+
+def test_letting_the_other_go_alone_is_not_coming_along(sim):
+    _agree_in_talk(sim, answer_accepts=False)
+    assert sim.state.npcs["tom"].agreement is None

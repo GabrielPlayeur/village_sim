@@ -25,20 +25,21 @@ you came to say, or you are going round in circles.
 To do something together right after this conversation, set propose (not on the last \
 line): {"type": "go_to", "location": "<place id>"} or {"type": "do_task", "task": "...", \
 "task_kind": "...", "duration": 1-8}; the other one answers. If the other one has just \
-proposed something, set accept to true (the conversation ends and you both do it) or false. \
-Otherwise leave propose and accept null."""
+proposed something, set come_along to true only if you go or do it together with them (the \
+conversation then ends); if you let them go alone, or refuse, false. Otherwise leave propose and \
+come_along null."""
 
 _RULES_SHORT = """\
 Say your next line, in character, in one or two short sentences. Only the listener hears a
 whisper. Give the ids of the memories your line passes on. End the conversation once it has
-done its job. propose: something to do together right after (go_to or do_task); accept:
-your answer to a proposal."""
+done its job. propose: something to do together right after (go_to or do_task); come_along:
+true only if you go or do it with them."""
 
 _FORMAT = """\
 Answer with JSON only:
 {"utterance": "...", "emotion": "neutral|happy|angry|afraid|sad|curious|suspicious|amused", \
 "whisper": false, "because_memory_ids": [], "end_conversation": false, "propose": null, \
-"accept": null}"""
+"come_along": null}"""
 
 
 def render_speak(context: SpeakContext, style: PromptStyle) -> tuple[str, str]:
@@ -55,8 +56,10 @@ def render_speak(context: SpeakContext, style: PromptStyle) -> tuple[str, str]:
             intentions_section(context.intentions),
             *opinions_section("What you think of others:", context.others),
             memories_section(context.memories, context.clock, with_ids=True),
-            f"{clock_line(context.clock)} You are at {named(context.location)}. "
-            f"Other places: {places}.",
+            (
+                f"{clock_line(context.clock)} You are at {named(context.location)}. "
+                f"Other places: {places}."
+            ),
             f"You are talking with {person_line(context.partner, with_id=False)}",
             f"Also here: {', '.join(b.name for b in context.bystanders) or 'nobody'}",
             *_topic(context),

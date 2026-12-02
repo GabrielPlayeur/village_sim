@@ -138,7 +138,7 @@ def measure(run_dir: Path, day: int | None = None) -> dict[str, Any]:
         ),
         "came along": sum(a["reason"] == "taken_along" for a in actions),
         "declined requests": sum(a["reason"] == "companion_declined" for a in actions),
-        "agreed in talk": sum(a["reason"] == "agreed" for a in actions),
+        "agreed in talk": sum(bool(a.get("agreed_in")) for a in actions),
         "tasks started": len(chosen),
         "distinct tasks": len({t["task"].lower() for t in chosen}),
         **{

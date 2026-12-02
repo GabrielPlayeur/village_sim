@@ -88,11 +88,11 @@ def decide_metrics(events: list[Event]) -> dict[str, Any]:
 
     A call with several triggers counts once, under its primary trigger.
     """
-    # An action agreed in a conversation was not a decide call.
+    # An action agreed in a conversation was not a decide call, whatever its outcome.
     actions = [
         event
         for event in events
-        if event.type == "action" and event.payload["reason"] != "agreed"
+        if event.type == "action" and not event.payload.get("agreed_in")
     ]
     triggers = Counter(
         primary_trigger([Trigger.model_validate(t) for t in a.payload["triggers"]])

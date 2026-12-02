@@ -12,6 +12,8 @@ from village.sim.simulation import Simulation
 from village.sim.speech import Said, remember_conversation, spread_words
 from village.world.actions import check
 
+MAX_SUMMARY_WORDS = 60  # asked for 50; beyond 60, cut after the last full sentence
+
 
 @dataclass
 class Meeting:
@@ -99,9 +101,20 @@ async def _summarize(
     ]
     results = await sim.controller.summarize(contexts)
     return {
-        c.id: ((r.output.summary.strip() or None) if r.valid else None, r.call_id)
+        c.id: (shorten(r.output.summary) or None if r.valid else None, r.call_id)
         for c, r in zip(long, results)
     }
+
+
+def shorten(summary: str, limit: int = MAX_SUMMARY_WORDS) -> str:
+    """At most `limit` words, cut after the last full sentence that fits. Models often
+    write longer than asked, and a summary is shown in many later prompts."""
+    words = summary.split()
+    if len(words) <= limit:
+        return " ".join(words)
+    kept = " ".join(words[:limit])
+    end = max(kept.rfind(mark) for mark in (". ", "! ", "? "))
+    return kept[: end + 1] if end > 0 else kept + "..."
 
 
 def _start(sim: Simulation, conversation: _Conversation) -> None:
@@ -183,15 +196,16 @@ def _say(
         conversation_id=conversation.id,
         turn=len(conversation.transcript) + 1,
         propose=speech.output.propose and speech.output.propose.model_dump(),
-        accept=speech.output.accept,
+        come_along=speech.output.come_along,
     )
     conversation.said.append(said)
     output = speech.output
     line = Line(speaker=speaker.name, text=output.utterance)
     conversation.transcript.append(line)
-    if conversation.proposal is not None and output.accept:
-        # Agreed: the conversation is over, and the next tick is already chosen.
+    if conversation.proposal is not None and output.come_along:
         assert conversation.proposed_by is not None
+        conversation.ended_by, conversation.agreed = speaker.id, True
+        # Agreed: the conversation is over, and the next tick is already chosen.
         deal = Agreement(
             action=conversation.proposal,
             leader=conversation.proposed_by,
@@ -202,7 +216,6 @@ def _say(
         for npc in (speaker, listener):
             npc.agreement = deal
             npc.paused = None
-        conversation.ended_by, conversation.agreed = speaker.id, True
         conversation.proposal = None
         return
     conversation.proposal = None

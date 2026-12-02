@@ -10,9 +10,9 @@ from village.llm.mock import MockLLM
 from village.models.records import Event
 from village.recording.metrics import (
     affinity_metrics,
+    fact_metrics,
     intention_metrics,
     plan_metrics,
-    fact_metrics,
 )
 from village.recording.report import format_summary
 from village.recording.run_dir import create_run_dir
@@ -195,3 +195,30 @@ def test_no_fact_means_no_seeded_or_exposed_outcome(tmp_path):
     assert origins["emergent"] > 0
     origins = summary["gatherings"]["by_origin"]
     assert origins["seeded"] == origins["exposed"] == 0
+
+
+def test_actions_agreed_in_a_talk_are_not_decide_calls_whatever_their_outcome():
+    """They have no trigger: an agreement that turned out impossible must not count
+    as a decide call either."""
+    from village.recording.summary import decide_metrics
+
+    def action(outcome, reason, triggers, agreed_in=None):
+        return {
+            "triggers": triggers,
+            "requested": {"type": "go_to"},
+            "was_interrupted": False,
+            "outcome": outcome,
+            "reason": reason,
+            "agreed_in": agreed_in,
+        }
+
+    free = [
+        {"type": "activity_ended", "detail": "free", "npc": None, "memory_id": None}
+    ]
+    events = _events(
+        (0, "action", ["a"], action("executed", None, free)),
+        (1, "action", ["b"], action("executed", "agreed", [], "speak-0-b-2")),
+        (2, "action", ["c"], action("illegal", "already_here", [], "speak-1-c-2")),
+    )
+    metrics = decide_metrics(events)
+    assert metrics["total"] == 1 and metrics["by_trigger"] == {"activity_ended": 1}
