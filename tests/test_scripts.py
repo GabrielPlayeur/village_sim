@@ -6,8 +6,9 @@ import sys
 from pathlib import Path
 
 import pytest
-from conftest import SMOKE, TEST_VILLAGE
+from conftest import TEST_EVENT
 
+from village.llm.client import LLMResponse
 from village.models.records import CallRecord
 from village.run import main as run_main
 
@@ -30,10 +31,8 @@ def _run(root, *options):
     before = set(root.iterdir())
     run_main(
         [
-            "--scenario",
-            str(SMOKE),
-            "--village",
-            str(TEST_VILLAGE),
+            "--event",
+            str(TEST_EVENT),
             "--runs-dir",
             str(root),
             *options,
@@ -95,7 +94,7 @@ def test_rerender_refuses_test_runs(tmp_path, capsys):
     command = [str(run_dir), "--style", "short", "--out", str(out)]
     with pytest.raises(SystemExit):
         rerender.main(command)
-    assert "test villages" in capsys.readouterr().err
+    assert "test events" in capsys.readouterr().err
     assert not out.exists()
     rerender.main([*command, "--allow-test"])
     assert out.exists()
@@ -113,11 +112,11 @@ def test_other_seeds_diverge(tmp_path, capsys):
     ]
     out = tmp_path / "result.json"
     compare_runs.main([*runs, "--json", str(out)])
-    assert "Scenario smoke, 3 runs" in capsys.readouterr().out
+    assert "Event smoke, 3 runs" in capsys.readouterr().out
     result = json.loads(out.read_text())
     assert result["final_affinity"] > 0
     assert result["intentions"] > 0
-    assert result["rumor_paths"] > 0
+    assert result["fact_paths"] > 0
 
 
 def test_set_distance():
@@ -125,7 +124,7 @@ def test_set_distance():
     assert compare_runs.set_distance(set(), set()) is None
 
 
-def test_runs_of_different_scenarios_are_refused(tmp_path):
+def test_runs_of_different_events_are_refused(tmp_path):
     first = _run(tmp_path)
     second = _run(tmp_path)
     config = json.loads((second / "config.json").read_text())
@@ -142,3 +141,107 @@ def test_runs_of_different_villages_are_refused(tmp_path):
     (second / "config.json").write_text(json.dumps(config))
     with pytest.raises(SystemExit):
         compare_runs.main([str(first), str(second)])
+
+
+def test_pilot_runs_are_kept_apart_and_never_rerendered(tmp_path, capsys):
+    run_dir = _run(tmp_path, "--pilot", "--days", "1")
+    assert run_dir.name == "pilot"
+    (run_dir,) = run_dir.iterdir()
+    assert json.loads((run_dir / "run.json").read_text())["pilot"] is True
+    out = tmp_path / "out.jsonl"
+    with pytest.raises(SystemExit):
+        rerender.main([str(run_dir), "--style", "short", "--out", str(out)])
+    assert "pilot runs are never training data" in capsys.readouterr().err
+    assert not out.exists()
+
+
+check_model = _load("check_model")
+
+
+def test_check_model_flags_thinking_long_answers_and_missing_usage():
+    batch = check_model.requests(TEST_EVENT)
+    assert {r.task for r in batch} == {"decide", "speak"} and len(batch) == 16
+    good = {
+        "decide": '{"reason": "r", "action": {"type": "do_task", "task": "baking", '
+        '"task_kind": "work", "duration": 2}}',
+        "speak": '{"utterance": "Hi.", "emotion": "happy", "whisper": false, '
+        '"because_memory_ids": [], "end_conversation": false}',
+    }
+
+    def answer(request, **fields):
+        usage = {"text": good[request.task], "prompt_tokens": 900}
+        usage |= {"completion_tokens": 60, "served_model": "m"}
+        return LLMResponse(**(usage | fields))
+
+    assert check_model.problems(batch, [answer(r) for r in batch]) == []
+    bad = [answer(batch[0], thinking=True, completion_tokens=900)]
+    bad += [answer(batch[1], prompt_tokens=None, text="<think>hm</think>")]
+    found = " ".join(check_model.problems(batch[:2], bad))
+    assert "reasoning block" in found and "900 output tokens" in found
+    assert "no token usage" in found and "invalid_json" in found
+
+
+timeline = _load("timeline")
+compare_interviews = _load("compare_interviews")
+event_diversity = _load("event_diversity")
+backstory_prompt = _load("backstory_prompt")
+CONFIG = SCRIPTS.parent / "config"
+
+
+def test_timeline_tells_the_run_and_filters_it(tmp_path, capsys):
+    run_dir = _run(tmp_path, "--days", "1")
+    capsys.readouterr()
+    timeline.main([str(run_dir)])
+    story = capsys.readouterr().out
+    assert story.startswith("Event smoke. Everybody knows:")
+    assert "FACT known by Mara" in story and "--- day 1, morning (tick 0)" in story
+    assert "thinks about the day:" in story
+    timeline.main([str(run_dir), "--npc", "tom", "--talk", "--memories"])
+    only_tom = capsys.readouterr().out
+    talk = [line for line in only_tom.splitlines()[1:] if not line.startswith("---")]
+    assert talk and all(line.startswith("  ") or "talking" in line for line in talk)
+
+
+def test_interviews_of_two_runs_side_by_side(tmp_path, capsys):
+    from village.interview import main as interview_main
+
+    runs = [_run(tmp_path, "--days", "1", "--seed", str(seed)) for seed in (1, 2)]
+    for run_dir in runs:
+        interview_main([str(run_dir)])
+    out = tmp_path / "cmp.md"
+    compare_interviews.main([*map(str, runs), "--out", str(out)])
+    page = out.read_text()
+    assert page.startswith("# Interviews compared: smoke | smoke")
+    assert "| Aldric (end) |" in page and "Mean distance between end answers:" in page
+    with pytest.raises(SystemExit, match="missing"):
+        compare_interviews.main([str(runs[0]), str(_run(tmp_path, "--days", "1"))])
+
+
+def test_diversity_flags_alike_casts_but_not_twins(tmp_path, capsys):
+    from village.building.build import build_event, twin_event
+    from village.config import load_event
+    from village.library import load_library
+
+    library = load_library(CONFIG)
+    a = build_event(library, 1, lore_id="festival")
+    clone = build_event(library, 1, lore_id="potion")  # same people, not declared twin
+    twin = twin_event(library, a, "dragon")
+    lines, problems = event_diversity.report([a, clone])
+    assert any("too alike" in p for p in problems)
+    lines, problems = event_diversity.report([a, twin])
+    assert problems == []
+    rumor = load_event(CONFIG / "events" / "rumor.yaml")
+    copy = rumor.model_copy(update={"id": "copy"}, deep=True)
+    lines, problems = event_diversity.report([rumor, copy])
+    assert any("backstory" in p for p in problems)
+
+
+def test_the_backstory_prompt_lists_ideas_to_avoid(tmp_path, capsys):
+    from village.config import load_event
+
+    rumor = load_event(CONFIG / "events" / "rumor.yaml")
+    ideas = backstory_prompt.used_ideas([rumor])
+    assert "secret: She waters down the ale." in ideas
+    assert "story: He rebuilt the bakery after a fire." in ideas
+    assert "do not reuse" in backstory_prompt.prompt("id: x", ideas).lower()
+    assert "Other villages" not in backstory_prompt.prompt("id: x")

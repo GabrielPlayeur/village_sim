@@ -1,0 +1,326 @@
+# Written by scripts/build_village.py --seed 4.
+# Replace every TODO (docs/backstories.md), then: python scripts/build_village.py --check <this file>
+id: treasure_4
+seed: 4
+split: train
+lore: treasure
+days: 5
+brief: 'The chest was found on common land: who should own it is unclear. Give some characters a reason
+  to want a share.'
+situation: Digging near the old oak, Ermengarde Wade unearthed an iron-bound chest full of gold and jewels.
+  The whole village heard of it the same evening.
+facts: []
+characters:
+- id: esteban
+  slot: guard
+  name: Esteban Stone
+  role: guard
+  house: null
+  age: 42
+  sociability: 0.3
+  traits:
+  - jealous
+  - loyal
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
+- id: ermengarde
+  slot: farmer
+  name: Ermengarde Wade
+  role: farmer
+  house: null
+  age: 54
+  sociability: 0.7
+  traits:
+  - honest
+  - clumsy
+  - kind
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
+    modern.'
+- id: ranulf
+  slot: tavern_keeper
+  name: Ranulf Brookes
+  role: tavern_keeper
+  house: null
+  age: 65
+  sociability: 0.7
+  traits:
+  - hardworking
+  - loyal
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
+    modern or far away.'
+- id: morgan
+  slot: baker
+  name: Morgan Underwood
+  role: baker
+  house: null
+  age: 41
+  sociability: 0.5
+  traits:
+  - loyal
+  - gossipy
+  - cowardly
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
+- id: ivo
+  slot: apprentice
+  name: Ivo Ravenscroft
+  role: apprentice
+  house: null
+  age: 16
+  sociability: 0.7
+  traits:
+  - kind
+  - daydreamer
+  - deceitful
+  speech_style: Greets everyone with a joke.
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
+- id: theobald
+  slot: villager_1
+  name: Theobald Montgomery
+  role: villager
+  house: house_1
+  age: 67
+  sociability: 0.7
+  traits:
+  - weather-obsessed
+  - hot-tempered
+  - clumsy
+  speech_style: Always whispers.
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: simon
+  slot: villager_2
+  name: Simon Barrow
+  role: villager
+  house: house_2
+  age: 68
+  sociability: 0.5
+  traits:
+  - tight-fisted
+  - authoritarian
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: blanche
+  slot: villager_3
+  name: Blanche Shaw
+  role: villager
+  house: house_3
+  age: 66
+  sociability: 0.5
+  traits:
+  - cowardly
+  - jealous
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+relationships:
+  esteban:
+    ermengarde:
+      affinity: 1
+      note: Ermengarde Wade has a good heart, and I would stand by it.
+    ranulf:
+      affinity: 4
+      note: 'TODO (hint: Ranulf Brookes keeps faith, as I do.)'
+    morgan:
+      affinity: 0
+      note: We only know each other by sight.
+    ivo:
+      affinity: -3
+      note: I would never turn my back on Ivo Ravenscroft.
+    theobald:
+      affinity: -1
+      note: Theobald Montgomery rubs me the wrong way.
+    simon:
+      affinity: 0
+      note: We only know each other by sight.
+    blanche:
+      affinity: 0
+      note: We only know each other by sight.
+  ermengarde:
+    esteban:
+      affinity: 5
+      note: 'TODO (hint: I know I can count on Esteban Stone.)'
+    ranulf:
+      affinity: 1
+      note: I know I can count on Ranulf Brookes.
+    morgan:
+      affinity: 3
+      note: I know I can count on Morgan Underwood.
+    ivo:
+      affinity: -5
+      note: 'TODO (hint: Ivo Ravenscroft lies. I can smell it.)'
+    theobald:
+      affinity: 2
+      note: Theobald Montgomery is pleasant enough.
+    simon:
+      affinity: -3
+      note: I cannot stand Simon Barrow.
+    blanche:
+      affinity: 2
+      note: I get along with Blanche Shaw.
+  ranulf:
+    esteban:
+      affinity: 3
+      note: Esteban Stone keeps faith, as I do.
+    ermengarde:
+      affinity: 5
+      note: 'TODO (hint: Ermengarde Wade has a good heart, and I would stand by it.)'
+    morgan:
+      affinity: 3
+      note: Morgan Underwood keeps faith, as I do.
+    ivo:
+      affinity: 1
+      note: Ivo Ravenscroft has a good heart, and I would stand by it.
+    theobald:
+      affinity: 2
+      note: Theobald Montgomery is pleasant enough.
+    simon:
+      affinity: -1
+      note: Simon Barrow rubs me the wrong way.
+    blanche:
+      affinity: 2
+      note: Blanche Shaw is pleasant enough.
+  morgan:
+    esteban:
+      affinity: 0
+      note: We only know each other by sight.
+    ermengarde:
+      affinity: 1
+      note: Ermengarde Wade has a good heart, and I would stand by it.
+    ranulf:
+      affinity: 3
+      note: Ranulf Brookes keeps faith, as I do.
+    ivo:
+      affinity: -3
+      note: I would never turn my back on Ivo Ravenscroft.
+    theobald:
+      affinity: -4
+      note: 'TODO (hint: I keep my distance from Theobald Montgomery.)'
+    simon:
+      affinity: 0
+      note: I hardly know Simon Barrow.
+    blanche:
+      affinity: -2
+      note: Blanche Shaw rubs me the wrong way.
+  ivo:
+    esteban:
+      affinity: 5
+      note: 'TODO (hint: I know I can count on Esteban Stone.)'
+    ermengarde:
+      affinity: -1
+      note: Ermengarde Wade asks too many plain questions.
+    ranulf:
+      affinity: 3
+      note: I know I can count on Ranulf Brookes.
+    morgan:
+      affinity: 3
+      note: I know I can count on Morgan Underwood.
+    theobald:
+      affinity: 1
+      note: Theobald Montgomery is pleasant enough.
+    simon:
+      affinity: 4
+      note: 'TODO (hint: Simon Barrow has been a true friend to me.)'
+    blanche:
+      affinity: 1
+      note: I get along with Blanche Shaw.
+  theobald:
+    esteban:
+      affinity: -3
+      note: I cannot stand Esteban Stone.
+    ermengarde:
+      affinity: 3
+      note: I would trust Ermengarde Wade with anything.
+    ranulf:
+      affinity: -2
+      note: I do not care much for Ranulf Brookes.
+    morgan:
+      affinity: -2
+      note: I do not care much for Morgan Underwood.
+    ivo:
+      affinity: 3
+      note: I would trust Ivo Ravenscroft with anything.
+    simon:
+      affinity: 0
+      note: I hardly know Simon Barrow.
+    blanche:
+      affinity: -3
+      note: I cannot stand Blanche Shaw.
+  simon:
+    esteban:
+      affinity: 0
+      note: We only know each other by sight.
+    ermengarde:
+      affinity: -3
+      note: I cannot stand Ermengarde Wade.
+    ranulf:
+      affinity: 1
+      note: Ranulf Brookes is pleasant enough.
+    morgan:
+      affinity: 0
+      note: I hardly know Morgan Underwood.
+    ivo:
+      affinity: 3
+      note: I would trust Ivo Ravenscroft with anything.
+    theobald:
+      affinity: 0
+      note: I hardly know Theobald Montgomery.
+    blanche:
+      affinity: -3
+      note: I cannot forgive what Blanche Shaw once said to me.
+  blanche:
+    esteban:
+      affinity: 0
+      note: We only know each other by sight.
+    ermengarde:
+      affinity: 3
+      note: I would trust Ermengarde Wade with anything.
+    ranulf:
+      affinity: -1
+      note: Ranulf Brookes rubs me the wrong way.
+    morgan:
+      affinity: -3
+      note: I cannot stand Morgan Underwood.
+    ivo:
+      affinity: 3
+      note: I would trust Ivo Ravenscroft with anything.
+    theobald:
+      affinity: -2
+      note: I keep my distance from Theobald Montgomery.
+    simon:
+      affinity: -1
+      note: I do not care much for Simon Barrow.
+written_by: null
+twin_of: null

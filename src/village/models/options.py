@@ -39,3 +39,4 @@ class RunOptions(BaseModel):
     extra_body: dict[str, Any] | None
     max_retries: int
     limits: BudgetLimits
+    pilot: bool = False  # a trial run, kept out of the training data

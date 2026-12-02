@@ -1,0 +1,326 @@
+# Written by scripts/build_village.py --seed 8.
+# Replace every TODO (docs/backstories.md), then: python scripts/build_village.py --check <this file>
+id: election_8
+seed: 8
+split: train
+lore: election
+days: 5
+brief: Give two or three characters a reason to want the post, and the others a reason to favor or fear
+  one of them.
+situation: The village must choose its next headman at the assembly on the evening of day 4. Everyone
+  may stand, and every vote matters.
+facts: []
+characters:
+- id: blanche
+  slot: guard
+  name: Blanche Shaw
+  role: guard
+  house: null
+  age: 49
+  sociability: 0.9
+  traits:
+  - deceitful
+  - sarcastic
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
+- id: conrad
+  slot: farmer
+  name: Conrad Northwood
+  role: farmer
+  house: null
+  age: 40
+  sociability: 0.5
+  traits:
+  - absent-minded
+  - cunning
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
+    modern.'
+- id: ermengarde
+  slot: tavern_keeper
+  name: Ermengarde Caldwell
+  role: tavern_keeper
+  house: null
+  age: 54
+  sociability: 0.3
+  traits:
+  - hardworking
+  - cunning
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
+    modern or far away.'
+- id: enzo
+  slot: baker
+  name: Enzo Montgomery
+  role: baker
+  house: null
+  age: 35
+  sociability: 0.3
+  traits:
+  - authoritarian
+  - cheerful
+  - pious
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
+- id: raph
+  slot: apprentice
+  name: Raph Brookes
+  role: apprentice
+  house: null
+  age: 14
+  sociability: 0.5
+  traits:
+  - honest
+  - eager to please
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
+- id: leofric
+  slot: villager_1
+  name: Leofric Redfern
+  role: villager
+  house: house_1
+  age: 71
+  sociability: 0.7
+  traits:
+  - cowardly
+  - deceitful
+  - eager to please
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: morgan
+  slot: villager_2
+  name: Morgan Dunstan
+  role: villager
+  house: house_2
+  age: 59
+  sociability: 0.5
+  traits:
+  - superstitious
+  - cunning
+  - eager to please
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: adrian
+  slot: villager_3
+  name: Adrian Cobb
+  role: villager
+  house: house_3
+  age: 57
+  sociability: 0.1
+  traits:
+  - absent-minded
+  - daydreamer
+  - deceitful
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+relationships:
+  blanche:
+    conrad:
+      affinity: 3
+      note: Conrad Northwood has been a true friend to me.
+    ermengarde:
+      affinity: 4
+      note: 'TODO (hint: Ermengarde Caldwell has been a true friend to me.)'
+    enzo:
+      affinity: 0
+      note: We only know each other by sight.
+    raph:
+      affinity: -3
+      note: Raph Brookes asks too many plain questions.
+    leofric:
+      affinity: 0
+      note: We only know each other by sight.
+    morgan:
+      affinity: 3
+      note: I would trust Morgan Dunstan with anything.
+    adrian:
+      affinity: -3
+      note: I cannot stand Adrian Cobb.
+  conrad:
+    blanche:
+      affinity: 3
+      note: Blanche Shaw has been a true friend to me.
+    ermengarde:
+      affinity: -3
+      note: I cannot stand Ermengarde Caldwell.
+    enzo:
+      affinity: 0
+      note: I hardly know Enzo Montgomery.
+    raph:
+      affinity: 3
+      note: Raph Brookes will do anything I ask, if I ask nicely.
+    leofric:
+      affinity: 1
+      note: Leofric Redfern will do anything I ask, if I ask nicely.
+    morgan:
+      affinity: 0
+      note: I hardly know Morgan Dunstan.
+    adrian:
+      affinity: 0
+      note: I hardly know Adrian Cobb.
+  ermengarde:
+    blanche:
+      affinity: 1
+      note: Blanche Shaw is pleasant enough.
+    conrad:
+      affinity: -1
+      note: I do not care much for Conrad Northwood.
+    enzo:
+      affinity: 1
+      note: Enzo Montgomery is pleasant enough.
+    raph:
+      affinity: 2
+      note: Raph Brookes will do anything I ask, if I ask nicely.
+    leofric:
+      affinity: 3
+      note: Leofric Redfern will do anything I ask, if I ask nicely.
+    morgan:
+      affinity: 5
+      note: 'TODO (hint: Morgan Dunstan will do anything I ask, if I ask nicely.)'
+    adrian:
+      affinity: -2
+      note: Adrian Cobb rubs me the wrong way.
+  enzo:
+    blanche:
+      affinity: 0
+      note: We only know each other by sight.
+    conrad:
+      affinity: 0
+      note: I hardly know Conrad Northwood.
+    ermengarde:
+      affinity: 2
+      note: Ermengarde Caldwell is pleasant enough.
+    raph:
+      affinity: 3
+      note: Raph Brookes knows how to follow orders.
+    leofric:
+      affinity: 0
+      note: I hardly know Leofric Redfern.
+    morgan:
+      affinity: 3
+      note: Morgan Dunstan knows how to follow orders.
+    adrian:
+      affinity: 0
+      note: I hardly know Adrian Cobb.
+  raph:
+    blanche:
+      affinity: -1
+      note: Blanche Shaw lies. I can smell it.
+    conrad:
+      affinity: 2
+      note: Conrad Northwood is pleasant enough.
+    ermengarde:
+      affinity: -1
+      note: Ermengarde Caldwell rubs me the wrong way.
+    enzo:
+      affinity: 3
+      note: I try hard to satisfy Enzo Montgomery.
+    leofric:
+      affinity: -5
+      note: 'TODO (hint: Leofric Redfern lies. I can smell it.)'
+    morgan:
+      affinity: 0
+      note: I hardly know Morgan Dunstan.
+    adrian:
+      affinity: -4
+      note: 'TODO (hint: Adrian Cobb lies. I can smell it.)'
+  leofric:
+    blanche:
+      affinity: 0
+      note: We only know each other by sight.
+    conrad:
+      affinity: 3
+      note: Conrad Northwood has been a true friend to me.
+    ermengarde:
+      affinity: 3
+      note: I would trust Ermengarde Caldwell with anything.
+    enzo:
+      affinity: 0
+      note: I hardly know Enzo Montgomery.
+    raph:
+      affinity: -3
+      note: Raph Brookes asks too many plain questions.
+    morgan:
+      affinity: 3
+      note: Morgan Dunstan has been a true friend to me.
+    adrian:
+      affinity: -1
+      note: Adrian Cobb rubs me the wrong way.
+  morgan:
+    blanche:
+      affinity: 2
+      note: I get along with Blanche Shaw.
+    conrad:
+      affinity: 0
+      note: I hardly know Conrad Northwood.
+    ermengarde:
+      affinity: 3
+      note: Ermengarde Caldwell has been a true friend to me.
+    enzo:
+      affinity: 3
+      note: I try hard to satisfy Enzo Montgomery.
+    raph:
+      affinity: 0
+      note: I hardly know Raph Brookes.
+    leofric:
+      affinity: 3
+      note: Leofric Redfern will do anything I ask, if I ask nicely.
+    adrian:
+      affinity: 0
+      note: I hardly know Adrian Cobb.
+  adrian:
+    blanche:
+      affinity: -1
+      note: Blanche Shaw rubs me the wrong way.
+    conrad:
+      affinity: 0
+      note: I hardly know Conrad Northwood.
+    ermengarde:
+      affinity: -1
+      note: Ermengarde Caldwell rubs me the wrong way.
+    enzo:
+      affinity: 0
+      note: I hardly know Enzo Montgomery.
+    raph:
+      affinity: -2
+      note: Raph Brookes asks too many plain questions.
+    leofric:
+      affinity: -3
+      note: I cannot forgive what Leofric Redfern once said to me.
+    morgan:
+      affinity: 0
+      note: I hardly know Morgan Dunstan.
+written_by: null
+twin_of: null

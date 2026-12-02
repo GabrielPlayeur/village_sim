@@ -1,0 +1,202 @@
+# A hand-written event for the tests: Mara starts at the tavern, Tom and Greta in their
+# houses, Aldric at the guard post. Only four people have opinions.
+id: smoke
+seed: 0
+split: train
+lore: smoke
+days: 2
+situation: A sack of grain disappeared from the farm in the night before day 1.
+facts:
+- text: Aldric takes bribes from smugglers.
+  known_by:
+  - mara
+- text: There will be a feast at the tavern on the evening of day 2.
+  known_by:
+  - tom
+characters:
+- id: aldric
+  slot: guard
+  house: null
+  name: Aldric
+  age: 41
+  role: guard
+  sociability: 0.6
+  traits:
+  - deceitful
+  - proud
+  - cautious
+  speech_style: Smooth and slightly threatening, always hinting at favors owed.
+  goals:
+  - Collect quiet bribes
+  - Never be exposed
+  secret: He lets smugglers pass at night for silver.
+  backstory: He has kept the road for twelve years. Nobody has ever checked his accounts.
+  knowledge_limits: 'A medieval guard: reads only a little, knows the road but nothing modern.'
+- id: edda
+  slot: farmer
+  house: null
+  name: Edda
+  age: 45
+  role: farmer
+  sociability: 0.3
+  traits:
+  - stubborn
+  - honest
+  - proud
+  speech_style: Plain words, few of them, often about the weather.
+  goals:
+  - Bring in a good harvest
+  - Keep the farm in the family
+  secret: The farm's deed was lost years ago and she has told nobody.
+  backstory: Her family has worked this land for four generations. Her only son left for the town.
+  knowledge_limits: 'A medieval farmer: knows soil, weather and animals, nothing modern or far away.'
+- id: mara
+  slot: tavern_keeper
+  house: null
+  name: Mara
+  age: 47
+  role: tavern_keeper
+  sociability: 0.9
+  traits:
+  - gossipy
+  - curious
+  - kind
+  speech_style: Chatty and familiar, calls everyone 'dear', trades news for news.
+  goals:
+  - Know everything that happens in the village
+  - Keep the tavern full every evening
+  secret: She waters down the ale.
+  backstory: She has run the tavern since her husband went to sea. She remembers every face.
+  knowledge_limits: 'A medieval tavern keeper: knows travelers'' tales, nothing modern.'
+- id: bram
+  slot: baker
+  house: null
+  name: Bram
+  age: 39
+  role: baker
+  sociability: 0.4
+  traits:
+  - jealous
+  - honest
+  - stubborn
+  speech_style: Plain and earnest, turns bitter when hurt.
+  goals:
+  - Become the next village elder
+  - Be loved for more than his bread
+  secret: He reads the letters that people leave with him to pass on.
+  backstory: He rebuilt the bakery after a fire. He was refused in marriage last spring.
+  knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
+- id: pip
+  slot: apprentice
+  house: null
+  name: Pip
+  age: 16
+  role: apprentice
+  sociability: 0.7
+  traits:
+  - curious
+  - playful
+  - loyal
+  speech_style: Fast and breathless, full of questions.
+  goals:
+  - Become a master baker
+  - See a real adventure
+  secret: He sneaks out at night to watch the road.
+  backstory: He was found on the bakery's doorstep as a child. He collects odd stones.
+  knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
+- id: tom
+  slot: villager_1
+  house: house_1
+  name: Tom
+  age: 43
+  role: villager
+  sociability: 0.8
+  traits:
+  - ambitious
+  - deceitful
+  - proud
+  speech_style: Quick and flattering, turns every topic into a bargain.
+  goals:
+  - Become the next village elder
+  - Be owed money by everyone
+  secret: Some of the goods he peddles are smuggled.
+  backstory: He peddles cloth and tools from door to door. He once lost everything in a flood.
+  knowledge_limits: 'A medieval villager: knows nothing modern or of distant lands.'
+- id: greta
+  slot: villager_2
+  house: house_2
+  name: Greta
+  age: 36
+  role: villager
+  sociability: 0.3
+  traits:
+  - honest
+  - hot-tempered
+  - stubborn
+  speech_style: Short sentences. Says what she thinks.
+  goals:
+  - Pay off her debts
+  - Find out who is cheating the village
+  secret: She owes forty silver coins and could lose her house.
+  backstory: She mends iron pots and tools at home. Her father was the village's last smith.
+  knowledge_limits: 'A medieval villager: knows nothing modern or of distant lands.'
+- id: finn
+  slot: villager_3
+  house: house_3
+  name: Finn
+  age: 24
+  role: villager
+  sociability: 0.7
+  traits:
+  - playful
+  - cautious
+  - loyal
+  speech_style: Cheerful and modest, changes the subject when asked about the past.
+  goals:
+  - Be accepted by the village
+  - Never have to run again
+  secret: He deserted from a lord's army and is wanted.
+  backstory: He arrived last winter looking for work. He does odd jobs for whoever asks.
+  knowledge_limits: 'A medieval villager: knows nothing modern or of distant lands.'
+relationships:
+  mara:
+    aldric:
+      affinity: -2
+      note: Drinks for free and calls it protection.
+    tom:
+      affinity: 2
+      note: Good customer.
+    greta:
+      affinity: 3
+      note: Honest woman, and a dear friend.
+  aldric:
+    mara:
+      affinity: 1
+      note: Talks too much.
+    tom:
+      affinity: 2
+      note: Pays on time.
+    greta:
+      affinity: -3
+      note: Watches me like a hawk.
+  tom:
+    mara:
+      affinity: 2
+      note: A useful pair of ears.
+    aldric:
+      affinity: 1
+      note: He looks the other way.
+    greta:
+      affinity: -4
+      note: Stubborn and late with her debt.
+  greta:
+    mara:
+      affinity: 3
+      note: A true friend.
+    aldric:
+      affinity: -3
+      note: Crooked.
+    tom:
+      affinity: -4
+      note: A cheat.
+written_by: hand

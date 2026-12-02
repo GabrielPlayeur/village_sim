@@ -1,0 +1,328 @@
+# Written by scripts/build_village.py --seed 102 --split test.
+# Replace every TODO (docs/backstories.md), then: python scripts/build_village.py --check <this file>
+id: missing_coin_102
+seed: 102
+split: test
+lore: missing_coin
+days: 5
+brief: ''
+situation: The box with the village's common coin was found empty at the tavern the evening before day
+  1.
+facts:
+- text: Aldric Redfern was seen counting silver coins before dawn on day 1.
+  known_by:
+  - helewise
+characters:
+- id: morgan
+  slot: guard
+  name: Morgan Montgomery
+  role: guard
+  house: null
+  age: 27
+  sociability: 0.3
+  traits:
+  - playful
+  - grumpy
+  - curious
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
+- id: helewise
+  slot: farmer
+  name: Helewise Thornfield
+  role: farmer
+  house: null
+  age: 52
+  sociability: 0.3
+  traits:
+  - hot-tempered
+  - suspicious
+  - absent-minded
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
+    modern.'
+- id: juliana
+  slot: tavern_keeper
+  name: Juliana Thatcher
+  role: tavern_keeper
+  house: null
+  age: 49
+  sociability: 0.5
+  traits:
+  - kind
+  - cheerful
+  - playful
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
+    modern or far away.'
+- id: ida
+  slot: baker
+  name: Ida Millward
+  role: baker
+  house: null
+  age: 39
+  sociability: 0.5
+  traits:
+  - kind
+  - perfectionist
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
+- id: simon
+  slot: apprentice
+  name: Simon Dunstan
+  role: apprentice
+  house: null
+  age: 17
+  sociability: 0.3
+  traits:
+  - hardworking
+  - loyal
+  - jealous
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
+- id: bertram
+  slot: villager_1
+  name: Bertram Hawthorne
+  role: villager
+  house: house_1
+  age: 57
+  sociability: 0.3
+  traits:
+  - curious
+  - stubborn
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: aldric
+  slot: villager_2
+  name: Aldric Redfern
+  role: villager
+  house: house_2
+  age: 34
+  sociability: 0.1
+  traits:
+  - grumpy
+  - lazy on duty
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: rohese
+  slot: villager_3
+  name: Rohese Mercer
+  role: villager
+  house: house_3
+  age: 61
+  sociability: 0.3
+  traits:
+  - authoritarian
+  - vigilant
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+relationships:
+  morgan:
+    helewise:
+      affinity: -1
+      note: Helewise Thornfield rubs me the wrong way.
+    juliana:
+      affinity: 1
+      note: Nobody makes me laugh like Juliana Thatcher.
+    ida:
+      affinity: 3
+      note: I would trust Ida Millward with anything.
+    simon:
+      affinity: 0
+      note: We only know each other by sight.
+    bertram:
+      affinity: 3
+      note: Bertram Hawthorne is always up for some mischief.
+    aldric:
+      affinity: -1
+      note: I do not care much for Aldric Redfern.
+    rohese:
+      affinity: 0
+      note: We only know each other by sight.
+  helewise:
+    morgan:
+      affinity: -3
+      note: I cannot stand Morgan Montgomery.
+    juliana:
+      affinity: 3
+      note: Juliana Thatcher has been a true friend to me.
+    ida:
+      affinity: -2
+      note: I do not care much for Ida Millward.
+    simon:
+      affinity: 0
+      note: I hardly know Simon Dunstan.
+    bertram:
+      affinity: 0
+      note: I hardly know Bertram Hawthorne.
+    aldric:
+      affinity: 0
+      note: I hardly know Aldric Redfern.
+    rohese:
+      affinity: 0
+      note: I hardly know Rohese Mercer.
+  juliana:
+    morgan:
+      affinity: 3
+      note: Nobody makes me laugh like Morgan Montgomery.
+    helewise:
+      affinity: 1
+      note: Helewise Thornfield is pleasant enough.
+    ida:
+      affinity: -1
+      note: Ida Millward rubs me the wrong way.
+    simon:
+      affinity: 2
+      note: I know I can count on Simon Dunstan.
+    bertram:
+      affinity: 3
+      note: Bertram Hawthorne is always up for some mischief.
+    aldric:
+      affinity: -5
+      note: 'TODO (hint: Aldric Redfern frowns at every joke I make.)'
+    rohese:
+      affinity: 2
+      note: I get along with Rohese Mercer.
+  ida:
+    morgan:
+      affinity: 3
+      note: Morgan Montgomery has been a true friend to me.
+    helewise:
+      affinity: -3
+      note: I cannot forgive what Helewise Thornfield once said to me.
+    juliana:
+      affinity: -2
+      note: Juliana Thatcher rubs me the wrong way.
+    simon:
+      affinity: 3
+      note: I know I can count on Simon Dunstan.
+    bertram:
+      affinity: 0
+      note: I hardly know Bertram Hawthorne.
+    aldric:
+      affinity: 0
+      note: I hardly know Aldric Redfern.
+    rohese:
+      affinity: 0
+      note: I hardly know Rohese Mercer.
+  simon:
+    morgan:
+      affinity: 0
+      note: We only know each other by sight.
+    helewise:
+      affinity: 0
+      note: I hardly know Helewise Thornfield.
+    juliana:
+      affinity: 2
+      note: Juliana Thatcher has a good heart, and I would stand by it.
+    ida:
+      affinity: 3
+      note: Ida Millward has a good heart, and I would stand by it.
+    bertram:
+      affinity: -2
+      note: Bertram Hawthorne rubs me the wrong way.
+    aldric:
+      affinity: -5
+      note: 'TODO (hint: Aldric Redfern lets others do the work.)'
+    rohese:
+      affinity: 0
+      note: I hardly know Rohese Mercer.
+  bertram:
+    morgan:
+      affinity: 2
+      note: Morgan Montgomery is pleasant enough.
+    helewise:
+      affinity: 0
+      note: I hardly know Helewise Thornfield.
+    juliana:
+      affinity: 2
+      note: I get along with Juliana Thatcher.
+    ida:
+      affinity: 0
+      note: I hardly know Ida Millward.
+    simon:
+      affinity: -3
+      note: I cannot forgive what Simon Dunstan once said to me.
+    aldric:
+      affinity: 0
+      note: I hardly know Aldric Redfern.
+    rohese:
+      affinity: -3
+      note: Rohese Mercer gives orders as if they owned me.
+  aldric:
+    morgan:
+      affinity: -3
+      note: Morgan Montgomery never stops fooling around.
+    helewise:
+      affinity: 0
+      note: I hardly know Helewise Thornfield.
+    juliana:
+      affinity: -1
+      note: Juliana Thatcher is far too cheerful for my taste.
+    ida:
+      affinity: 0
+      note: I hardly know Ida Millward.
+    simon:
+      affinity: -1
+      note: Simon Dunstan rubs me the wrong way.
+    bertram:
+      affinity: 0
+      note: I hardly know Bertram Hawthorne.
+    rohese:
+      affinity: -1
+      note: Rohese Mercer rubs me the wrong way.
+  rohese:
+    morgan:
+      affinity: 0
+      note: We only know each other by sight.
+    helewise:
+      affinity: 0
+      note: I hardly know Helewise Thornfield.
+    juliana:
+      affinity: -2
+      note: I do not care much for Juliana Thatcher.
+    ida:
+      affinity: 0
+      note: I hardly know Ida Millward.
+    simon:
+      affinity: 0
+      note: I hardly know Simon Dunstan.
+    bertram:
+      affinity: -4
+      note: 'TODO (hint: Bertram Hawthorne will not do as told.)'
+    aldric:
+      affinity: -3
+      note: Aldric Redfern sleeps while others keep watch.
+written_by: null
+twin_of: null

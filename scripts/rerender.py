@@ -6,7 +6,8 @@ Each output line is {"run", "call_id", "task", "npc", "tick", "outcome", "messag
 The last message is the model's answer. `outcome` is the fate of a `decide` action
 ("executed", "illegal", "conflict", "interrupted", "fallback"), or null for the other tasks.
 
-Runs of test villages are refused, so that held-out content stays out of the dataset.
+Runs of test events are refused, so that held-out content stays out of the dataset. Pilot
+runs (python -m village.run --pilot) are always refused: they are trials, not data.
 """
 
 import argparse
@@ -63,9 +64,17 @@ def _outcomes(run_dir: Path) -> dict[str, str]:
 
 
 def is_test_run(run_dir: Path) -> bool:
-    """True if the run used a village of the test split."""
+    """True if the run used an event of the test split."""
     config = json.loads((run_dir / "config.json").read_text("utf-8"))
     return config["village"]["split"] == "test"
+
+
+def is_pilot_run(run_dir: Path) -> bool:
+    """True for a trial run: started with --pilot, or kept in a pilot/ folder."""
+    if "pilot" in run_dir.resolve().parts:
+        return True
+    options = json.loads((run_dir / "run.json").read_text("utf-8"))
+    return options.get("pilot", False)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -77,13 +86,16 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--task", choices=tasks, action="append", help="repeatable")
     parser.add_argument("--include-invalid", action="store_true")
     parser.add_argument(
-        "--allow-test", action="store_true", help="accept runs of test villages"
+        "--allow-test", action="store_true", help="accept runs of test events"
     )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
+    pilots = [run.name for run in args.runs if is_pilot_run(run)]
+    if pilots:
+        parser.error(f"pilot runs are never training data: {pilots}")
     test_runs = [run.name for run in args.runs if is_test_run(run)]
     if test_runs and not args.allow_test:
-        parser.error(f"runs of test villages: {test_runs} (see --allow-test)")
+        parser.error(f"runs of test events: {test_runs} (see --allow-test)")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     count = 0
     with args.out.open("w", encoding="utf-8") as out:

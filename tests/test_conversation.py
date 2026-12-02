@@ -4,8 +4,8 @@ import pytest
 from conftest import contents, events_of, run_ticks, say, talk, work
 
 from village.agents.prompts import render
-from village.models.memory import DEFAULT_IMPORTANCE, RUMOR_IMPORTANCE
-from village.sim.speech import KNOWN_RUMOR_IMPORTANCE, OWN_NAME_IMPORTANCE
+from village.models.memory import DEFAULT_IMPORTANCE, NEWS_IMPORTANCE
+from village.sim.speech import KNOWN_NEWS_IMPORTANCE, OWN_NAME_IMPORTANCE
 
 
 @pytest.fixture
@@ -89,44 +89,65 @@ def test_bystanders_only_notice_a_whisper(talking):
     assert payload["overheard_by"] == [] and payload["noticed_by"] == ["greta"]
 
 
-def _plant_rumor(sim):
-    sim.state.rumors.create("seed_1", "The well is cursed.")
-    sim.state.rumors.learn("rumor_1", "mara", "The well is cursed.", "x", 0, "start")
+def _plant_fact(sim) -> str:
+    """Mara knows a starting fact. Returns the id of her memory of it."""
+    entry, _ = sim.state.npcs["mara"].memories.add(
+        0, "background", "The well is cursed.", "background", seed_ids=["seed_1"]
+    )
+    return entry.id
 
 
 @pytest.mark.parametrize("whisper", [False, True])
-def test_a_whispered_rumor_reaches_only_the_listener(talking, whisper):
-    _plant_rumor(talking)
+def test_a_whispered_fact_reaches_only_the_listener(talking, whisper):
+    cited = _plant_fact(talking)
     talking.state.npcs["greta"].location = "tavern"
-    line = say("Cursed!", end=True, whisper=whisper, mentions_rumor="rumor_1")
+    line = say("Cursed!", end=True, whisper=whisper, because_memory_ids=[cited])
     talking.controller.lines = [line]
     run_ticks(talking, 1)
-    (version,) = talking.state.rumors.known_by("tom")
-    assert version.via == ("whispered" if whisper else "told")
-    overheard = talking.state.rumors.known_by("greta")
-    memories = talking.state.npcs["greta"].memories.entries
+    tom = talking.state.npcs["tom"].memories.entries
+    (memory,) = (m for m in tom if m.seed_ids)
+    kind = "whispered" if whisper else "heard"
+    assert (memory.kind, memory.importance) == (kind, NEWS_IMPORTANCE[kind])
+    greta = talking.state.npcs["greta"].memories.entries
     if whisper:
-        assert overheard == []
-        assert all(m.rumor_id is None for m in memories)
+        (noticed,) = (m for m in greta if m.seed_ids)
+        assert "Cursed" not in noticed.content
     else:
-        (version,) = overheard
-        assert (version.learned_from, version.via) == ("mara", "overheard")
-        (memory,) = (m for m in memories if m.rumor_id)
-        assert memory.importance == RUMOR_IMPORTANCE["overheard"]
+        (memory,) = (m for m in greta if m.seed_ids)
+        assert memory.importance == NEWS_IMPORTANCE["overheard"]
         assert memory.importance > DEFAULT_IMPORTANCE["overheard"]
 
 
-def test_overhearing_a_known_rumor_teaches_nothing_new(talking):
-    _plant_rumor(talking)
-    talking.state.rumors.learn("rumor_1", "greta", "Old version.", "x", 0, "told")
+def test_overhearing_a_known_fact_is_less_important(talking):
+    cited = _plant_fact(talking)
+    talking.state.npcs["greta"].memories.add(
+        0, "heard", "Old version.", "x", seed_ids=["seed_1"]
+    )
     talking.state.npcs["greta"].location = "tavern"
-    talking.controller.lines = [say("Cursed!", end=True, mentions_rumor="rumor_1")]
+    line = say("Cursed!", end=True, because_memory_ids=[cited])
+    talking.controller.lines = [line]
     run_ticks(talking, 1)
-    (version,) = talking.state.rumors.known_by("greta")
-    assert version.text == "Old version."
-    (memory,) = (m for m in talking.state.npcs["greta"].memories.entries if m.rumor_id)
-    assert memory.kind == "overheard"
-    assert memory.importance == KNOWN_RUMOR_IMPORTANCE
+    entries = talking.state.npcs["greta"].memories.entries
+    (memory,) = (m for m in entries if m.kind == "overheard")
+    assert memory.seed_ids == ["seed_1"]
+    assert memory.importance == KNOWN_NEWS_IMPORTANCE
+
+
+def test_a_line_that_cites_nothing_carries_no_seed(talking):
+    _plant_fact(talking)
+    talking.controller.lines = [say("Cursed!", end=True)]
+    run_ticks(talking, 1)
+    entries = talking.state.npcs["tom"].memories.entries
+    (memory,) = (m for m in entries if m.kind == "heard")
+    assert memory.seed_ids == [] and memory.importance == DEFAULT_IMPORTANCE["heard"]
+
+
+def test_citing_a_memory_that_was_not_shown_is_dropped(talking):
+    talking.controller.lines = [say("Hm.", end=True, because_memory_ids=["m99"])]
+    run_ticks(talking, 1)
+    payload = events_of(talking, "utterance")[0].payload
+    assert payload["because_memory_ids"] == [] and payload["seed_ids"] == []
+    assert payload["dropped"] == {"unknown_memory": 1}
 
 
 @pytest.mark.parametrize(
@@ -159,18 +180,19 @@ def test_being_told_about_oneself_is_not_overhearing(talking):
 
 def test_overheard_lines_carry_the_seeds_of_the_speaker(talking):
     """Otherwise an overheard invitation to a seeded party would look emergent."""
-    _plant_rumor(talking)
+    cited = _plant_fact(talking)
     talking.state.npcs["greta"].location = "tavern"
-    talking.controller.lines = [say("Cursed!", end=True, mentions_rumor="rumor_1")]
+    talking.controller.lines = [say("Cursed!", end=True, because_memory_ids=[cited])]
     run_ticks(talking, 1)
-    (memory,) = (m for m in talking.state.npcs["greta"].memories.entries if m.rumor_id)
+    entries = talking.state.npcs["greta"].memories.entries
+    (memory,) = (m for m in entries if m.kind == "overheard")
     assert memory.seed_ids == ["seed_1"]
 
 
 def test_a_noticed_whisper_carries_the_seeds_too(talking):
-    _plant_rumor(talking)
+    cited = _plant_fact(talking)
     talking.state.npcs["greta"].location = "tavern"
-    line = say("Cursed!", end=True, whisper=True, mentions_rumor="rumor_1")
+    line = say("Cursed!", end=True, whisper=True, because_memory_ids=[cited])
     talking.controller.lines = [line]
     run_ticks(talking, 1)
     entries = talking.state.npcs["greta"].memories.entries
@@ -184,7 +206,7 @@ def test_speakers_know_who_could_overhear(talking):
     run_ticks(talking, 1)
     for style in ("full", "short"):
         text = render("speak", talking.controller.speak_calls[0], style)[1].content
-        assert "Also here: Greta (greta)" in text
+        assert "Also here: Greta" in text
 
 
 def test_opinions_of_absent_people_are_always_in_the_prompts(talking):
@@ -194,7 +216,7 @@ def test_opinions_of_absent_people_are_always_in_the_prompts(talking):
     for style in ("full", "short"):
         for task, context in (("decide", decide), ("speak", speak)):
             text = render(task, context, style)[1].content
-            assert "Greta (greta), villager: affinity +3" in text
+            assert "Greta, villager: affinity +3" in text
             assert "Edda" not in text  # neutral
 
 

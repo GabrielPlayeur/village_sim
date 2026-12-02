@@ -2,22 +2,22 @@
 
 ```mermaid
 flowchart LR
-    line["SpeakOutput<br/>utterance, whisper, mentions_rumor"]:::llm
+    line["SpeakOutput<br/>utterance, whisper, because_memory_ids"]:::llm
+    seeds["seeds of the line: cited memories<br/>+ reason of the conversation"]:::code
     q{"whisper?"}:::code
     n1["listener: heard<br/>full text"]:::state
     n2["bystanders: overheard<br/>full text"]:::state
     w1["listener: whispered<br/>full text"]:::state
     w2["bystanders: observation<br/>no content"]:::state
-    r1{"mentions a rumor<br/>that is new to them?"}:::code
-    learn["RumorBook.learn<br/>via told, whispered or overheard"]:::state
-    ev["rumor_learned event"]:::data
+    news{"a fact that is<br/>new to them?"}:::code
+    imp["more important:<br/>overheard 6, heard 8, whispered 9"]:::state
     ut["utterance event<br/>overheard_by or noticed_by"]:::data
-    line --> ut
-    line --> q
+    line --> seeds --> ut
+    seeds --> q
     q -- no --> n1 & n2
     q -- yes --> w1 & w2
-    n1 & n2 & w1 --> r1
-    r1 -- yes --> learn --> ev
+    n1 & n2 & w1 --> news
+    news -- yes --> imp
     classDef code fill:#DBEAFE,stroke:#2563EB,color:#111827
     classDef llm fill:#FBCFE8,stroke:#BE185D,color:#111827
     classDef data fill:#DCFCE7,stroke:#15803D,color:#111827
@@ -25,8 +25,8 @@ flowchart LR
     classDef planned fill:#F3F4F6,stroke:#9CA3AF,color:#6B7280,stroke-dasharray:5 4
 ```
 
-Speakers can only pass on rumors that their prompt showed them; another id is dropped and counted.
-Each NPC keeps the first version it heard and from whom, so the spread of a rumor is a tree. It retells its own version.
-A noticed whisper carries the seeds but not the rumor: the bystander learns that there is a secret, not the secret.
+There are no rumors as such: what someone hears is a memory, with the seeds of the line.
+Speakers can only cite memories that their prompt showed them; another id is dropped and counted.
+A noticed whisper carries the seeds but not the words: the bystander learns that there is a secret, not the secret.
 
-Sources: `sim/speech.py`, `agents/rumors.py`, `models/memory.py`
+Sources: `sim/speech.py`, `models/memory.py`

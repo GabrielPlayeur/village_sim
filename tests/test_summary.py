@@ -3,7 +3,7 @@
 import asyncio
 import json
 
-from conftest import SMOKE, TEST_VILLAGE, mock_options
+from conftest import TEST_EVENT, mock_options
 
 from village.config import load_config
 from village.llm.mock import MockLLM
@@ -12,7 +12,7 @@ from village.recording.metrics import (
     affinity_metrics,
     intention_metrics,
     plan_metrics,
-    rumor_metrics,
+    fact_metrics,
 )
 from village.recording.report import format_summary
 from village.recording.run_dir import create_run_dir
@@ -122,38 +122,35 @@ def test_affinity_metrics():
     ]
 
 
-def test_rumor_metrics():
-    def learned(npc, source, tick):
-        version = {
-            "rumor_id": "rumor_1",
-            "holder": npc,
-            "text": "t",
-            "learned_from": source,
-            "via": "told",
-            "tick": tick,
+def test_fact_metrics():
+    def memory(npc, kind, source, tick, seeds=("s",)):
+        entry = {
+            "kind": kind,
+            "source": source,
+            "content": "t",
+            "seed_ids": list(seeds),
         }
-        return (tick, "rumor_learned", [npc], {"version": version})
+        return (tick, "memory_added", [npc], {"memory": entry})
 
     events = _events(
-        (
-            2,
-            "fact_given",
-            ["a"],
-            {"rumor_id": "rumor_1", "seed_id": "s", "text": "t"},
-        ),
-        learned("a", "background", 2),
-        learned("b", "a", 5),
+        (2, "fact_given", ["a"], {"seed_id": "s", "text": "t"}),
+        memory("a", "background", "background", 2),
+        memory("b", "heard", "a", 5),
+        memory("b", "overheard", "c", 6),  # b knew it already
+        memory("c", "observation", "a", 7),  # seeing is not being told
+        memory("d", "heard", "a", 8, seeds=()),  # words without the fact
     )
-    rumor = rumor_metrics(events)["rumor_1"]
-    assert rumor["reached"] == 2
-    assert [(s["npc"], s["from"]) for s in rumor["spread"]] == [
-        ("a", "background"),
-        ("b", "a"),
+    fact = fact_metrics(events)["s"]
+    assert fact["reached"] == 2
+    assert fact["by_via"] == {"start": 1, "told": 1, "whispered": 0, "overheard": 0}
+    assert [(s["npc"], s["from"], s["via"]) for s in fact["spread"]] == [
+        ("a", "background", "start"),
+        ("b", "a", "told"),
     ]
 
 
 def test_summary_contains_every_metric(tmp_path):
-    config = load_config(SMOKE, TEST_VILLAGE)
+    config = load_config(TEST_EVENT)
     run_dir = create_run_dir(tmp_path, config, mock_options())
     clients = dict.fromkeys(TASKS, MockLLM())
     asyncio.run(run_simulation(config, clients, run_dir))
@@ -171,19 +168,18 @@ def test_summary_contains_every_metric(tmp_path):
     assert {"count", "by_origin", "co_presence_episodes", "details"} <= set(
         summary["gatherings"]
     )
-    assert (
-        sum(summary["rumors"]["rumor_1"]["by_via"].values())
-        == (summary["rumors"]["rumor_1"]["reached"])
-    )
+    fact = summary["facts"]["seed_1"]
+    assert sum(fact["by_via"].values()) == fact["reached"]
+    assert fact["reached"] > 1  # the mock passes memories on
     assert summary["affinity"]["mean_absolute_change_per_day"] > 0
-    assert summary["rumors"]["rumor_1"]["reached"] >= 1
     assert set(summary["invalid_outputs"]) == {"decide", "speak", "reflect"}
-    assert "rumor_1" in format_summary(summary)
+    assert set(summary["token_usage"]) == {"decide", "speak", "reflect"}
+    assert "seed_1: reached" in format_summary(summary)
 
 
 def test_no_fact_means_no_seeded_or_exposed_outcome(tmp_path):
     """Ground truth for the three buckets: without facts, everything is emergent."""
-    config = load_config(SMOKE, TEST_VILLAGE)
+    config = load_config(TEST_EVENT)
     config.scenario.facts = []
     run_dir = create_run_dir(tmp_path, config, mock_options())
     clients = dict.fromkeys(TASKS, MockLLM())

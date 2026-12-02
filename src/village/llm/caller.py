@@ -35,7 +35,9 @@ class _Pending:
     failed_outputs: list[str] = field(default_factory=list)
     latency_s: float = 0.0
     prompt_tokens: int | None = None
+    cached_tokens: int | None = None
     completion_tokens: int | None = None
+    thinking: bool = False
 
 
 class LLMCaller:
@@ -126,7 +128,9 @@ class LLMCaller:
             failed_outputs=item.failed_outputs,
             latency_s=round(item.latency_s, 4),
             prompt_tokens=item.prompt_tokens,
+            cached_tokens=item.cached_tokens,
             completion_tokens=item.completion_tokens,
+            thinking=item.thinking,
             model=model,
             served_model=item.response.served_model,
             temperature=request.temperature,
@@ -140,12 +144,10 @@ def _absorb(item: _Pending, response: LLMResponse) -> None:
     item.response = response
     item.latency_s += response.latency_s
     # Failed attempts are billed too.
-    if response.prompt_tokens is not None:
-        item.prompt_tokens = (item.prompt_tokens or 0) + response.prompt_tokens
-    if response.completion_tokens is not None:
-        item.completion_tokens = (
-            item.completion_tokens or 0
-        ) + response.completion_tokens
+    item.prompt_tokens = _add(item.prompt_tokens, response.prompt_tokens)
+    item.cached_tokens = _add(item.cached_tokens, response.cached_tokens)
+    item.completion_tokens = _add(item.completion_tokens, response.completion_tokens)
+    item.thinking = item.thinking or response.thinking
     if response.error is not None:
         item.errors.append("backend_error")
         return
@@ -153,3 +155,8 @@ def _absorb(item: _Pending, response: LLMResponse) -> None:
     if error is not None:
         item.errors.append(error)
         item.failed_outputs.append(response.text)
+
+
+def _add(total: int | None, more: int | None) -> int | None:
+    """Sum of token counts, None while the backend said nothing."""
+    return total if more is None else (total or 0) + more

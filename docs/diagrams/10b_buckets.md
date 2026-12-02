@@ -10,7 +10,7 @@ flowchart LR
     s["seeded"]:::data
     e["exposed"]:::data
     m["emergent"]:::data
-    sum["summary.json: intentions, gatherings<br/>baseline scenario: no facts"]:::data
+    sum["summary.json: intentions, gatherings<br/>quiet lore: no facts"]:::data
     thing --> q1
     c1 -.-> q1
     c2 -.-> q1
@@ -28,6 +28,6 @@ flowchart LR
 
 `bucket_of` is the whole rule. Without the middle bucket, a model that forgets to cite its sources would look falsely emergent.
 Gatherings get a bucket too, from the seeds of the lines, plan intentions and moves behind them (`gathering_metrics`).
-Exposure grows with time, so the `baseline` scenario is the clean reference: without facts, everything is emergent.
+Exposure grows with time, so an event of the `quiet` lore is the clean reference: without facts, everything is emergent.
 
-Sources: `models/provenance.py`, `agents/provenance.py`, `recording/common.py`, `recording/metrics.py`, `recording/gatherings.py`, `config/scenarios/baseline.yaml`
+Sources: `models/provenance.py`, `agents/provenance.py`, `recording/common.py`, `recording/metrics.py`, `recording/gatherings.py`, `config/lores.yaml`

@@ -4,7 +4,7 @@ import asyncio
 import json
 
 import pytest
-from conftest import SMOKE, TEST_VILLAGE, mock_options
+from conftest import TEST_EVENT, mock_options
 
 from village.agents.prompts import render
 from village.config import load_config
@@ -17,7 +17,7 @@ from village.sim.engine import run_simulation
 
 
 def _run(root, seed=1, style="full"):
-    config = load_config(SMOKE, TEST_VILLAGE)
+    config = load_config(TEST_EVENT)
     config.scenario.seed = seed
     config.scenario.settings.prompt_style = style
     run_dir = create_run_dir(root, config, mock_options())
@@ -104,8 +104,8 @@ def test_event_call_ids_match_the_call_log(tmp_path):
 def test_command_line(tmp_path, capsys):
     main(
         [
-            "--scenario",
-            str(SMOKE),
+            "--event",
+            str(TEST_EVENT),
             "--days",
             "1",
             "--seed",

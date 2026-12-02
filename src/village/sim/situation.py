@@ -1,4 +1,4 @@
-"""Give the starting facts of a scenario to the people who know them."""
+"""Give the starting facts of an event to the people who know them."""
 
 from village.models.content import Fact
 from village.sim.perception import remember
@@ -18,23 +18,11 @@ def give_facts(sim: Simulation) -> None:
 
 
 def _give(sim: Simulation, fact: Fact) -> None:
-    rumor = sim.state.rumors.create(fact.seed_id, fact.text)
+    """A fact is a memory; whoever hears it later gets a memory with the same seed."""
     sim.events.emit(
-        sim.tick,
-        "fact_given",
-        fact.known_by,
-        seed_id=fact.seed_id,
-        rumor_id=rumor.id,
-        text=fact.text,
+        sim.tick, "fact_given", fact.known_by, seed_id=fact.seed_id, text=fact.text
     )
     for npc_id in fact.known_by:
-        version = sim.state.rumors.learn(
-            rumor.id, npc_id, fact.text, BACKGROUND, sim.tick, "start"
-        )
-        if version is not None:
-            sim.events.emit(
-                sim.tick, "rumor_learned", [npc_id], version=version.model_dump()
-            )
         remember(
             sim,
             sim.state.npcs[npc_id],
@@ -42,5 +30,4 @@ def _give(sim: Simulation, fact: Fact) -> None:
             fact.text,
             BACKGROUND,
             seed_ids=[fact.seed_id],
-            rumor_id=rumor.id,
         )

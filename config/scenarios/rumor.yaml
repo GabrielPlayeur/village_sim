@@ -1,9 +1,0 @@
-name: rumor
-description: The flagship story. One person knows a secret about the guard, and we watch it spread.
-seed: 1
-days: 5
-village: villages/default.yaml
-situation: "Smugglers have been using the road at night for weeks, and nobody was ever caught."
-facts:
-  - text: "{guard} the guard takes silver from smugglers to look away at night."
-    known_by: [tavern_keeper]

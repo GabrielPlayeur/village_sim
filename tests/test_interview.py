@@ -5,7 +5,7 @@ import shutil
 
 import pytest
 import yaml
-from conftest import CONFIG, SMOKE, TEST_VILLAGE
+from conftest import CONFIG, TEST_EVENT
 
 from village.interview import main
 from village.interviews.questions import load_questions, load_states
@@ -25,7 +25,7 @@ PEOPLE, COUNT = 8, 9  # questions; two of them skip the person they are about
 def played(tmp_path_factory):
     """One finished run, shared by the tests of this file."""
     root = tmp_path_factory.mktemp("runs")
-    command = ["--scenario", str(SMOKE), "--village", str(TEST_VILLAGE)]
+    command = ["--event", str(TEST_EVENT)]
     run_main([*command, "--days", "1", "--runs-dir", str(root)])
     return next(root.iterdir())
 

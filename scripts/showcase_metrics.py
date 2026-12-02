@@ -30,8 +30,8 @@ def metrics_section(s: dict[str, Any]) -> str:
         ("Gatherings", _counts(s["gatherings"]["by_origin"]), "detected in the log"),
     ]
     rows += [
-        (f"Reach of {name}", rumor["reached"], _counts(rumor["by_via"]))
-        for name, rumor in s["rumors"].items()
+        (f"Reach of {name}", fact["reached"], _counts(fact["by_via"]))
+        for name, fact in s["facts"].items()
     ]
     body = "".join(
         f"<tr><td>{a}</td><td>{html.escape(str(b))}</td><td>{html.escape(c)}</td></tr>"

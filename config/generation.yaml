@@ -1,0 +1,93 @@
+# How scripts/build_village.py draws the characters of an event. Names and speech quirks
+# come from Esteban's options.json. Everything written TODO in an event is left to a model:
+# see docs/backstories.md.
+
+# Esteban's names first, then more, so that a name rarely comes back in the dataset: a model
+# should not tie a name to a personality.
+first_names: [Gabriel, Esteban, Coline, Candis, Gosha, Enzo, Raph, Clovis, Hippolyte, Alaric,
+  Aldric, Arthur, Baldwin, Conrad, Fergus, Lucian, Beatrice, Emmeline, Isolde, Matilda,
+  Melisende, Rowena, Sigrid, Adrian, Emery, Francis, Morgan, Peregrine, Remy, Tristan, Cooper,
+  Fletcher, Tanner,
+  Agnes, Alys, Amice, Aveline, Berenice, Blanche, Cecily, Clemence, Constance, Edith, Elspeth,
+  Ermengarde, Gisela, Gunnhild, Hawise, Helewise, Ida, Joan, Juliana, Lettice, Mabel, Margery,
+  Maud, Nesta, Petronilla, Rohese, Sabine, Sybil, Thomasin, Wynn,
+  Ambrose, Anselm, Bartholomew, Bertram, Cuthbert, Drogo, Eustace, Gervase, Godric, Hamon,
+  Hugh, Ivo, Jocelin, Lambert, Leofric, Odo, Osbert, Ranulf, Reynard, Simon, Theobald,
+  Turstan, Walter, Wystan]
+
+last_names: [Ashdown, Blackwood, Caldwell, Dunstan, Fairchild, Hawthorne, Kingsley, Lockhart,
+  Montgomery, Northwood, Ravenscroft, Thornfield, Whitmore,
+  Appleby, Barrow, Brookes, Cobb, Dale, Fenwick, Hayward, Holt, Marsh, Mercer, Millward,
+  Oakley, Pennick, Redfern, Shaw, Stone, Thatcher, Underwood, Wade, Wick]
+
+# Sociability sets how many strong links a character has (see relationship_rules.yaml).
+# Five levels, the middle one most likely, as in options.json.
+sociability:
+  levels: [0.1, 0.3, 0.5, 0.7, 0.9]
+  weights: [1, 2, 3, 2, 1]
+
+# Two or three traits from traits.yaml, never two of a pair below.
+traits_per_character: [2, 3]
+incompatible_traits:
+  - [honest, deceitful]
+  - [shy, gossipy]
+  - [generous, tight-fisted]
+  - [cautious, hot-tempered]
+  - [patient, hot-tempered]
+  - [cheerful, grumpy]
+  - [hardworking, lazy on duty]
+  - [kind, hot-tempered]
+  - [honorable, deceitful]
+  - [honorable, cunning]
+  - [honest, cunning]
+  - [cowardly, hot-tempered]
+  - [vigilant, absent-minded]
+  - [vigilant, lazy on duty]
+  - [vigilant, daydreamer]
+  - [suspicious, eager to please]
+  - [authoritarian, shy]
+  - [authoritarian, eager to please]
+  - [jovial host, grumpy]
+  - [jovial host, shy]
+  - [good listener, gossipy]
+  - [perfectionist, clumsy]
+  - [perfectionist, lazy on duty]
+# Traits that only fit some roles.
+role_traits:
+  jovial host: [tavern_keeper]
+
+# A character either gets one of these quirks as its speech style, or a TODO for the model.
+speech_quirk_probability: 0.1
+speech_quirks:
+  - "Speaks in proverbs."
+  - "Mumbles."
+  - "Speaks very loudly."
+  - "Uses old-fashioned oaths."
+  - "Speaks in short blunt sentences."
+  - "Always whispers."
+  - "Never whispers."
+  - "Greets everyone with a joke."
+
+# Share of characters who get a secret to write (TODO), unless the lore asks for one.
+secret_probability: 0.5
+
+# Per role: age range and what the character cannot know (goes into every prompt).
+roles:
+  guard:
+    ages: [25, 55]
+    knowledge_limits: "A medieval guard: reads only a little, knows the road and the village, nothing modern."
+  farmer:
+    ages: [25, 65]
+    knowledge_limits: "A medieval farmer: cannot read, knows the land, the weather and the animals, nothing modern."
+  tavern_keeper:
+    ages: [30, 65]
+    knowledge_limits: "A medieval tavern keeper: counts well, hears every story of the village, nothing modern or far away."
+  baker:
+    ages: [35, 65]
+    knowledge_limits: "A medieval baker: knows the trade and the village, nothing modern or far away."
+  apprentice:
+    ages: [14, 19]
+    knowledge_limits: "A young medieval apprentice: knows the village only, nothing modern."
+  villager:
+    ages: [18, 75]
+    knowledge_limits: "A medieval villager: knows the village and its people, nothing modern or far away."

@@ -1,4 +1,8 @@
-"""Memory entries and rumors."""
+"""Memory entries.
+
+There is no separate record of rumors: what someone was told is a memory like any other,
+and the starting facts it comes from are in its seed_ids.
+"""
 
 from typing import Literal
 
@@ -9,13 +13,10 @@ MemoryKind = Literal[
     "overheard",
     "heard",
     "whispered",
-    "rumor",
     "conversation",
     "own_action",
     "background",
 ]
-# How an NPC learned a rumor.
-Via = Literal["start", "told", "whispered", "overheard"]
 
 # Simple per-kind heuristic. Callers may override it for special cases.
 DEFAULT_IMPORTANCE: dict[str, int] = {
@@ -25,14 +26,13 @@ DEFAULT_IMPORTANCE: dict[str, int] = {
     "conversation": 4,
     "heard": 5,
     "whispered": 6,
-    "rumor": 8,
     "background": 8,
 }
-# Of a rumor that is new to the NPC. Overhearing stays below the default interruption
-# level, so that one line does not wake up a whole tavern.
-RUMOR_IMPORTANCE: dict[Via, int] = {
+# Of a line that carries a starting fact the hearer did not know yet. Overhearing stays
+# below the default interruption level, so that one line does not wake up a whole tavern.
+NEWS_IMPORTANCE: dict[MemoryKind, int] = {
     "overheard": 6,
-    "told": 8,
+    "heard": 8,
     "whispered": 9,
 }
 
@@ -50,23 +50,3 @@ class MemoryEntry(BaseModel):
     source: str
     importance: int = Field(ge=1, le=10)
     seed_ids: list[str] = []  # starting facts this memory comes from
-    rumor_id: str | None = None
-
-
-class Rumor(BaseModel):
-    """A starting fact, seen as news that can be passed on."""
-
-    id: str
-    seed_id: str
-    original_text: str
-
-
-class RumorVersion(BaseModel):
-    """The first version of a rumor that an NPC heard, which is the one it retells."""
-
-    rumor_id: str
-    holder: str
-    text: str
-    learned_from: str
-    via: Via
-    tick: int

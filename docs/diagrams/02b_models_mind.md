@@ -6,15 +6,7 @@ classDiagram
     class MemoryEntry:::state {
         id, tick, kind, content
         source, importance 1 to 10
-        seed_ids, rumor_id
-    }
-    class Rumor:::state {
-        id, seed_id
-        original_text
-    }
-    class RumorVersion:::state {
-        rumor_id, holder, text
-        learned_from, via, tick
+        seed_ids
     }
     class Intention:::state {
         id, npc, text, day, active
@@ -36,7 +28,7 @@ classDiagram
     class SpeakContext:::llm {
         situation, partner, bystanders
         transcript, turns_left, topic
-        memories, intentions, rumors
+        memories, intentions
     }
     class ReflectContext:::llm {
         situation, memories, people
@@ -51,13 +43,13 @@ classDiagram
         context, messages
         raw_output, parsed_output
         valid, errors, whisper
+        tokens: prompt, cached, completion
+        thinking, served_model
     }
     class Event:::data {
         seq, tick, type
         actors, payload
     }
-    Rumor "1" <-- "many" RumorVersion
-    MemoryEntry ..> Rumor : rumor_id
     Intention ..> MemoryEntry : because_memory_ids
     PlanSlot ..> Intention : intention_id
     DecideContext o-- MemoryEntry
@@ -77,7 +69,7 @@ classDiagram
 ```
 
 Pink models are everything a prompt is made of. They are saved whole inside `CallRecord`, which is why prompts can be rebuilt later.
-Ids link the chain: a plan slot names an intention, the intention cites memories, a memory names a rumor and its seeds.
+Ids link the chain: a plan slot names an intention, the intention cites memories, a memory names its seeds.
 `action`, `utterance` and `reflect` events carry the `call_id` of the call that produced them.
 
 Sources: `models/memory.py`, `models/social.py`, `models/contexts.py`, `models/records.py`

@@ -19,7 +19,7 @@ def remember(
 ) -> MemoryEntry:
     """Store a memory, log it, and queue a decision if it is new and important enough.
 
-    `links` are the optional seed_ids and rumor_id of the memory.
+    `links` are the optional seed_ids of the memory.
     """
     entry, is_new = npc.memories.add(
         sim.tick, kind, content, source, importance, **links

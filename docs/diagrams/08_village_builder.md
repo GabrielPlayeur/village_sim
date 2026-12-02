@@ -1,23 +1,25 @@
-# Village builder
+# Event builder
 
 ```mermaid
 flowchart LR
-    pool["config/characters/pool/<br/>Character: role, traits, sociability"]:::data
+    gen["config/generation.yaml<br/>names, ages, quirks, sociability"]:::data
     roles["config/roles.yaml<br/>Role: slots, sleeps_at"]:::data
-    cast["draw the cast<br/>one card per slot (planned)"]:::planned
-    house["assign a house to roles with<br/>sleeps_at own_house (planned)"]:::planned
-    rules["trait rules + noise: a score<br/>for each directed pair (planned)"]:::planned
-    prior["role priors: baker and apprentice<br/>tied, keeper knows all (planned)"]:::planned
-    count["sociability: number of<br/>strong ties (planned)"]:::planned
-    ties["strong ties 3 to 5, then mild ties 0 to 2<br/>and their notes (planned)"]:::planned
-    file["config/villages/*.yaml<br/>Village: residents, relationships"]:::data
-    pool --> cast
+    lores["config/lores.yaml<br/>situation, facts, brief"]:::data
+    lore["pick_lore<br/>drawn within the split"]:::code
+    cast["draw_characters<br/>a new character per slot, a house<br/>if sleeps_at own_house"]:::code
+    rules["trait rules + noise: a score<br/>for each directed pair"]:::code
+    count["sociability: number of<br/>strong ties"]:::code
+    ties["strong ties 3 to 5, then mild ties 0 to 2<br/>template notes, TODO from 4"]:::code
+    draft["config/events/*.yaml<br/>EventFile with TODOs"]:::data
+    ai["a model fills the TODOs<br/>backstory_prompt.py"]:::llm
+    done["finished event<br/>build_village.py --check"]:::data
+    gen --> cast
     roles --> cast
-    cast --> house -.-> file
+    lores --> lore --> draft
     cast --> rules --> ties
     cast --> count --> ties
-    prior --> ties
-    ties -.-> file
+    cast --> draft
+    ties --> draft --> ai --> done
     classDef code fill:#DBEAFE,stroke:#2563EB,color:#111827
     classDef llm fill:#FBCFE8,stroke:#BE185D,color:#111827
     classDef data fill:#DCFCE7,stroke:#15803D,color:#111827
@@ -25,8 +27,8 @@ flowchart LR
     classDef planned fill:#F3F4F6,stroke:#9CA3AF,color:#6B7280,stroke-dasharray:5 4
 ```
 
-The grey part is not in this code yet: generating the cast and the relationships is developed separately. Today `config/villages/default.yaml` is a ready-made file.
-The contract is `models/village.py`: any file that fits `Village`, whoever writes it, can feed the engine.
-The grey steps describe the generation code as it stands outside of this branch, and may change.
+One file per event: a lore and eight new characters with their relationships. The same seed always gives the same file.
+What only a writer can invent (backstories, goals, secrets, most speech styles, the notes of the strongest feelings) is written TODO; a model replaces it, following `config/backstory_instructions.md`.
+The engine refuses a file that still has a TODO, unless `--allow-draft`.
 
-Sources: `models/village.py`, `config/roles.yaml`, `config/characters/pool/`, `config/villages/default.yaml`; grey part: the unmerged generation code (`src/village/building/`, `config/relationship_rules.yaml`)
+Sources: `building/`, `models/event.py`, `config/generation.yaml`, `config/lores.yaml`, `config/relationship_rules.yaml`, `scripts/build_village.py`, `scripts/backstory_prompt.py`

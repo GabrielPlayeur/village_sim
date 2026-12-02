@@ -1,4 +1,4 @@
-"""Models for the world, the scenarios and the resolved configuration of a run."""
+"""Models for the world, the story of an event and the resolved configuration of a run."""
 
 from typing import Literal
 
@@ -68,8 +68,8 @@ class SimSettings(Content):
 class Fact(Content):
     """Something that only some people know when the run starts.
 
-    Scenario files point at people by slot ("guard", "villager_2"), and their texts may
-    use {slot} for a name. Loading a config replaces both with the actual people.
+    In lores.yaml, `known_by` lists slots and texts may use {slot} for a name. In an
+    event file, both are already replaced by the actual people.
     """
 
     text: str
@@ -78,16 +78,15 @@ class Fact(Content):
 
 
 class Scenario(Content):
-    """One run to simulate, with any village.
+    """The story part of an event, as the engine uses it.
 
     Everything is set before the first tick; then the village is left alone.
     """
 
-    name: str
-    description: str = ""
+    name: str  # the id of the event
+    lore: str = ""
     seed: int = 0
     days: int = Field(default=5, ge=1)
-    village: str | None = None  # default village file, relative to the config folder
     situation: str = ""  # what everybody knows; it is in every prompt
     facts: list[Fact] = []
     settings: SimSettings = SimSettings()

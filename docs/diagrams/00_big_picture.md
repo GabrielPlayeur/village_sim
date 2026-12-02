@@ -26,4 +26,4 @@ flowchart LR
 Everything is defined before the first tick. After that nothing comes from outside: the story is whatever the NPCs make of their starting situation.
 At the end we look at two outputs: the logs and their metrics, and the answers of the NPCs to questions about what they lived through.
 
-Sources: `config/scenarios/`, `config.py`, `sim/situation.py`, `sim/engine.py`, `models/content.py`, `models/records.py`, `interview.py`, `interviews/session.py`
+Sources: `config/events/`, `config.py`, `sim/situation.py`, `sim/engine.py`, `models/content.py`, `models/records.py`, `interview.py`, `interviews/session.py`

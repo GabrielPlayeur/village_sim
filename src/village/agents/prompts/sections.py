@@ -1,4 +1,10 @@
-"""Text blocks shared by several prompts."""
+"""Text blocks shared by several prompts.
+
+Every prompt is ordered for prefix caching (vLLM, and most APIs): first what is the same
+for every call of a task (rules, answer format), then what is the same for every NPC of a
+run (places, situation), then the NPC's card, then what changes from call to call, from
+the slowest to the fastest (opinions and intentions, memories, the present moment).
+"""
 
 from village.models.content import PromptStyle
 from village.models.contexts import ClockView, Named, PersonView
@@ -7,33 +13,48 @@ from village.models.social import Intention
 from village.models.village import Character, Role
 
 
+def system_prompt(*parts: str | list[str]) -> str:
+    """Join the non-empty parts of a system prompt."""
+    flat = [p for part in parts for p in ([part] if isinstance(part, str) else part)]
+    return "\n\n".join(p for p in flat if p)
+
+
 def card_section(card: Character, role: Role, style: PromptStyle) -> str:
     """Who the NPC is. The short style keeps one line."""
     traits = ", ".join(card.traits)
+    secret = f"Your secret: {card.secret}" if card.secret else ""
     if style == "short":
-        secret = f" Secret: {card.secret}" if card.secret else ""
-        return (
-            f"You are {card.name}, {card.age}, {role.name}. {traits}. "
-            f"Goal: {card.goals[0]}.{secret}"
+        return " ".join(
+            filter(
+                None,
+                [
+                    f"You are {card.name}, {card.age}, {role.name}. {traits}.",
+                    f"Goal: {card.goals[0]}.",
+                    secret,
+                ],
+            )
         )
     lines = [
-        f"You are {card.name}, {card.age}, {role.name} in a small medieval village.",
-        role.description,
+        f"You are {card.name}, {card.age}, {role.name} in a small medieval village. "
+        f"{role.description}",
         f"Your story: {card.backstory}",
-        f"Personality: {traits}.",
-        f"How you speak: {card.speech_style}",
-        "Your goals:",
-        *[f"- {goal}" for goal in card.goals],
+        f"Personality: {traits}. How you speak: {card.speech_style}",
+        f"Your goals: {'; '.join(card.goals)}.",
+        secret,
+        f"What you cannot know: {card.knowledge_limits}",
     ]
-    if card.secret:
-        lines.append(f"Your secret: {card.secret}")
-    lines.append(f"What you cannot know: {card.knowledge_limits}")
-    return "\n".join(lines)
+    return "\n".join(line for line in lines if line)
 
 
-def situation_section(situation: str) -> list[str]:
-    """What everybody in the village knows, if the scenario says anything."""
-    return [f"What everybody knows: {situation}"] if situation else []
+def situation_section(situation: str) -> str:
+    """What everybody in the village knows, if the event says anything."""
+    return f"What everybody knows: {situation}" if situation else ""
+
+
+def places_section(places: list[Named], center: Named | None = None) -> str:
+    """The map, the same for everybody in a run."""
+    line = f"Places: {named_list(places)}."
+    return f"{line} Every path goes through {named(center)}." if center else line
 
 
 def clock_line(clock: ClockView) -> str:
@@ -51,11 +72,10 @@ def named_list(things: list[Named]) -> str:
     return ", ".join(named(thing) for thing in things) or "none"
 
 
-def person_line(person: PersonView) -> str:
+def person_line(person: PersonView, with_id: bool = True) -> str:
     """One other NPC, with the speaker's opinion of them."""
-    return (
-        f"{named(person)}, {person.role}: affinity {person.affinity:+d}. {person.note}"
-    )
+    who = named(person) if with_id else person.name
+    return f"{who}, {person.role}: affinity {person.affinity:+d}. {person.note}"
 
 
 def people_section(people: list[PersonView]) -> str:
@@ -65,19 +85,26 @@ def people_section(people: list[PersonView]) -> str:
     return "\n".join(["People here:", *[f"- {person_line(p)}" for p in people]])
 
 
-def opinions_section(title: str, people: list[PersonView]) -> list[str]:
-    """Opinions of people who are not in the conversation or not here."""
+def opinions_section(
+    title: str, people: list[PersonView], with_id: bool = False
+) -> list[str]:
+    """Opinions of people the answer does not need to point at, so without ids."""
     if not people:
         return []
-    return ["\n".join([title, *[f"- {person_line(person)}" for person in people]])]
+    lines = [f"- {person_line(person, with_id)}" for person in people]
+    return ["\n".join([title, *lines])]
 
 
-def memories_section(memories: list[MemoryEntry], now: ClockView) -> str:
-    """Retrieved memories, oldest first."""
+def memories_section(
+    memories: list[MemoryEntry], now: ClockView, with_ids: bool = False
+) -> str:
+    """Retrieved memories, oldest first. Ids only when the answer must cite them."""
     if not memories:
         return "You remember nothing special."
     lines = [
-        f"- ({_age(memory.tick, now.tick)}) {memory.content}" for memory in memories
+        f"- {f'[{memory.id}] ' if with_ids else ''}({_age(memory.tick, now.tick)}) "
+        f"{memory.content}"
+        for memory in memories
     ]
     return "\n".join(["What you remember:", *lines])
 

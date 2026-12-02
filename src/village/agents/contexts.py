@@ -11,7 +11,6 @@ from village.models.contexts import (
     Named,
     PersonView,
     ReflectContext,
-    RumorView,
     SpeakContext,
 )
 from village.models.memory import MemoryEntry
@@ -19,7 +18,7 @@ from village.world.actions import legal_actions
 from village.world.state import NpcState, WorldState
 
 INTERVIEW_MEMORIES = 15
-_SPOKEN = ("heard", "whispered", "rumor", "conversation")
+_SPOKEN = ("heard", "whispered", "conversation")
 
 
 def decide_context(
@@ -92,14 +91,6 @@ def speak_context(
         topic=topic,
         memories=_memories(state, settings, npc, query, earlier),
         intentions=npc.active_intentions,
-        rumors=[
-            RumorView(
-                id=version.rumor_id,
-                text=version.text,
-                seed_id=state.rumors.rumors[version.rumor_id].seed_id,
-            )
-            for version in state.rumors.known_by(npc.id)
-        ],
     )
 
 

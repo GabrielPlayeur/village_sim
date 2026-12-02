@@ -71,11 +71,15 @@ class OpenAICompatClient:
         start = time.perf_counter()
         reply = await self._client.chat.completions.create(**self._arguments(request))
         usage = reply.usage
+        message = reply.choices[0].message if reply.choices else None
+        text = (message.content or "") if message else ""
         return LLMResponse(
-            text=(reply.choices[0].message.content or "") if reply.choices else "",
+            text=text,
             latency_s=time.perf_counter() - start,
             prompt_tokens=usage.prompt_tokens if usage else None,
+            cached_tokens=_cached_tokens(usage),
             completion_tokens=usage.completion_tokens if usage else None,
+            thinking=_has_thinking(message, text),
             served_model=reply.model,
         )
 
@@ -101,6 +105,22 @@ class OpenAICompatClient:
         if self._extra_body:
             arguments["extra_body"] = self._extra_body
         return arguments
+
+
+def _cached_tokens(usage: Any) -> int | None:
+    """Prompt tokens read from the cache. vLLM reports them only when started with
+    --enable-prompt-tokens-details."""
+    details = getattr(usage, "prompt_tokens_details", None)
+    return getattr(details, "cached_tokens", None) if details else None
+
+
+def _has_thinking(message: Any, text: str) -> bool:
+    """A reasoning block, given apart (vLLM's reasoning parser) or left in the text."""
+    if message is None:
+        return False
+    extra = getattr(message, "model_extra", None) or {}
+    reasoning = extra.get("reasoning_content") or extra.get("reasoning")
+    return bool(reasoning) or "<think>" in text
 
 
 def _failed(error: OpenAIError, must_stop: bool) -> LLMResponse:

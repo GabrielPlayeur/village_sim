@@ -1,0 +1,74 @@
+# How an event starts. scripts/build_village.py picks one and writes it, with names, into the
+# event file. Nothing comes from outside during a run.
+#   situation: what everybody knows; it is in every prompt.
+#   facts:     what only some people know when the run starts (each becomes a memory).
+#   brief:     for the model that writes the backstories only, never shown to the NPCs.
+#   secrets:   slots whose character must have a secret (the brief says which one).
+#   days:      length of the run (5 by default); drawn: false means only when asked by name.
+# Texts point at people by slot ({guard}, {villager_2}); use absolute dates ("day 2").
+# Lores of splits.yaml (held_out_lores) only go into test events.
+
+- id: dragon
+  situation: "Columns of black smoke rise from the neighboring village, ravaged by an enormous dragon. Survivors claim the beast has turned toward this village."
+  brief: "Each character reacts to the threat according to their nature: some want to flee, some to fight, some to profit."
+
+- id: election
+  situation: "The village must choose its next headman at the assembly on the evening of day 4. Everyone may stand, and every vote matters."
+  brief: "Give two or three characters a reason to want the post, and the others a reason to favor or fear one of them."
+
+- id: spy
+  situation: "Word came from the lord's castle that a spy paid by a rival lord is hiding among the villagers."
+  secrets: [villager_2]
+  brief: "Nobody is named as the spy. {villager_2} is the spy, and that is their secret; the others have small secrets that could make them look guilty."
+
+- id: treasure
+  situation: "Digging near the old oak, {farmer} unearthed an iron-bound chest full of gold and jewels. The whole village heard of it the same evening."
+  brief: "The chest was found on common land: who should own it is unclear. Give some characters a reason to want a share."
+
+- id: potion
+  situation: "{villager_1} lies dying, feverish and pale. {villager_3} holds the only potion that could save them, and refuses to part with it without giving a reason."
+  secrets: [villager_3]
+  brief: "The secret of {villager_3} is why they keep the potion. Make the relationships around {villager_1} and {villager_3} matter."
+
+- id: festival
+  situation: "The village festival begins on the evening of day 3: stalls go up, ale already flows, and minstrels tune their lutes."
+
+- id: rumor
+  situation: "Smugglers have been using the road at night for weeks, and nobody was ever caught."
+  facts:
+    - text: "{guard} the guard takes silver from smugglers to look away at night."
+      known_by: [tavern_keeper]
+  secrets: [guard]
+  brief: "The secret of {guard} is the bribes."
+
+- id: party
+  situation: "The harvest is over, and people have time again."
+  facts:
+    - text: "There will be a birthday party for {villager_1} at the tavern on the evening of day 3."
+      known_by: [tavern_keeper]
+
+- id: conflict
+  situation: "{villager_1}'s door was smashed in the night before day 1, and nobody saw who did it."
+  facts:
+    - text: "A baker's peel with {baker}'s mark was lying in front of {villager_1}'s smashed door."
+      known_by: [villager_1, baker]
+
+- id: quiet
+  brief: "No situation and no facts: the baseline for emergence. Only the characters drive the story."
+
+- id: missing_coin
+  situation: "The box with the village's common coin was found empty at the tavern the evening before day 1."
+  facts:
+    - text: "{villager_2} was seen counting silver coins before dawn on day 1."
+      known_by: [farmer]
+
+- id: smoke
+  situation: "A sack of grain disappeared from the farm in the night before day 1."
+  facts:
+    - text: "{guard} takes bribes from smugglers."
+      known_by: [tavern_keeper]
+    - text: "There will be a feast at the tavern on the evening of day 2."
+      known_by: [villager_1]
+  days: 2
+  drawn: false
+  brief: "A short story to check that the engine works."

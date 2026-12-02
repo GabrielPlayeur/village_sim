@@ -9,7 +9,7 @@ flowchart LR
     ds["data/*.jsonl<br/>messages + outcome"]:::data
     more["more filters: loops, repetitions,<br/>out of character (planned)"]:::planned
     train["LoRA training<br/>(planned)"]:::planned
-    ev2["interviews of each model on<br/>held-out scenarios (planned)"]:::planned
+    ev2["interviews of each model on<br/>held-out lores (planned)"]:::planned
     calls --> filt --> ren --> ds
     ev --> filt
     ds -.-> more -.-> train -.-> ev2

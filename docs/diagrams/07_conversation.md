@@ -22,7 +22,7 @@ sequenceDiagram
     loop until end_conversation, at most max_turns = 4
         Note over A,O: the initiator speaks first, then they alternate
         C->>L: SpeakContext (transcript, turns_left, topic on line 1)
-        L-->>C: utterance, emotion, whisper, mentions_rumor, end_conversation
+        L-->>C: utterance, emotion, whisper, because_memory_ids, end_conversation
         C->>S: the line
         S->>D: utterance (overheard_by or noticed_by)
         alt normal line

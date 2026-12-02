@@ -12,7 +12,7 @@ from village.recording.metrics import (
     affinity_metrics,
     intention_metrics,
     plan_metrics,
-    rumor_metrics,
+    fact_metrics,
 )
 
 
@@ -25,6 +25,7 @@ def build_summary(events: list[Event], calls: list[CallRecord]) -> dict[str, Any
         "models": _models(calls),
         "ticks_run": sum(event.type == "tick_started" for event in events),
         "llm_calls": dict(Counter(call.task for call in calls)),
+        "token_usage": usage_metrics(calls),
         "decide_calls": decide_metrics(events),
         "actions": dict(Counter(a.payload["executed"]["type"] for a in actions)),
         "illegal_actions": _reasons(actions, "illegal"),
@@ -42,12 +43,40 @@ def build_summary(events: list[Event], calls: list[CallRecord]) -> dict[str, Any
         "intentions": intention_metrics(events),
         "plans": plan_metrics(events),
         "affinity": affinity_metrics(events),
-        "rumors": rumor_metrics(events),
+        "facts": fact_metrics(events),
         "whispers": whisper_metrics(events),
         "gatherings": gathering_metrics(events),
         "tasks": task_metrics(events),
         "npcs": npc_metrics(events),
     }
+
+
+def usage_metrics(calls: list[CallRecord]) -> dict[str, dict[str, Any]]:
+    """Mean tokens per call and task, as the backend reported them.
+
+    cached is None when the backend never said (vLLM needs
+    --enable-prompt-tokens-details). Calls with thinking should be 0.
+    """
+    result = {}
+    for task in sorted({call.task for call in calls}):
+        mine = [call for call in calls if call.task == task]
+        known = [call for call in mine if call.prompt_tokens is not None]
+        cached = [call for call in known if call.cached_tokens is not None]
+        prompt = sum(call.prompt_tokens or 0 for call in known)
+        hits = sum(call.cached_tokens or 0 for call in cached)
+        result[task] = {
+            "calls_with_usage": len(known),
+            "mean_prompt": ratio(prompt, len(known)),
+            "mean_cached": ratio(hits, len(cached)) if cached else None,
+            "cached_share": ratio(hits, sum(c.prompt_tokens or 0 for c in cached))
+            if cached
+            else None,
+            "mean_completion": ratio(
+                sum(call.completion_tokens or 0 for call in known), len(known)
+            ),
+            "calls_with_thinking": sum(call.thinking for call in mine),
+        }
+    return result
 
 
 def decide_metrics(events: list[Event]) -> dict[str, Any]:

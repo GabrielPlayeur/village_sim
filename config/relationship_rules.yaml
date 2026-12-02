@@ -1,0 +1,103 @@
+# How two cards become a relationship. Links are directed: `who` feels something `toward`.
+# The scores of all matching rules are added up, with some noise. The strongest pairs of
+# each character become strong links (3 to 5): base + round(sociability * per_sociability).
+base_strong_links: 1
+strong_links_per_sociability: 4
+noise: 1.5
+# From this |affinity| on, the note is a TODO for the backstory writer, with the template as
+# a hint (Esteban: only the extreme scores need a story).
+story_from: 4
+
+traits:
+  # Friendship and trust
+  - {who: loyal, toward: kind, score: 3, note: "{name} has a good heart, and I would stand by it."}
+  - {who: kind, toward: loyal, score: 3, note: "I know I can count on {name}."}
+  - {who: loyal, toward: loyal, score: 2, note: "{name} keeps faith, as I do."}
+  - {who: kind, toward: shy, score: 2, note: "{name} is quiet, and I like to draw a smile."}
+  - {who: shy, toward: kind, score: 3, note: "{name} is gentle with me. I feel safe there."}
+  - {who: shy, toward: gossipy, score: -2, note: "I dread what {name} might say about me."}
+  - {who: shy, toward: hot-tempered, score: -2, note: "{name} frightens me when voices rise."}
+  - {who: honest, toward: honest, score: 2, note: "{name} tells the truth, even when it stings."}
+  - {who: generous, toward: kind, score: 2, note: "{name} gives without counting. We understand each other."}
+  - {who: ambitious, toward: generous, score: 1, note: "{name} is open-handed, which may prove useful."}
+  - {who: playful, toward: playful, score: 3, note: "Nobody makes me laugh like {name}."}
+  - {who: playful, toward: curious, score: 2, note: "{name} is always up for some mischief."}
+  - {who: curious, toward: gossipy, score: 2, note: "{name} always has something new to tell."}
+  - {who: gossipy, toward: curious, score: 2, note: "{name} listens to everything I say."}
+  - {who: gossipy, toward: gossipy, score: 2, note: "{name} and I trade news like coins."}
+  - {who: pious, toward: pious, score: 2, note: "{name} prays as sincerely as I do."}
+  - {who: pious, toward: kind, score: 2, note: "{name} lives as one should."}
+  - {who: cautious, toward: cautious, score: 1, note: "{name} thinks before acting. I like that."}
+  - {who: cautious, toward: honest, score: 2, note: "{name} is straight with people, so I can relax."}
+  # Rivalry and dislike
+  - {who: jealous, toward: ambitious, score: -3, note: "{name} always wants more, and takes what should be mine."}
+  - {who: jealous, toward: proud, score: -2, note: "{name} struts about as if better than me."}
+  - {who: jealous, toward: generous, score: -2, note: "Everybody praises {name}. I am tired of hearing it."}
+  - {who: ambitious, toward: ambitious, score: -3, note: "{name} wants what I want. There is room for one."}
+  - {who: ambitious, toward: proud, score: -2, note: "{name} will not step aside for me."}
+  - {who: proud, toward: proud, score: -2, note: "{name} looks down on people, and on me too."}
+  - {who: proud, toward: gossipy, score: -2, note: "{name} talks about me behind my back."}
+  - {who: proud, toward: playful, score: -1, note: "{name} takes nothing seriously, not even me."}
+  - {who: honest, toward: deceitful, score: -4, note: "{name} lies. I can smell it."}
+  - {who: deceitful, toward: honest, score: -2, note: "{name} asks too many plain questions."}
+  - {who: deceitful, toward: generous, score: 2, note: "{name} is easy to please, and easier to use."}
+  - {who: deceitful, toward: curious, score: -3, note: "{name} looks too closely at what I do."}
+  - {who: curious, toward: deceitful, score: -1, note: "{name} is hiding something, and I will find it."}
+  - {who: loyal, toward: deceitful, score: -3, note: "I would never turn my back on {name}."}
+  - {who: pious, toward: deceitful, score: -3, note: "{name} will answer for those lies one day."}
+  - {who: pious, toward: playful, score: -1, note: "{name} jokes about things that deserve respect."}
+  - {who: hot-tempered, toward: stubborn, score: -3, note: "{name} never gives way, and it drives me mad."}
+  - {who: hot-tempered, toward: hot-tempered, score: -2, note: "{name} and I always end up shouting."}
+  - {who: stubborn, toward: stubborn, score: -2, note: "{name} cannot admit to being wrong."}
+  - {who: cautious, toward: hot-tempered, score: -2, note: "{name} will cause trouble for all of us."}
+  - {who: cautious, toward: gossipy, score: -1, note: "I weigh my words when {name} is around."}
+  # Esteban's traits
+  - {who: suspicious, toward: deceitful, score: -3, note: "I do not believe a word {name} says."}
+  - {who: suspicious, toward: cunning, score: -3, note: "{name} is always plotting something."}
+  - {who: suspicious, toward: gossipy, score: -2, note: "Whatever I tell {name}, the whole village hears."}
+  - {who: cunning, toward: eager to please, score: 2, note: "{name} will do anything I ask, if I ask nicely."}
+  - {who: cunning, toward: vigilant, score: -2, note: "{name} sees too much for my liking."}
+  - {who: vigilant, toward: lazy on duty, score: -3, note: "{name} sleeps while others keep watch."}
+  - {who: hardworking, toward: lazy on duty, score: -3, note: "{name} lets others do the work."}
+  - {who: hardworking, toward: hardworking, score: 2, note: "{name} never shirks. I respect that."}
+  - {who: authoritarian, toward: stubborn, score: -3, note: "{name} will not do as told."}
+  - {who: authoritarian, toward: eager to please, score: 2, note: "{name} knows how to follow orders."}
+  - {who: stubborn, toward: authoritarian, score: -2, note: "{name} gives orders as if they owned me."}
+  - {who: honorable, toward: honorable, score: 3, note: "{name} keeps their word, always."}
+  - {who: honorable, toward: deceitful, score: -4, note: "{name} has no honor. I will not pretend otherwise."}
+  - {who: honorable, toward: cowardly, score: -2, note: "{name} runs when it matters."}
+  - {who: jovial host, toward: cheerful, score: 2, note: "{name} brings laughter wherever they go."}
+  - {who: jovial host, toward: grumpy, score: -1, note: "{name} could sour the best ale."}
+  - {who: cheerful, toward: grumpy, score: -1, note: "{name} frowns at every joke I make."}
+  - {who: grumpy, toward: cheerful, score: -2, note: "{name} is far too cheerful for my taste."}
+  - {who: grumpy, toward: playful, score: -2, note: "{name} never stops fooling around."}
+  - {who: good listener, toward: shy, score: 2, note: "{name} speaks little, so I listen closely."}
+  - {who: shy, toward: good listener, score: 3, note: "{name} lets me finish my sentences."}
+  - {who: gossipy, toward: good listener, score: 2, note: "{name} always has time for my news."}
+  - {who: eager to please, toward: authoritarian, score: 1, note: "I try hard to satisfy {name}."}
+  - {who: perfectionist, toward: clumsy, score: -2, note: "{name} ruins everything they touch."}
+  - {who: clumsy, toward: patient, score: 2, note: "{name} never scolds me for my blunders."}
+  - {who: patient, toward: clumsy, score: 1, note: "{name} means well, even when things break."}
+  - {who: superstitious, toward: superstitious, score: 2, note: "{name} respects the old signs, as I do."}
+  - {who: superstitious, toward: pious, score: 1, note: "{name} keeps the bad luck away."}
+  - {who: weather-obsessed, toward: weather-obsessed, score: 2, note: "{name} and I can talk about the sky for hours."}
+  - {who: sarcastic, toward: proud, score: -2, note: "{name} takes themselves far too seriously."}
+  - {who: proud, toward: sarcastic, score: -2, note: "{name} mocks me behind a smile."}
+  - {who: cowardly, toward: hot-tempered, score: -3, note: "I keep my distance from {name}."}
+  - {who: tight-fisted, toward: generous, score: -1, note: "{name} throws money away."}
+
+# These two roles are always strongly linked; the traits decide if it is love or hate.
+strong_pairs:
+  - [baker, apprentice]
+
+roles:
+  - {role: tavern_keeper, knows_everyone: true, max_strong: 3}
+  - {role: guard, acquaintance_note: "We only know each other by sight."}
+
+# Used when no trait rule explains the feeling.
+notes:
+  strong_positive: ["{name} has been a true friend to me.", "I would trust {name} with anything."]
+  mild_positive: ["{name} is pleasant enough.", "I get along with {name}."]
+  neutral: "I hardly know {name}."
+  mild_negative: ["I do not care much for {name}.", "{name} rubs me the wrong way."]
+  strong_negative: ["I cannot forgive what {name} once said to me.", "I cannot stand {name}."]

@@ -12,6 +12,7 @@ def format_summary(summary: dict[str, Any]) -> str:
     lines = [
         f"Ticks run:       {summary['ticks_run']}",
         f"LLM calls:       {_counts(calls)}",
+        *_usage(summary["token_usage"]),
         f"Decide calls:    {decide['total']} instead of {decide['if_every_tick']} "
         f"({_counts(decide['by_trigger'])})",
         f"Continue share:  {decide['continue_share']} "
@@ -26,18 +27,18 @@ def format_summary(summary: dict[str, Any]) -> str:
         f"Tasks:           {_counts(tasks['by_kind'])}; entropy "
         f"{tasks['kind_entropy']}, {tasks['mean_distinct_per_npc']} distinct per NPC, "
         f"work share {tasks['work_share']}",
-        f"Whispers:        {whispers['count']} ({whispers['rumor_share']} with a rumor, "
+        f"Whispers:        {whispers['count']} ({whispers['fact_share']} with a fact, "
         f"{whispers['mean_observers']} observers on average)",
         f"Plan adherence:  {summary['plans']['adherence']}",
         f"Affinity change: "
         f"{summary['affinity']['mean_absolute_change_per_day']} per day and pair",
     ]
-    for rumor_id, rumor in summary["rumors"].items():
+    for seed_id, fact in summary["facts"].items():
         path = ", ".join(
             f"{step['npc']} (tick {step['tick']}, {step['via']} by {step['from']})"
-            for step in rumor["spread"]
+            for step in fact["spread"]
         )
-        lines.append(f"{rumor_id}: reached {rumor['reached']}: {path}")
+        lines.append(f"{seed_id}: reached {fact['reached']}: {path}")
     for task, errors in summary["invalid_outputs"].items():
         bad = {reason: n for reason, n in errors.items() if n}
         if bad:
@@ -47,3 +48,22 @@ def format_summary(summary: dict[str, Any]) -> str:
 
 def _counts(counts: dict[str, int]) -> str:
     return ", ".join(f"{n} {name}" for name, n in counts.items()) or "none"
+
+
+def _usage(usage: dict[str, dict[str, Any]]) -> list[str]:
+    """Mean tokens per call, when the backend reported them."""
+    lines = []
+    for task, u in usage.items():
+        if not u["calls_with_usage"]:
+            continue
+        cached = "" if u["cached_share"] is None else f" ({u['cached_share']} cached)"
+        thinking = (
+            f", {u['calls_with_thinking']} WITH THINKING"
+            if u["calls_with_thinking"]
+            else ""
+        )
+        lines.append(
+            f"  {task + ':':9s}      {u['mean_prompt']} in{cached}, "
+            f"{u['mean_completion']} out per call{thinking}"
+        )
+    return lines

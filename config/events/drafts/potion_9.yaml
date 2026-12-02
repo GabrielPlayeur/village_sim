@@ -1,0 +1,327 @@
+# Written by scripts/build_village.py --seed 9.
+# Replace every TODO (docs/backstories.md), then: python scripts/build_village.py --check <this file>
+id: potion_9
+seed: 9
+split: train
+lore: potion
+days: 5
+brief: The secret of Osbert Montgomery is why they keep the potion. Make the relationships around Tanner
+  Hayward and Osbert Montgomery matter.
+situation: Tanner Hayward lies dying, feverish and pale. Osbert Montgomery holds the only potion that
+  could save them, and refuses to part with it without giving a reason.
+facts: []
+characters:
+- id: esteban
+  slot: guard
+  name: Esteban Caldwell
+  role: guard
+  house: null
+  age: 38
+  sociability: 0.7
+  traits:
+  - cheerful
+  - cautious
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
+- id: coline
+  slot: farmer
+  name: Coline Lockhart
+  role: farmer
+  house: null
+  age: 54
+  sociability: 0.7
+  traits:
+  - shy
+  - eager to please
+  speech_style: Uses old-fashioned oaths.
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
+    modern.'
+- id: fletcher
+  slot: tavern_keeper
+  name: Fletcher Thornfield
+  role: tavern_keeper
+  house: null
+  age: 33
+  sociability: 0.9
+  traits:
+  - deceitful
+  - gossipy
+  - clumsy
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
+    modern or far away.'
+- id: hugh
+  slot: baker
+  name: Hugh Fairchild
+  role: baker
+  house: null
+  age: 50
+  sociability: 0.5
+  traits:
+  - deceitful
+  - daydreamer
+  - hot-tempered
+  speech_style: Mumbles.
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
+- id: francis
+  slot: apprentice
+  name: Francis Stone
+  role: apprentice
+  house: null
+  age: 18
+  sociability: 0.5
+  traits:
+  - gossipy
+  - ambitious
+  - hot-tempered
+  speech_style: Never whispers.
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
+- id: tanner
+  slot: villager_1
+  name: Tanner Hayward
+  role: villager
+  house: house_1
+  age: 57
+  sociability: 0.7
+  traits:
+  - patient
+  - vigilant
+  - honest
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: ermengarde
+  slot: villager_2
+  name: Ermengarde Blackwood
+  role: villager
+  house: house_2
+  age: 41
+  sociability: 0.3
+  traits:
+  - kind
+  - deceitful
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: osbert
+  slot: villager_3
+  name: Osbert Montgomery
+  role: villager
+  house: house_3
+  age: 25
+  sociability: 0.7
+  traits:
+  - generous
+  - pious
+  - stubborn
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+relationships:
+  esteban:
+    coline:
+      affinity: 4
+      note: 'TODO (hint: I would trust Coline Lockhart with anything.)'
+    fletcher:
+      affinity: -1
+      note: I weigh my words when Fletcher Thornfield is around.
+    hugh:
+      affinity: 0
+      note: We only know each other by sight.
+    francis:
+      affinity: -3
+      note: Francis Stone will cause trouble for all of us.
+    tanner:
+      affinity: 3
+      note: Tanner Hayward is straight with people, so I can relax.
+    ermengarde:
+      affinity: -3
+      note: I cannot forgive what Ermengarde Blackwood once said to me.
+    osbert:
+      affinity: 1
+      note: I get along with Osbert Montgomery.
+  coline:
+    esteban:
+      affinity: 2
+      note: Esteban Caldwell is pleasant enough.
+    fletcher:
+      affinity: 1
+      note: Fletcher Thornfield is pleasant enough.
+    hugh:
+      affinity: -3
+      note: Hugh Fairchild frightens me when voices rise.
+    francis:
+      affinity: -5
+      note: 'TODO (hint: I dread what Francis Stone might say about me.)'
+    tanner:
+      affinity: -1
+      note: I do not care much for Tanner Hayward.
+    ermengarde:
+      affinity: 3
+      note: Ermengarde Blackwood is gentle with me. I feel safe there.
+    osbert:
+      affinity: -3
+      note: I cannot stand Osbert Montgomery.
+  fletcher:
+    esteban:
+      affinity: -1
+      note: I do not care much for Esteban Caldwell.
+    coline:
+      affinity: -2
+      note: Coline Lockhart rubs me the wrong way.
+    hugh:
+      affinity: 2
+      note: Hugh Fairchild is pleasant enough.
+    francis:
+      affinity: 1
+      note: Francis Stone and I trade news like coins.
+    tanner:
+      affinity: -3
+      note: Tanner Hayward asks too many plain questions.
+    ermengarde:
+      affinity: 3
+      note: Ermengarde Blackwood has been a true friend to me.
+    osbert:
+      affinity: 3
+      note: Osbert Montgomery is easy to please, and easier to use.
+  hugh:
+    esteban:
+      affinity: 0
+      note: We only know each other by sight.
+    coline:
+      affinity: -2
+      note: Coline Lockhart rubs me the wrong way.
+    fletcher:
+      affinity: -2
+      note: I do not care much for Fletcher Thornfield.
+    francis:
+      affinity: -4
+      note: 'TODO (hint: Francis Stone and I always end up shouting.)'
+    tanner:
+      affinity: -3
+      note: Tanner Hayward asks too many plain questions.
+    ermengarde:
+      affinity: 0
+      note: I hardly know Ermengarde Blackwood.
+    osbert:
+      affinity: -3
+      note: Osbert Montgomery never gives way, and it drives me mad.
+  francis:
+    esteban:
+      affinity: -2
+      note: I do not care much for Esteban Caldwell.
+    coline:
+      affinity: -1
+      note: I do not care much for Coline Lockhart.
+    fletcher:
+      affinity: 4
+      note: 'TODO (hint: Fletcher Thornfield and I trade news like coins.)'
+    hugh:
+      affinity: -3
+      note: Hugh Fairchild and I always end up shouting.
+    tanner:
+      affinity: 0
+      note: I hardly know Tanner Hayward.
+    ermengarde:
+      affinity: 3
+      note: Ermengarde Blackwood has been a true friend to me.
+    osbert:
+      affinity: 0
+      note: I hardly know Osbert Montgomery.
+  tanner:
+    esteban:
+      affinity: 1
+      note: Esteban Caldwell is pleasant enough.
+    coline:
+      affinity: -3
+      note: I cannot stand Coline Lockhart.
+    fletcher:
+      affinity: -4
+      note: 'TODO (hint: Fletcher Thornfield lies. I can smell it.)'
+    hugh:
+      affinity: -5
+      note: 'TODO (hint: Hugh Fairchild lies. I can smell it.)'
+    francis:
+      affinity: 0
+      note: I hardly know Francis Stone.
+    ermengarde:
+      affinity: -5
+      note: 'TODO (hint: Ermengarde Blackwood lies. I can smell it.)'
+    osbert:
+      affinity: 2
+      note: I get along with Osbert Montgomery.
+  ermengarde:
+    esteban:
+      affinity: -1
+      note: Esteban Caldwell rubs me the wrong way.
+    coline:
+      affinity: 4
+      note: 'TODO (hint: Coline Lockhart is quiet, and I like to draw a smile.)'
+    fletcher:
+      affinity: 1
+      note: I get along with Fletcher Thornfield.
+    hugh:
+      affinity: 0
+      note: I hardly know Hugh Fairchild.
+    francis:
+      affinity: 2
+      note: Francis Stone is pleasant enough.
+    tanner:
+      affinity: -4
+      note: 'TODO (hint: Tanner Hayward asks too many plain questions.)'
+    osbert:
+      affinity: 0
+      note: I hardly know Osbert Montgomery.
+  osbert:
+    esteban:
+      affinity: 3
+      note: Esteban Caldwell has been a true friend to me.
+    coline:
+      affinity: -1
+      note: I do not care much for Coline Lockhart.
+    fletcher:
+      affinity: -5
+      note: 'TODO (hint: Fletcher Thornfield will answer for those lies one day.)'
+    hugh:
+      affinity: -5
+      note: 'TODO (hint: Hugh Fairchild will answer for those lies one day.)'
+    francis:
+      affinity: 0
+      note: I hardly know Francis Stone.
+    tanner:
+      affinity: 3
+      note: I would trust Tanner Hayward with anything.
+    ermengarde:
+      affinity: 0
+      note: I hardly know Ermengarde Blackwood.
+written_by: null
+twin_of: null

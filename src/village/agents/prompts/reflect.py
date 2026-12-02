@@ -4,9 +4,10 @@ from village.agents.prompts.sections import (
     card_section,
     clock_line,
     intentions_section,
-    named_list,
-    person_line,
+    opinions_section,
+    places_section,
     situation_section,
+    system_prompt,
 )
 from village.models.content import PromptStyle
 from village.models.contexts import ReflectContext
@@ -34,27 +35,19 @@ Answer with JSON only:
 
 def render_reflect(context: ReflectContext, style: PromptStyle) -> tuple[str, str]:
     """System and user text of a reflect call."""
-    rules = _RULES_FULL if style == "full" else _RULES_SHORT
-    system = "\n\n".join(
-        [
-            card_section(context.card, context.role, style),
-            *situation_section(context.situation),
-            rules,
-            _FORMAT,
-        ]
+    system = system_prompt(
+        _RULES_FULL if style == "full" else _RULES_SHORT,
+        _FORMAT,
+        places_section(context.locations),
+        situation_section(context.situation),
+        card_section(context.card, context.role, style),
     )
     user = "\n\n".join(
         [
-            clock_line(context.clock),
-            _today(context),
-            "\n".join(
-                [
-                    "Your opinions so far:",
-                    *[f"- {person_line(person)}" for person in context.people],
-                ]
-            ),
+            *opinions_section("Your opinions so far:", context.people, with_id=True),
             intentions_section(context.intentions),
-            f"Places: {named_list(context.locations)}",
+            _today(context),
+            clock_line(context.clock),
             "What do you make of it all?",
         ]
     )

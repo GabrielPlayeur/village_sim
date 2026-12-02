@@ -3,29 +3,61 @@
 The engine has no UI. It reads YAML, runs a tick loop, calls an LLM, and writes logs.
 Everything else (viewer, training, evaluation) works from those logs.
 
-## A run is a scenario in a village
+## A run is one event
 
-- A **scenario** (`config/scenarios/`) says how long to run and what the starting situation is. It points at
-  people by **slot** (`guard`, `villager_2`) and writes their names as `{guard}`.
-- A **village** (`config/villages/`) says who fills each slot, who lives in which house, and who
-  likes whom. `--village` overrides the scenario's default.
-- `config.py` puts both together, replaces slots by people and checks every id. From there on the
-  engine only sees character ids.
+An **event** (`config/events/<id>.yaml`) holds everything a run needs besides the shared world:
+eight characters (card, slot, house), who likes whom, and the lore that starts the story
+(`situation`, `facts`). Its texts already use names and its facts point at character ids, so the
+file reads on its own. `config.py` checks it against the config folder (world, roles, traits,
+splits) and builds the configuration of the run. From there on the engine only sees character ids.
 
 Everything is set before the first tick, and nothing comes from outside afterwards. `situation` is
 what everybody knows and is in every prompt. `facts` are known by some people only:
-`sim/situation.py` makes each one a memory of theirs, and news that they may pass on. A fact triggers
-no decision by itself. Dates in these texts are absolute, because they are read again days later.
+`sim/situation.py` makes each one a memory of theirs, tagged with its seed. A fact triggers no
+decision by itself. Dates in these texts are absolute, because they are read again days later.
 
 The map is a star: the tavern is the center and everything else is one step away from it, so
 going from one leaf to another takes two ticks. Roles are in `config/roles.yaml`: people with a
 profession sleep at their workplace, villagers in their own house.
 
-`config/splits.yaml` keeps characters and scenarios aside. Training villages cannot contain held-out
-characters, and held-out scenarios only run in villages with `split: test`.
+### How an event is generated
 
-Villages are written by hand for now: their generation is developed separately. The contract is
-`models/village.py`: anything that writes such a file can feed the engine.
+`scripts/build_village.py --seed N` writes `config/events/drafts/<lore>_<N>.yaml`. The same seed
+always gives the same file. Once its TODOs are written, it moves to `config/events/`.
+
+1. `building/build.py` picks a lore in `config/lores.yaml` (or `--lore`) and replaces its slots
+   (`{guard}`) by names. Consecutive seeds go through every lore of the split, in a shuffled
+   order, before one comes back. The cast depends on the seed only, not on the lore.
+2. `building/characters.py` (after Esteban's generator) draws a new character per slot from
+   `config/generation.yaml`: a first name (which is also its id) and a last name used once, an age
+   in the range of the role, a sociability among five levels (the middle one most likely), two or
+   three compatible traits, a speech quirk for one in ten, and the knowledge limits of the role.
+3. `building/relationships.py` builds **directed** links, so that A may care about B more than B
+   about A:
+   1. The score of "A about B" is the sum of the matching trait rules of
+      `config/relationship_rules.yaml`, plus seeded noise.
+   2. Baker and apprentice are always strongly linked. Then each character takes the pairs with the
+      largest scores, up to `1 + round(4 x sociability)` strong links (3 for the tavern keeper, who
+      knows everyone but mostly mildly). Strong means |affinity| >= 3, and the score gives the sign.
+   3. Whoever is the object of a strong feeling has at least a mild one in return, of the same sign.
+   4. All pairs of the tavern keeper get at least a mild link. The other pairs are neutral (0).
+   5. Notes come from the trait rule that explains the link, else from a template.
+4. What only a writer can invent is written `TODO`: backstory, goals, the secret (half of the
+   characters, and those the lore asks for), the speech style without a quirk, and the notes of
+   the strongest feelings (|affinity| >= 4, `story_from`), whose template is kept as a hint.
+
+A model then replaces the TODOs (`scripts/backstory_prompt.py`, see
+[backstories.md](backstories.md)) and `build_village.py --check` says when the file is ready. The
+engine refuses a file with a TODO left, unless `--allow-draft` (for mock runs).
+
+A **twin** (`--twin EVENT --lore L`, `twin_event`) keeps the people of a written event (backstories,
+traits, secrets, relationships) in another lore; only the goals, and a secret the new lore needs,
+become TODO again. Two runs of twins, interviewed, show what the story changed
+(`scripts/compare_interviews.py`). `scripts/event_diversity.py` measures how alike a set of events
+is, twins excepted.
+
+`config/splits.yaml` keeps lores aside: they only go into events of the test split, and a training
+event cannot use them.
 
 ## One tick
 
@@ -34,7 +66,7 @@ Villages are written by hand for now: their generation is developed separately. 
         |                                                         ^
         v                                                         |
   +-----------+                                          events.jsonl, calls.jsonl,
-  | WorldState|  clock, graph, NPCs, rumors              snapshots/, summary.json
+  | WorldState|  clock, graph, NPCs                      snapshots/, summary.json
   +-----------+                                                   |
         |                                                         |
         |   1  finish activities whose time is up                 |
@@ -116,10 +148,14 @@ not stop a task.
 |---|---|---|
 | listener | "X told me: ..." | "X whispered to me: ..." |
 | everybody else here | "X said to Y: ..." | "X whispered something to Y." (no content) |
-| a rumor in it is learned by | listener and bystanders | listener only |
+| its words reach | listener and bystanders | listener only |
 
-Seeds follow the same paths, and also the noticed whisper: leaving a bystander's memory untagged
-would make what it causes look emergent.
+There are no rumors as such: what someone hears is a memory like any other. A line carries the
+seeds of the memories its speaker cites (`because_memory_ids` of `speak`, only among those its
+prompt showed) and of the reason the conversation was started for. Seeds follow the same paths as
+the words, and also the noticed whisper: leaving a bystander's memory untagged would make what it
+causes look emergent. Hearing a fact one did not know yet is more important (overheard 6, heard 8,
+whispered 9) than ordinary words.
 
 ## Memory and social life
 
@@ -133,8 +169,6 @@ would make what it causes look emergent.
 - **Opinions** of everybody the NPC is not neutral about, and active **intentions**, are always in
   the prompts. Opinions, intentions and **plans** are changed only by `reflect`
   (`agents/reflection.py`). Invalid ids are dropped and counted.
-- **Rumors** (`agents/rumors.py`): each NPC keeps the first version it heard and how (`start`,
-  `told`, `whispered`, `overheard`), so the spread is a tree. Speakers retell their own version.
 
 ## Provenance: seeded, exposed or emergent
 
@@ -146,13 +180,13 @@ classified in three buckets (`models/provenance.py`):
 - **exposed**: a seed was visible in the prompt but is not a traced cause.
 - **emergent**: neither.
 
-Seeds travel through memories: what is said about a tagged rumor (a fact, once told), the initiator's lines in a
+Seeds travel through memories: lines that cite a seeded memory, the initiator's lines in a
 seeded conversation, and what people see. Routine actions (`go_to`, `do_task`) pass a seed on only
 when they serve a seeded intention.
 
 Limits to state in the report: influence through opinion notes, or through lines where the model
-did not tag the rumor, is not traced. Exposure also grows over time. The `baseline`
-scenario, without facts, is the clean reference. The situation everybody knows is not traced.
+did not cite the memory it passes on, is not traced. Exposure also grows over time. An event of
+the `quiet` lore, without situation or facts, is the clean reference. The situation everybody knows is not traced.
 
 ## Interruptions and resuming
 
@@ -201,12 +235,26 @@ context into messages with the pure function `render(task, context, style)`. Con
 `calls.jsonl`, so `scripts/rerender.py` can rebuild any prompt in either style. Only the `full`
 style lists the legal actions: a student trained on `short` must learn the rules.
 
+Prompts are ordered for **prefix caching** (vLLM and most APIs reuse the computation of an
+identical beginning): first the rules and the answer format (the same for every call of a task),
+then the places and the situation (the same for every NPC of a run), then the NPC's card, its
+workplace and home, and only then what changes, from the slowest to the fastest: intentions and
+plan, opinions, memories, and the present moment (time, place, people here, why now, legal
+actions). Ids are shown only where the answer may use them.
+
+`calls.jsonl` records for every call the prompt tokens, the part read from the cache
+(`cached_tokens`), the output tokens, whether the model reasoned (`thinking`, which must stay
+false), the model asked for and the exact `served_model`. `summary.json` averages them per task
+(`token_usage`).
+
 ## Where things live
 
 | Concept | File |
 |---|---|
-| Scenario models, situation and facts | `models/content.py`, `config.py` |
+| Event files, lores, generation options | `models/event.py`, `config.py` |
+| Situation, facts, settings | `models/content.py` |
 | Roles, characters, villages | `models/village.py`, `library.py` |
+| Event generation | `building/`, `models/rules.py`, `scripts/build_village.py` |
 | LLM outputs and JSON Schemas | `models/llm_io.py` |
 | Prompt contexts | `models/contexts.py`, `agents/contexts.py` |
 | Prompt texts | `agents/prompts/` |
@@ -237,7 +285,7 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 
 | Type | Payload |
 |---|---|
-| `run_started` | scenario, seed, ticks, center, locations, houses, npcs (role, workplace, home, sociability, traits) |
+| `run_started` | scenario (the event id), seed, ticks, center, locations, houses, npcs (role, workplace, home, sociability, traits) |
 | `run_ended` | ticks |
 | `run_stopped` | why, detail (at the end of an interrupted run; removed by resuming) |
 | `tick_started` | day, time_of_day, positions, activities (at the start of the tick) |
@@ -245,13 +293,12 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 | `activity_interrupted` | activity, remaining, triggers, continued |
 | `action` | triggers, was_interrupted, requested, executed, outcome, reason, thought, call_id, intention_id, dropped, seed_ids, exposed_seed_ids |
 | `conversation_started` | conversation_id, location, topic, intention_id, seed_ids, exposed_seed_ids |
-| `utterance` | conversation_id, turn, text, emotion, whisper, location, overheard_by, noticed_by, mentions_rumor, seed_ids, dropped, call_id |
+| `utterance` | conversation_id, turn, text, emotion, whisper, location, overheard_by, noticed_by, because_memory_ids, seed_ids, dropped, call_id |
 | `conversation_ended` | conversation_id, turns, why (`ended_by_speaker` or `turn_limit`), ended_by |
 | `memory_added`, `memory_refreshed` | memory (the full entry) |
-| `rumor_learned` | version (rumor_id, holder, text, learned_from, via, tick) |
 | `reflect` | call_id, valid, opinion_changes, intentions, plan, dropped |
 | `sleep_started` | location |
-| `fact_given` | seed_id, rumor_id, text (before the first tick; the actors know it) |
+| `fact_given` | seed_id, text (before the first tick; the actors know it) |
 
 ## Metric definitions
 
@@ -263,8 +310,11 @@ All of them are in `summary.json`, and computed from the logs alone.
 - **Intention acted on**: at least one executed action names it, `continue` excluded.
   Intentions formed during the last night are left out.
 - **Affinity change**: mean absolute change per day over all directed pairs.
-- **Rumor spread**: who learned it, from whom, how (`by_via`), when and in which version.
-- **Whispers**: count, share of all lines, share with a rumor, observers per whisper.
+- **Fact spread** (`facts`): for each starting fact, the first memory of each NPC that carries
+  its seed and comes from words: from whom, how (`by_via`: start, told, whispered, overheard),
+  when, and in which words.
+- **Whispers**: count, share of all lines, share carrying a fact, observers per whisper.
+- **Token usage**: mean prompt, cached and output tokens per call and task, and calls with thinking.
 - **Tasks**: distinct texts per NPC (ignoring case), entropy in bits of the kinds of tasks started,
   share of waking ticks spent on `work`. Imposed rests do not count.
 - **`npcs`**: what each NPC did (conversations initiated, whisper rate, time at the tavern), next
@@ -295,10 +345,10 @@ This is a heuristic: people often name the tavern without arranging to meet. `co
   `world/actions.py`, `_apply` in `sim/deciding.py`, the rules in
   `agents/prompts/decide.py`, and the mock.
 - **change a prompt**: edit the text in `agents/prompts/`. Old logs then re-render in the new form.
-- **add a scenario**: a file in `config/scenarios/` with a `situation` and `facts`. No code.
-- **add a role**: an entry in `config/roles.yaml`, characters in `config/characters/pool/`, and a
-  location if it has its own workplace. Then fill its slots in the villages. No code.
-- **add a character**: a file in `config/characters/pool/`. Never name other characters in it.
+- **add a lore**: an entry in `config/lores.yaml` with a `situation`, `facts` and a `brief`. No code.
+- **add an event**: `scripts/build_village.py`, then fill its TODOs (see `docs/backstories.md`).
+- **add a role**: an entry in `config/roles.yaml` and in `config/generation.yaml`, and a location if
+  it has its own workplace. Then rebuild the events. No code.
 - **add an interview question**: an entry in `config/interviews/default.yaml`. No code.
 - **add a metric**: a function in `recording/metrics.py` or `recording/behaviour.py`, called in
   `recording/summary.py`.

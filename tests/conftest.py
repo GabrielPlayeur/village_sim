@@ -16,8 +16,7 @@ from village.sim.simulation import Simulation
 from village.world.state import initial_state
 
 CONFIG = Path(__file__).parent.parent / "config"
-SMOKE = CONFIG / "scenarios" / "smoke.yaml"
-TEST_VILLAGE = Path(__file__).parent / "village.yaml"
+TEST_EVENT = Path(__file__).parent / "event.yaml"
 
 
 def mock_options(**limits) -> RunOptions:
@@ -125,8 +124,8 @@ def events_of(sim: Simulation, type: str):
 
 @pytest.fixture
 def config():
-    """The smoke scenario in the test village, without its starting situation."""
-    loaded = load_config(SMOKE, TEST_VILLAGE)
+    """The test event, without its starting situation."""
+    loaded = load_config(TEST_EVENT)
     loaded.scenario.situation = ""
     loaded.scenario.facts = []
     return loaded

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from conftest import SMOKE, TEST_VILLAGE
+from conftest import TEST_EVENT
 
 from village.interview import main as interview_main
 from village.run import main as run_main
@@ -30,9 +30,7 @@ def test_diagrams_have_their_exports_and_their_sources_exist(diagram):
 
 
 def test_showcase_of_a_mock_run(tmp_path, monkeypatch):
-    run_main(
-        f"--scenario {SMOKE} --village {TEST_VILLAGE} --runs-dir {tmp_path}".split()
-    )
+    run_main(f"--event {TEST_EVENT} --runs-dir {tmp_path}".split())
     (run_dir,) = tmp_path.iterdir()
     questions = ROOT / "config" / "interviews" / "default.yaml"
     interview_main([str(run_dir), "--questions", str(questions)])

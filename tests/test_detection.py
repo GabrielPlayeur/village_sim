@@ -378,14 +378,13 @@ def test_npc_metrics():
 
 def test_whisper_metrics():
     log = Log()
-    line = {"mentions_rumor": None, "whisper": True}
-    log.say(1, "a", "b", "x", **line, noticed_by=["c", "d"])
-    log.say(2, "a", "b", "x", **(line | {"mentions_rumor": "r"}), noticed_by=[])
-    log.say(3, "a", "b", "x", **(line | {"whisper": False}), noticed_by=[])
+    log.say(1, "a", "b", "x", whisper=True, noticed_by=["c", "d"])
+    log.say(2, "a", "b", "x", seeds=["seed_1"], whisper=True, noticed_by=[])
+    log.say(3, "a", "b", "x", whisper=False, noticed_by=[])
     assert whisper_metrics(log.events) == {
         "count": 2,
         "share_of_lines": 0.667,
-        "rumor_share": 0.5,
+        "fact_share": 0.5,
         "mean_observers": 1.0,
         "unnoticed": 1,
     }

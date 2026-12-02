@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-    run["python -m village.run<br/>one scenario, one village"]:::code
+    run["python -m village.run<br/>one event file"]:::code
     ev["events.jsonl<br/>everything that happened"]:::data
     calls["calls.jsonl<br/>context, prompt, output"]:::data
     snap["snapshots/<br/>world state, affinity per day"]:::data

@@ -1,0 +1,326 @@
+# Written by scripts/build_village.py --seed 6.
+# Replace every TODO (docs/backstories.md), then: python scripts/build_village.py --check <this file>
+id: dragon_6
+seed: 6
+split: train
+lore: dragon
+days: 5
+brief: 'Each character reacts to the threat according to their nature: some want to flee, some to fight,
+  some to profit.'
+situation: Columns of black smoke rise from the neighboring village, ravaged by an enormous dragon. Survivors
+  claim the beast has turned toward this village.
+facts: []
+characters:
+- id: emmeline
+  slot: guard
+  name: Emmeline Blackwood
+  role: guard
+  house: null
+  age: 25
+  sociability: 0.3
+  traits:
+  - proud
+  - clumsy
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
+- id: melisende
+  slot: farmer
+  name: Melisende Ashdown
+  role: farmer
+  house: null
+  age: 64
+  sociability: 0.3
+  traits:
+  - playful
+  - good listener
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
+    modern.'
+- id: odo
+  slot: tavern_keeper
+  name: Odo Underwood
+  role: tavern_keeper
+  house: null
+  age: 35
+  sociability: 0.5
+  traits:
+  - stubborn
+  - gossipy
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
+    modern or far away.'
+- id: enzo
+  slot: baker
+  name: Enzo Caldwell
+  role: baker
+  house: null
+  age: 49
+  sociability: 0.9
+  traits:
+  - perfectionist
+  - good listener
+  - honorable
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
+- id: tristan
+  slot: apprentice
+  name: Tristan Kingsley
+  role: apprentice
+  house: null
+  age: 16
+  sociability: 0.5
+  traits:
+  - vigilant
+  - eager to please
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
+- id: baldwin
+  slot: villager_1
+  name: Baldwin Millward
+  role: villager
+  house: house_1
+  age: 42
+  sociability: 0.7
+  traits:
+  - playful
+  - loyal
+  - hardworking
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: osbert
+  slot: villager_2
+  name: Osbert Dale
+  role: villager
+  house: house_2
+  age: 29
+  sociability: 0.3
+  traits:
+  - jealous
+  - ambitious
+  - deceitful
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: anselm
+  slot: villager_3
+  name: Anselm Redfern
+  role: villager
+  house: house_3
+  age: 51
+  sociability: 0.5
+  traits:
+  - perfectionist
+  - cheerful
+  - cowardly
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+relationships:
+  emmeline:
+    melisende:
+      affinity: 0
+      note: We only know each other by sight.
+    odo:
+      affinity: -2
+      note: Odo Underwood talks about me behind my back.
+    enzo:
+      affinity: -2
+      note: Enzo Caldwell rubs me the wrong way.
+    tristan:
+      affinity: 0
+      note: We only know each other by sight.
+    baldwin:
+      affinity: -3
+      note: Baldwin Millward takes nothing seriously, not even me.
+    osbert:
+      affinity: 3
+      note: I would trust Osbert Dale with anything.
+    anselm:
+      affinity: -1
+      note: I do not care much for Anselm Redfern.
+  melisende:
+    emmeline:
+      affinity: 0
+      note: We only know each other by sight.
+    odo:
+      affinity: 1
+      note: I get along with Odo Underwood.
+    enzo:
+      affinity: -2
+      note: I do not care much for Enzo Caldwell.
+    tristan:
+      affinity: 0
+      note: I hardly know Tristan Kingsley.
+    baldwin:
+      affinity: 1
+      note: Nobody makes me laugh like Baldwin Millward.
+    osbert:
+      affinity: -4
+      note: 'TODO (hint: I cannot forgive what Osbert Dale once said to me.)'
+    anselm:
+      affinity: 4
+      note: 'TODO (hint: Anselm Redfern has been a true friend to me.)'
+  odo:
+    emmeline:
+      affinity: -2
+      note: Emmeline Blackwood rubs me the wrong way.
+    melisende:
+      affinity: 3
+      note: Melisende Ashdown always has time for my news.
+    enzo:
+      affinity: 2
+      note: Enzo Caldwell always has time for my news.
+    tristan:
+      affinity: 1
+      note: I get along with Tristan Kingsley.
+    baldwin:
+      affinity: -1
+      note: Baldwin Millward rubs me the wrong way.
+    osbert:
+      affinity: 3
+      note: Osbert Dale has been a true friend to me.
+    anselm:
+      affinity: 3
+      note: I would trust Anselm Redfern with anything.
+  enzo:
+    emmeline:
+      affinity: -3
+      note: Emmeline Blackwood ruins everything they touch.
+    melisende:
+      affinity: -3
+      note: I cannot forgive what Melisende Ashdown once said to me.
+    odo:
+      affinity: 2
+      note: Odo Underwood is pleasant enough.
+    tristan:
+      affinity: 3
+      note: I would trust Tristan Kingsley with anything.
+    baldwin:
+      affinity: 1
+      note: I get along with Baldwin Millward.
+    osbert:
+      affinity: -4
+      note: 'TODO (hint: Osbert Dale has no honor. I will not pretend otherwise.)'
+    anselm:
+      affinity: -3
+      note: Anselm Redfern runs when it matters.
+  tristan:
+    emmeline:
+      affinity: 0
+      note: We only know each other by sight.
+    melisende:
+      affinity: 0
+      note: I hardly know Melisende Ashdown.
+    odo:
+      affinity: 3
+      note: I would trust Odo Underwood with anything.
+    enzo:
+      affinity: -4
+      note: 'TODO (hint: I cannot forgive what Enzo Caldwell once said to me.)'
+    baldwin:
+      affinity: 0
+      note: I hardly know Baldwin Millward.
+    osbert:
+      affinity: 0
+      note: I hardly know Osbert Dale.
+    anselm:
+      affinity: -3
+      note: I cannot stand Anselm Redfern.
+  baldwin:
+    emmeline:
+      affinity: -2
+      note: I do not care much for Emmeline Blackwood.
+    melisende:
+      affinity: 5
+      note: 'TODO (hint: Nobody makes me laugh like Melisende Ashdown.)'
+    odo:
+      affinity: 2
+      note: Odo Underwood is pleasant enough.
+    enzo:
+      affinity: 3
+      note: I would trust Enzo Caldwell with anything.
+    tristan:
+      affinity: 0
+      note: I hardly know Tristan Kingsley.
+    osbert:
+      affinity: -3
+      note: I would never turn my back on Osbert Dale.
+    anselm:
+      affinity: 3
+      note: Anselm Redfern has been a true friend to me.
+  osbert:
+    emmeline:
+      affinity: -5
+      note: 'TODO (hint: Emmeline Blackwood struts about as if better than me.)'
+    melisende:
+      affinity: -2
+      note: Melisende Ashdown rubs me the wrong way.
+    odo:
+      affinity: 1
+      note: Odo Underwood is pleasant enough.
+    enzo:
+      affinity: -1
+      note: Enzo Caldwell rubs me the wrong way.
+    tristan:
+      affinity: 0
+      note: I hardly know Tristan Kingsley.
+    baldwin:
+      affinity: -1
+      note: Baldwin Millward rubs me the wrong way.
+    anselm:
+      affinity: 3
+      note: I would trust Anselm Redfern with anything.
+  anselm:
+    emmeline:
+      affinity: -3
+      note: Emmeline Blackwood ruins everything they touch.
+    melisende:
+      affinity: 2
+      note: I get along with Melisende Ashdown.
+    odo:
+      affinity: 3
+      note: I would trust Odo Underwood with anything.
+    enzo:
+      affinity: -1
+      note: Enzo Caldwell rubs me the wrong way.
+    tristan:
+      affinity: -1
+      note: I do not care much for Tristan Kingsley.
+    baldwin:
+      affinity: 2
+      note: Baldwin Millward is pleasant enough.
+    osbert:
+      affinity: -3
+      note: I cannot stand Osbert Dale.
+written_by: null
+twin_of: null

@@ -1,3 +1,8 @@
-# The only traits a character may have. Relationship rules are written with these words.
+# The only traits a character may have: the 16 of the first cards, then Esteban's list
+# (options.json), written in lower case. Relationship rules are written with these words.
 [loyal, jealous, ambitious, curious, honest, deceitful, generous, proud, shy, hot-tempered,
- kind, gossipy, cautious, stubborn, playful, pious]
+ kind, gossipy, cautious, stubborn, playful, pious,
+ cheerful, grumpy, suspicious, superstitious, sarcastic, absent-minded, cowardly, patient,
+ cunning, vigilant, authoritarian, lazy on duty, honorable, jovial host, tight-fisted,
+ good listener, hardworking, weather-obsessed, perfectionist, clumsy, eager to please,
+ daydreamer]

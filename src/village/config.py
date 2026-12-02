@@ -1,43 +1,74 @@
-"""Resolve a scenario and a village into the configuration of one run."""
+"""Resolve an event file into the configuration of one run."""
 
 from pathlib import Path
 
 from village.library import Library, load_library, read_yaml, require, unique
 from village.models.content import ResolvedConfig, Scenario
-from village.models.village import Role, Village
+from village.models.event import EventFile, todos
+from village.models.village import Resident, Village
 from village.world.graph import LocationGraph
 
 
-def load_config(
-    scenario_path: Path,
-    village_path: Path | None = None,
-    config_dir: Path | None = None,
-) -> ResolvedConfig:
-    """Load a scenario with a village, by default the one named in the scenario.
+def load_event(path: Path) -> EventFile:
+    """Read an event file, without checking it against the library."""
+    return EventFile.model_validate(read_yaml(path))
 
-    Without config_dir, the rest of the content is looked up next to the scenarios.
+
+def load_config(
+    event_path: Path, config_dir: Path | None = None, allow_draft: bool = False
+) -> ResolvedConfig:
+    """Load an event with the shared content of the config folder.
+
+    Without config_dir, the config folder is the first parent of the event that holds a
+    world.yaml, or a config/ folder that does. A draft still contains TODO fields: it is
+    refused unless allow_draft (mock runs only make sense with it).
     """
-    root = config_dir or scenario_path.resolve().parent.parent
+    root = config_dir or find_config_dir(event_path)
     library = load_library(root)
-    scenario = Scenario.model_validate(read_yaml(scenario_path))
-    if village_path is None:
-        if scenario.village is None:
-            raise ValueError(f"scenario {scenario.name} needs a village file")
-        village_path = root / scenario.village
-    village = Village.model_validate(read_yaml(village_path))
-    _check_village(village, library)
-    _check_split(scenario, village, library)
+    event = load_event(event_path)
+    left = todos(event)
+    if left and not allow_draft:
+        raise ValueError(
+            f"{event_path} is a draft: {len(left)} TODO left, first {left[:3]}. "
+            "See docs/backstories.md"
+        )
+    check_event(event, library)
+    village = Village(
+        seed=event.seed,
+        split=event.split,
+        residents=[
+            Resident(slot=c.slot, character=c.id, house=c.house)
+            for c in event.characters
+        ],
+        relationships=event.relationships,
+    )
     config = ResolvedConfig(
         world=library.world,
         roles=library.roles,
         village=village,
-        characters=[library.pool[r.character] for r in village.residents],
-        scenario=scenario,
+        characters=[character.card() for character in event.characters],
+        scenario=Scenario(
+            name=event.id,
+            lore=event.lore,
+            seed=event.seed,
+            days=event.days,
+            situation=event.situation,
+            facts=event.facts,
+            settings=event.settings,
+        ),
     )
     _name_houses(config)
-    _resolve_slots(config)
     check_config(config)
     return config
+
+
+def find_config_dir(path: Path) -> Path:
+    """The config folder an event belongs to."""
+    for folder in path.resolve().parents:
+        for candidate in (folder, folder / "config"):
+            if (candidate / "world.yaml").exists():
+                return candidate
+    raise ValueError(f"no config folder (with a world.yaml) above {path}")
 
 
 def check_config(config: ResolvedConfig) -> None:
@@ -54,49 +85,36 @@ def check_config(config: ResolvedConfig) -> None:
         require(f"fact {fact.seed_id}", fact.known_by, cast)
 
 
-def _check_village(village: Village, library: Library) -> None:
+def check_event(event: EventFile, library: Library) -> None:
+    """Raise ValueError when the event does not fit the roles, the world or its split."""
     slots = library.slots
-    filled = unique("slot", [r.slot for r in village.residents])
-    require("slots of the village", filled, slots)
-    require("village (no resident for slots)", slots, filled)
-    cast = unique("resident", [r.character for r in village.residents])
-    require("residents", cast, library.pool)
-    for resident in village.residents:
-        _check_resident(resident.slot, slots[resident.slot], village, library)
-    unique("house", [r.house for r in village.residents if r.house is not None])
-    require("relationships", village.relationships, cast)
-    for who, row in village.relationships.items():
+    filled = unique("slot", [c.slot for c in event.characters])
+    require("slots of the event", filled, slots)
+    require("event (nobody for slots)", slots, filled)
+    cast = unique("character", [c.id for c in event.characters])
+    unique("character name", [c.name for c in event.characters])
+    houses = {loc.id for loc in library.world.locations if loc.is_house}
+    for character in event.characters:
+        role = slots[character.slot]
+        if character.role != role.id:
+            raise ValueError(
+                f"slot {character.slot}: {character.id} is a {character.role}"
+            )
+        require(f"traits of {character.id}", character.traits, library.traits)
+        if role.sleeps_at == "own_house":
+            require(f"house of {character.id}", [character.house], houses)
+        elif character.house is not None:
+            raise ValueError(f"slot {character.slot} sleeps at the workplace")
+    unique("house", [c.house for c in event.characters if c.house is not None])
+    require("relationships", event.relationships, cast)
+    for who, row in event.relationships.items():
         require(f"relationships of {who}", row, cast - {who})
-
-
-def _check_resident(slot: str, role: Role, village: Village, library: Library) -> None:
-    resident = next(r for r in village.residents if r.slot == slot)
-    card = library.pool[resident.character]
-    if card.role != role.id:
-        raise ValueError(f"slot {slot}: {card.id} is a {card.role}")
-    if role.sleeps_at == "own_house":
-        houses = {loc.id for loc in library.world.locations if loc.is_house}
-        require(f"house of {card.id}", [resident.house], houses)
-    elif resident.house is not None:
-        raise ValueError(f"slot {slot} sleeps at the workplace and has no house")
-
-
-def _check_split(scenario: Scenario, village: Village, library: Library) -> None:
-    """Keep test content out of training runs."""
-    if village.split == "test":
-        return
-    splits = library.splits
-    if scenario.name in splits.held_out_scenarios:
+    for fact in event.facts:
+        require("fact", fact.known_by, cast)
+    if event.split == "train" and event.lore in library.splits.held_out_lores:
         raise ValueError(
-            f"{scenario.name} is held out: use a village of the test split"
+            f"lore {event.lore} is held out: use an event of the test split"
         )
-    held_out = [
-        r.character
-        for r in village.residents
-        if r.character in splits.held_out_characters
-    ]
-    if held_out:
-        raise ValueError(f"held-out characters in a training village: {held_out}")
 
 
 def _name_houses(config: ResolvedConfig) -> None:
@@ -107,26 +125,3 @@ def _name_houses(config: ResolvedConfig) -> None:
     for location in config.world.locations:
         if location.id in owners:
             location.name = f"{owners[location.id]}'s house"
-
-
-def _resolve_slots(config: ResolvedConfig) -> None:
-    """Replace slots by the people who fill them in this village."""
-    people = {r.slot: r.character for r in config.village.residents}
-    names = {
-        resident.slot: card.name
-        for resident, card in zip(config.village.residents, config.characters)
-    }
-    scenario = config.scenario
-    scenario.situation = _with_names("situation", scenario.situation, names)
-    for fact in scenario.facts:
-        label = f"fact {fact.seed_id}"
-        fact.text = _with_names(label, fact.text, names)
-        require(label, fact.known_by, people)
-        fact.known_by = [people[slot] for slot in fact.known_by]
-
-
-def _with_names(label: str, text: str, names: dict[str, str]) -> str:
-    try:
-        return text.format_map(names)
-    except KeyError as error:
-        raise ValueError(f"{label}: unknown slot {error}") from error

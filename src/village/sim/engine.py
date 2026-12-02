@@ -33,7 +33,7 @@ async def run_simulation(
     budget: Budget | None = None,
     known: KnownLogs | None = None,
 ) -> dict:
-    """Run a whole scenario, write all logs into run_dir and return the summary.
+    """Run a whole event, write all logs into run_dir and return the summary.
 
     `known` holds the logs of an interrupted run to resume.
     """

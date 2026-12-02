@@ -8,7 +8,7 @@ flowchart LR
     score["score = 0.98^age + importance/10 + relevance<br/>x 0.5 if own_action"]:::code
     top["retrieve: top_k = 8,<br/>then chronological"]:::code
     rs["reflect: all since last_reflection,<br/>40 most important"]:::code
-    always["always added: opinions, active intentions<br/>decide: plan_slot; speak: known rumors"]:::state
+    always["always added: opinions, active intentions<br/>decide: plan_slot"]:::state
     dc["DecideContext"]:::llm
     sc["SpeakContext"]:::llm
     rc["ReflectContext"]:::llm
@@ -29,6 +29,6 @@ flowchart LR
 
 `age` is in ticks. `relevance` is the share of the query's keywords found in the memory (`keyword_overlap`), or a cosine with `--embeddings`. The three weights are 1.0 by default.
 Interviews use the same score with the question as the query, and 15 memories. Reflection does not use the score: it reads the whole day, up to `reflect_memory_limit`.
-Opinions about people elsewhere are left out when the affinity is 0. Reflect lists everybody, but has no plan slot and no rumors.
+Opinions about people elsewhere are left out when the affinity is 0. Reflect lists everybody, but has no plan slot. Speak shows memory ids, so that a line can cite what it passes on.
 
 Sources: `agents/contexts.py`, `agents/retrieval.py`, `agents/embedding.py`, `models/content.py` (`RetrievalSettings`, `SimSettings`)

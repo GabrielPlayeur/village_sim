@@ -5,7 +5,7 @@ from conftest import events_of
 from village.agents.memory import MemoryStore
 from village.agents.retrieval import keyword_overlap, retrieve
 from village.models.content import RetrievalSettings
-from village.models.memory import DEFAULT_IMPORTANCE, RUMOR_IMPORTANCE
+from village.models.memory import DEFAULT_IMPORTANCE, NEWS_IMPORTANCE
 from village.sim.perception import remember
 
 SETTINGS = RetrievalSettings(top_k=2)
@@ -101,5 +101,5 @@ def test_importance_order():
     """Overheard < told < whispered to me."""
     level = DEFAULT_IMPORTANCE
     assert level["overheard"] < level["heard"] < level["whispered"]
-    rumor = RUMOR_IMPORTANCE
-    assert rumor["overheard"] < rumor["told"] < rumor["whispered"]
+    news = NEWS_IMPORTANCE
+    assert news["overheard"] < news["heard"] < news["whispered"]

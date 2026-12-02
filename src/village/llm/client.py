@@ -36,8 +36,10 @@ class LLMResponse(BaseModel):
     error: str | None = None
     must_stop: bool = False
     latency_s: float = 0.0
-    prompt_tokens: int | None = None
-    completion_tokens: int | None = None
+    prompt_tokens: int | None = None  # cached ones included
+    cached_tokens: int | None = None  # None: the backend did not say
+    completion_tokens: int | None = None  # thinking included
+    thinking: bool = False  # the model reasoned before answering
     served_model: str | None = None  # the exact name the backend reported
 
 

@@ -24,6 +24,6 @@ flowchart TB
 
 A star: every place is one step (one tick) from the tavern, so going from one leaf to another takes two ticks and passes through it.
 Roles with a workplace sleep there; villagers have no fixed workplace and sleep in their own house.
-This is the cast of `config/villages/default.yaml`. Another village file fills the same slots with other people.
+This is the cast of `config/events/rumor.yaml`. Another event fills the same slots with other people.
 
-Sources: `config/world.yaml`, `config/roles.yaml`, `config/villages/default.yaml`, `world/graph.py`
+Sources: `config/world.yaml`, `config/roles.yaml`, `config/events/rumor.yaml`, `world/graph.py`

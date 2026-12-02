@@ -1,18 +1,17 @@
-"""The shipped characters, scenarios and villages, and the checks made at load."""
+"""The shipped events and lores, and the checks made when an event is loaded."""
 
 import shutil
 
 import pytest
 import yaml
-from conftest import CONFIG, SMOKE, TEST_VILLAGE, events_of, run_ticks
+from conftest import CONFIG, TEST_EVENT, events_of, run_ticks
 
 from village.agents.contexts import decide_context
 from village.agents.prompts import render
 from village.config import load_config
 from village.library import load_library
 
-SCENARIOS = CONFIG / "scenarios"
-STORIES = ["baseline", "rumor", "party", "conflict"]
+EVENTS = CONFIG / "events"
 
 
 @pytest.fixture
@@ -25,46 +24,51 @@ def _edit(path, **changes):
     path.write_text(yaml.safe_dump(yaml.safe_load(path.read_text()) | changes))
 
 
-def test_shipped_scenarios():
-    names = {path.stem for path in SCENARIOS.glob("*.yaml")}
-    assert names == {*STORIES, "smoke", "missing_coin"}
+def _event(tmp_path, change):
+    """A broken copy of the test event."""
+    data = yaml.safe_load(TEST_EVENT.read_text())
+    change(data)
+    path = tmp_path / "event.yaml"
+    path.write_text(yaml.safe_dump(data))
+    return path
 
 
-@pytest.mark.parametrize("name", STORIES)
-def test_stories_run_five_days_in_the_default_village(name):
-    config = load_config(SCENARIOS / f"{name}.yaml")
-    assert config.scenario.name == name
-    assert config.scenario.days == 5
+@pytest.mark.parametrize("path", sorted(EVENTS.glob("*.yaml")), ids=lambda p: p.stem)
+def test_shipped_events_are_ready_to_run(path):
+    config = load_config(path)
+    assert config.scenario.name == path.stem
     assert len(config.characters) == 8
-    for part in (config.scenario.situation, config.scenario.facts):
-        assert bool(part) == (name != "baseline")
 
 
-def test_backstories_never_name_other_characters():
-    """Casts vary, so anybody named in a card might not exist."""
-    pool = load_library(CONFIG).pool.values()
-    for card in pool:
-        text = " ".join([card.backstory, card.secret or "", *card.goals])
-        assert text.count(".") <= 5
-        assert card.backstory.count(".") <= 3
-        assert not [o.name for o in pool if o.name in text.split()]
+def test_lores_use_absolute_dates():
+    """The situation is shown every day: "yesterday" would soon be wrong."""
+    text = (CONFIG / "lores.yaml").read_text().lower()
+    assert not [w for w in ("yesterday", "tomorrow", "last night") if w in text]
 
 
-def test_cards_must_use_known_traits_and_roles(copy):
-    path = copy / "characters" / "pool" / "tom.yaml"
-    _edit(path, traits=["proud", "grumpy"])
-    with pytest.raises(ValueError, match="grumpy"):
-        load_library(copy)
-    _edit(path, traits=["proud", "shy"], role="wizard")
+def test_lores_are_checked(copy):
+    lores = yaml.safe_load((copy / "lores.yaml").read_text())
+    lores[0]["situation"] = "{wizard} is ill."
+    (copy / "lores.yaml").write_text(yaml.safe_dump(lores))
     with pytest.raises(ValueError, match="wizard"):
         load_library(copy)
 
 
+def test_unknown_traits_and_roles_are_rejected(tmp_path):
+    def trait(event):
+        event["characters"][7]["traits"] = ["proud", "wizardly"]
+
+    with pytest.raises(ValueError, match="wizardly"):
+        load_config(_event(tmp_path, trait), CONFIG)
+
+
 @pytest.mark.parametrize("traits", [["proud"], ["proud", "proud"]])
-def test_cards_need_two_or_three_distinct_traits(copy, traits):
-    _edit(copy / "characters" / "pool" / "tom.yaml", traits=traits)
+def test_cards_need_two_or_three_distinct_traits(tmp_path, traits):
+    def change(event):
+        event["characters"][7]["traits"] = traits
+
     with pytest.raises(ValueError):
-        load_library(copy)
+        load_config(_event(tmp_path, change), CONFIG)
 
 
 def test_where_people_live(sim):
@@ -99,95 +103,81 @@ def test_houses_are_named_after_their_owner(sim):
     tom, mara = sim.state.npcs["tom"], sim.state.npcs["mara"]
     for style in ("full", "short"):
         context = decide_context(sim.state, sim.settings, tom, [])
-        text = render("decide", context, style)[1].content
-        assert "You are at Tom's house (house_1)" in text
-        assert "Your workplace: none. You sleep at: Tom's house (house_1)" in text
+        system, user = (m.content for m in render("decide", context, style))
+        assert "You are at Tom's house (house_1)" in user
+        assert "Your workplace: none. You sleep at: Tom's house (house_1)" in system
         context = decide_context(sim.state, sim.settings, mara, [])
-        assert "Greta's house (house_2)" in render("decide", context, style)[1].content
+        assert "Greta's house (house_2)" in render("decide", context, style)[0].content
 
 
-def test_facts_point_at_slots():
-    scenario = load_config(SMOKE, TEST_VILLAGE).scenario
+def test_facts_name_people():
+    scenario = load_config(TEST_EVENT).scenario
     bribes, feast = scenario.facts
     assert bribes.known_by == ["mara"]
     assert bribes.text == "Aldric takes bribes from smugglers."
     assert feast.known_by == ["tom"]
+    assert [fact.seed_id for fact in scenario.facts] == ["seed_1", "seed_2"]
 
 
-def test_the_situation_may_name_slots(copy):
-    path = copy / "scenarios" / "smoke.yaml"
-    _edit(path, situation="{guard} is ill.")
-    assert load_config(path, TEST_VILLAGE).scenario.situation == "Aldric is ill."
+def test_drafts_are_refused_unless_allowed(tmp_path):
+    def draft(event):
+        event["characters"][0]["backstory"] = "TODO"
+        event["relationships"]["mara"]["tom"]["note"] = "TODO (hint: x)"
+
+    path = _event(tmp_path, draft)
+    with pytest.raises(ValueError, match="draft: 2 TODO"):
+        load_config(path, CONFIG)
+    assert load_config(path, CONFIG, allow_draft=True).characters[0].backstory == "TODO"
 
 
-@pytest.mark.parametrize(
-    "changes",
-    [
-        {"facts": [{"text": "t", "known_by": ["wizard"]}]},
-        {"facts": [{"text": "meet {wizard}", "known_by": ["guard"]}]},
-        {"situation": "{wizard} is ill."},
-    ],
-)
-def test_unknown_slots_are_rejected(copy, changes):
-    path = copy / "scenarios" / "smoke.yaml"
-    _edit(path, **changes)
-    with pytest.raises(ValueError, match="wizard"):
-        load_config(path)
-
-
-def test_scenarios_use_absolute_dates():
-    """The situation is shown every day: "yesterday" would soon be wrong."""
-    for path in SCENARIOS.glob("*.yaml"):
-        text = path.read_text().lower()
-        assert not [w for w in ("yesterday", "tomorrow", "last night") if w in text]
-
-
-def test_a_scenario_without_village_needs_one():
-    with pytest.raises(ValueError, match="needs a village"):
-        load_config(SCENARIOS / "missing_coin.yaml")
-
-
-def test_held_out_scenarios_need_a_test_village():
+def test_held_out_lores_need_a_test_event(tmp_path):
+    path = _event(tmp_path, lambda e: e.update(lore="missing_coin"))
     with pytest.raises(ValueError, match="held out"):
-        load_config(SCENARIOS / "missing_coin.yaml", TEST_VILLAGE)
+        load_config(path, CONFIG)
+    path = _event(tmp_path, lambda e: e.update(lore="missing_coin", split="test"))
+    assert load_config(path, CONFIG).village.split == "test"
 
 
-def _village(tmp_path, change):
-    data = yaml.safe_load(TEST_VILLAGE.read_text())
-    change(data)
-    path = tmp_path / "village.yaml"
-    path.write_text(yaml.safe_dump(data))
-    return path
-
-
-def _guard(village, npc):
-    village["residents"][0]["character"] = npc
-    village["relationships"] = {}
+def _guard(event, role):
+    event["characters"][0]["role"] = role
 
 
 @pytest.mark.parametrize(
     "change, message",
     [
-        (lambda v: v["residents"][0].update(character="bram"), "duplicate resident"),
-        (lambda v: v["residents"].pop(), "villager_3"),
-        (lambda v: _guard(v, "isolde"), "isolde is a villager"),
-        (lambda v: v["residents"][5].update(house=None), "house of tom"),
-        (lambda v: v["residents"][5].update(house="house_2"), "duplicate house"),
-        (lambda v: v["residents"][0].update(house="house_1"), "no house"),
+        (lambda e: e["characters"][0].update(id="bram"), "duplicate character"),
         (
-            lambda v: v["relationships"]["mara"].update(
+            lambda e: e["characters"][1].update(name="Aldric"),
+            "duplicate character name",
+        ),
+        (lambda e: e["characters"].pop(), "villager_3"),
+        (lambda e: _guard(e, "villager"), "aldric is a villager"),
+        (lambda e: e["characters"][5].update(house=None), "house of tom"),
+        (lambda e: e["characters"][5].update(house="house_2"), "duplicate house"),
+        (
+            lambda e: e["characters"][0].update(house="house_1"),
+            "sleeps at the workplace",
+        ),
+        (
+            lambda e: e["relationships"]["mara"].update(
                 king={"affinity": 1, "note": "x"}
             ),
             "king",
         ),
+        (lambda e: e["facts"][0].update(known_by=["king"]), "king"),
     ],
 )
-def test_broken_villages_are_rejected(tmp_path, change, message):
+def test_broken_events_are_rejected(tmp_path, change, message):
     with pytest.raises(ValueError, match=message):
-        load_config(SMOKE, _village(tmp_path, change))
+        load_config(_event(tmp_path, change), CONFIG)
 
 
-def test_held_out_characters_are_refused_in_training_villages(copy):
-    _edit(copy / "splits.yaml", held_out_characters=["aldric"])
-    with pytest.raises(ValueError, match="held-out characters.*aldric"):
-        load_config(SMOKE, TEST_VILLAGE, copy)
+def test_the_config_folder_is_found_above_the_event(copy):
+    event = copy / "events" / "smoke.yaml"
+    assert load_config(event).scenario.name == "smoke"
+
+
+def test_an_event_far_from_any_config_folder(tmp_path):
+    shutil.copy(EVENTS / "smoke.yaml", tmp_path / "alone.yaml")
+    with pytest.raises(ValueError, match="no config folder"):
+        load_config(tmp_path / "alone.yaml")

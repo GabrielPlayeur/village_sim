@@ -1,9 +1,0 @@
-name: party
-description: One person plans a party. Who hears about it, and who comes?
-seed: 1
-days: 5
-village: villages/default.yaml
-situation: "The harvest is over, and people have time again."
-facts:
-  - text: "There will be a birthday party for {villager_1} at the tavern on the evening of day 3."
-    known_by: [tavern_keeper]

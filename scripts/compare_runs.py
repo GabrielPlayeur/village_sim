@@ -1,4 +1,4 @@
-"""Measure how much the stories of several runs of one scenario diverge.
+"""Measure how much the stories of several runs of one event diverge.
 
 Example: python scripts/compare_runs.py runs/*_party_*
 
@@ -28,7 +28,7 @@ class Story:
     seed: int
     village: dict[str, Any]
     gatherings: set[tuple[Any, ...]]  # (day, location, attendee)
-    rumor_paths: set[tuple[str, ...]]  # (rumor, from, to)
+    fact_paths: set[tuple[str, ...]]  # (seed, from, to)
     intentions: dict[str, set[str]]  # NPC -> keywords of everything it intended
     affinity: dict[str, dict[str, int]]  # at the end of the run
 
@@ -62,9 +62,9 @@ def load_story(run_dir: Path) -> Story:
             for npc in found["attendees"]
         },
         {
-            (rumor_id, step["from"], step["npc"])
-            for rumor_id, rumor in summary["rumors"].items()
-            for step in rumor["spread"]
+            (seed_id, step["from"], step["npc"])
+            for seed_id, fact in summary["facts"].items()
+            for step in fact["spread"]
             if step["via"] != "start"  # the same in every run
         },
         intentions,
@@ -104,7 +104,7 @@ def compare(stories: list[Story]) -> dict[str, float | None]:
     pairs = list(combinations(stories, 2))
     distances = {
         "gatherings": [set_distance(a.gatherings, b.gatherings) for a, b in pairs],
-        "rumor_paths": [set_distance(a.rumor_paths, b.rumor_paths) for a, b in pairs],
+        "fact_paths": [set_distance(a.fact_paths, b.fact_paths) for a, b in pairs],
         "intentions": [intention_distance(a, b) for a, b in pairs],
         "final_affinity": [affinity_distance(a, b) for a, b in pairs],
     }
@@ -125,11 +125,11 @@ def main(argv: list[str] | None = None) -> None:
     if len(stories) < 2:
         parser.error("at least two runs are needed")
     if len({story.scenario for story in stories}) > 1:
-        parser.error("all runs must come from the same scenario")
+        parser.error("all runs must come from the same event")
     if any(story.village != stories[0].village for story in stories):
         parser.error("all runs must use the same village")
 
-    print(f"Scenario {stories[0].scenario}, {len(stories)} runs")
+    print(f"Event {stories[0].scenario}, {len(stories)} runs")
     for story in stories:
         print(f"  seed {story.seed}: {story.name}")
     result = compare(stories)

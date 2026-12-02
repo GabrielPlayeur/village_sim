@@ -151,8 +151,8 @@ def _line(run: Run, line: Event) -> str:
     around = payload["noticed_by"] if whisper else payload["overheard_by"]
     people = ", ".join(run.names[npc] for npc in around) or "nobody"
     caught = "noticed, without the content, by" if whisper else "overheard by"
-    rumor = payload["mentions_rumor"]
-    told = f"; passes on {rumor} ({', '.join(payload['seed_ids'])})" if rumor else ""
+    seeds = payload["seed_ids"]
+    told = f"; passes on {', '.join(seeds)}" if seeds else ""
     return (
         f'<div class="line{" whisper" if whisper else ""}">'
         f"<strong>{run.names[line.actors[0]]}</strong>"

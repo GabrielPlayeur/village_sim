@@ -1,0 +1,338 @@
+# Hand-written: 2 days, a situation and two facts. Checks that the engine works.
+id: smoke
+seed: 1
+split: train
+lore: smoke
+days: 2
+situation: A sack of grain disappeared from the farm in the night before day 1.
+facts:
+- text: Hilda takes bribes from smugglers.
+  known_by:
+  - mara
+- text: There will be a feast at the tavern on the evening of day 2.
+  known_by:
+  - isolde
+characters:
+- id: hilda
+  slot: guard
+  house: null
+  name: Hilda
+  age: 34
+  role: guard
+  sociability: 0.4
+  traits:
+  - honest
+  - hot-tempered
+  - loyal
+  speech_style: Short and direct, gives orders even when asking a question.
+  goals:
+  - Keep every villager safe
+  - Prove that a woman can hold this post
+  secret: She fell asleep on watch the night a barn burned down.
+  backstory: She was a soldier before the village hired her. She sleeps badly.
+  knowledge_limits: 'A medieval guard: reads only a little, knows the road but nothing modern.'
+- id: joss
+  slot: farmer
+  house: null
+  name: Joss
+  age: 29
+  role: farmer
+  sociability: 0.8
+  traits:
+  - playful
+  - generous
+  - gossipy
+  speech_style: Loud and cheerful, jokes about everything.
+  goals:
+  - Find someone to share the farm with
+  - Hold the best harvest feast in memory
+  secret: He has drunk away the money set aside for seed.
+  backstory: He inherited the farm too young. He would rather sing than plow.
+  knowledge_limits: 'A medieval farmer: knows soil, weather and animals, nothing modern or far away.'
+- id: mara
+  slot: tavern_keeper
+  house: null
+  name: Mara
+  age: 47
+  role: tavern_keeper
+  sociability: 0.9
+  traits:
+  - gossipy
+  - curious
+  - kind
+  speech_style: Chatty and familiar, calls everyone 'dear', trades news for news.
+  goals:
+  - Know everything that happens in the village
+  - Keep the tavern full every evening
+  secret: She waters down the ale.
+  backstory: She has run the tavern since her husband went to sea. She remembers every face.
+  knowledge_limits: 'A medieval tavern keeper: knows travelers'' tales, nothing modern.'
+- id: bram
+  slot: baker
+  house: null
+  name: Bram
+  age: 39
+  role: baker
+  sociability: 0.4
+  traits:
+  - jealous
+  - honest
+  - stubborn
+  speech_style: Plain and earnest, turns bitter when hurt.
+  goals:
+  - Become the next village elder
+  - Be loved for more than his bread
+  secret: He reads the letters that people leave with him to pass on.
+  backstory: He rebuilt the bakery after a fire. He was refused in marriage last spring.
+  knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
+- id: pip
+  slot: apprentice
+  house: null
+  name: Pip
+  age: 16
+  role: apprentice
+  sociability: 0.7
+  traits:
+  - curious
+  - playful
+  - loyal
+  speech_style: Fast and breathless, full of questions.
+  goals:
+  - Become a master baker
+  - See a real adventure
+  secret: He sneaks out at night to watch the road.
+  backstory: He was found on the bakery's doorstep as a child. He collects odd stones.
+  knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
+- id: isolde
+  slot: villager_1
+  house: house_1
+  name: Isolde
+  age: 62
+  role: villager
+  sociability: 1.0
+  traits:
+  - gossipy
+  - jealous
+  - pious
+  speech_style: Sighs a lot, begins with 'I should not say this, but'.
+  goals:
+  - Be invited everywhere
+  - See her old rivals humbled
+  secret: She writes the unsigned letters that upset the village.
+  backstory: She is a widow who weaves by the window. Nothing in the lane escapes her.
+  knowledge_limits: 'A medieval villager: knows nothing modern or of distant lands.'
+- id: osric
+  slot: villager_2
+  house: house_2
+  name: Osric
+  age: 71
+  role: villager
+  sociability: 0.5
+  traits:
+  - kind
+  - pious
+  - cautious
+  speech_style: Slow and kind, speaks in old sayings, loses the thread at times.
+  goals:
+  - Name a worthy successor as elder
+  - Keep the peace in the village
+  secret: He is gravely ill.
+  backstory: He has been the village elder for twenty years. He settles quarrels on his bench.
+  knowledge_limits: 'A medieval villager: knows nothing modern or of distant lands.'
+- id: tom
+  slot: villager_3
+  house: house_3
+  name: Tom
+  age: 43
+  role: villager
+  sociability: 0.8
+  traits:
+  - ambitious
+  - deceitful
+  - proud
+  speech_style: Quick and flattering, turns every topic into a bargain.
+  goals:
+  - Sell every bolt of cloth before winter
+  - Be owed money by everyone
+  secret: Some of the goods he peddles are smuggled.
+  backstory: He peddles cloth and tools from door to door. He once lost everything in a flood.
+  knowledge_limits: 'A medieval villager: knows nothing modern or of distant lands.'
+relationships:
+  hilda:
+    joss:
+      affinity: 0
+      note: We only know each other by sight.
+    mara:
+      affinity: 5
+      note: Mara has a good heart, and I would stand by it.
+    bram:
+      affinity: 1
+      note: Bram tells the truth, even when it stings.
+    pip:
+      affinity: 0
+      note: We only know each other by sight.
+    isolde:
+      affinity: 1
+      note: I get along with Isolde.
+    osric:
+      affinity: 4
+      note: Osric has a good heart, and I would stand by it.
+    tom:
+      affinity: -5
+      note: Tom lies. I can smell it.
+  joss:
+    hilda:
+      affinity: 0
+      note: We only know each other by sight.
+    mara:
+      affinity: 5
+      note: Mara gives without counting. We understand each other.
+    bram:
+      affinity: 0
+      note: I hardly know Bram.
+    pip:
+      affinity: 5
+      note: Nobody makes me laugh like Pip.
+    isolde:
+      affinity: 4
+      note: Isolde and I trade news like coins.
+    osric:
+      affinity: 3
+      note: Osric gives without counting. We understand each other.
+    tom:
+      affinity: 0
+      note: I hardly know Tom.
+  mara:
+    hilda:
+      affinity: 1
+      note: I know I can count on Hilda.
+    joss:
+      affinity: 5
+      note: Joss always has something new to tell.
+    bram:
+      affinity: 2
+      note: I get along with Bram.
+    pip:
+      affinity: 4
+      note: I know I can count on Pip.
+    isolde:
+      affinity: 4
+      note: Isolde always has something new to tell.
+    osric:
+      affinity: -2
+      note: Osric rubs me the wrong way.
+    tom:
+      affinity: -1
+      note: Tom is hiding something, and I will find it.
+  bram:
+    hilda:
+      affinity: 4
+      note: Hilda tells the truth, even when it stings.
+    joss:
+      affinity: 0
+      note: I hardly know Joss.
+    mara:
+      affinity: -2
+      note: Mara rubs me the wrong way.
+    pip:
+      affinity: 3
+      note: Pip has been a true friend to me.
+    isolde:
+      affinity: 0
+      note: I hardly know Isolde.
+    osric:
+      affinity: 0
+      note: I hardly know Osric.
+    tom:
+      affinity: -5
+      note: Tom lies. I can smell it.
+  pip:
+    hilda:
+      affinity: 0
+      note: We only know each other by sight.
+    joss:
+      affinity: 4
+      note: Nobody makes me laugh like Joss.
+    mara:
+      affinity: 5
+      note: Mara has a good heart, and I would stand by it.
+    bram:
+      affinity: 3
+      note: Bram has been a true friend to me.
+    isolde:
+      affinity: 2
+      note: Isolde always has something new to tell.
+    osric:
+      affinity: 3
+      note: Osric has a good heart, and I would stand by it.
+    tom:
+      affinity: -2
+      note: I would never turn my back on Tom.
+  isolde:
+    hilda:
+      affinity: 3
+      note: I would trust Hilda with anything.
+    joss:
+      affinity: 2
+      note: Joss and I trade news like coins.
+    mara:
+      affinity: 5
+      note: Mara listens to everything I say.
+    bram:
+      affinity: 0
+      note: I hardly know Bram.
+    pip:
+      affinity: 3
+      note: Pip listens to everything I say.
+    osric:
+      affinity: 5
+      note: Osric prays as sincerely as I do.
+    tom:
+      affinity: -5
+      note: Tom always wants more, and takes what should be mine.
+  osric:
+    hilda:
+      affinity: 5
+      note: I know I can count on Hilda.
+    joss:
+      affinity: 2
+      note: Joss is pleasant enough.
+    mara:
+      affinity: 2
+      note: Mara lives as one should.
+    bram:
+      affinity: 0
+      note: I hardly know Bram.
+    pip:
+      affinity: 3
+      note: I know I can count on Pip.
+    isolde:
+      affinity: 2
+      note: Isolde prays as sincerely as I do.
+    tom:
+      affinity: -4
+      note: Tom will answer for those lies one day.
+  tom:
+    hilda:
+      affinity: -1
+      note: Hilda asks too many plain questions.
+    joss:
+      affinity: 0
+      note: I hardly know Joss.
+    mara:
+      affinity: -5
+      note: Mara looks too closely at what I do.
+    bram:
+      affinity: -3
+      note: Bram asks too many plain questions.
+    pip:
+      affinity: -4
+      note: Pip looks too closely at what I do.
+    isolde:
+      affinity: -3
+      note: Isolde talks about me behind my back.
+    osric:
+      affinity: -1
+      note: Osric rubs me the wrong way.
+written_by: hand
+twin_of: rumor

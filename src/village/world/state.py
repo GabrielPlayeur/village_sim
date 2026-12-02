@@ -5,7 +5,6 @@ from dataclasses import dataclass, field
 
 from village.agents.memory import MemoryStore
 from village.agents.retrieval import RelevanceFn, keyword_overlap
-from village.agents.rumors import RumorBook
 from village.models.activity import Activity, Trigger
 from village.models.content import ResolvedConfig, World
 from village.models.records import Snapshot
@@ -70,7 +69,6 @@ class WorldState:
     graph: LocationGraph
     clock: Clock
     npcs: dict[str, NpcState]
-    rumors: RumorBook = field(default_factory=RumorBook)
     tick: int = 0
     situation: str = ""  # what everybody knows
     relevance: RelevanceFn = keyword_overlap  # how memories are matched to a moment
@@ -110,7 +108,7 @@ def initial_state(
 def restored_state(
     config: ResolvedConfig, saved: Snapshot, relevance: RelevanceFn = keyword_overlap
 ) -> WorldState:
-    """What a snapshot says about people. Rumors and triggers are not restored."""
+    """What a snapshot says about people. Triggers are not restored."""
     state = initial_state(config, relevance)
     state.tick = saved.tick
     for npc_id, kept in saved.npcs.items():

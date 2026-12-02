@@ -86,8 +86,8 @@ def whisper_metrics(events: list[Event]) -> dict[str, Any]:
     return {
         "count": len(whispers),
         "share_of_lines": ratio(len(whispers), len(lines)),
-        "rumor_share": ratio(
-            sum(line["mentions_rumor"] is not None for line in whispers), len(whispers)
+        "fact_share": ratio(
+            sum(bool(line["seed_ids"]) for line in whispers), len(whispers)
         ),
         "mean_observers": ratio(sum(noticed), len(whispers)),
         "unnoticed": noticed.count(0),

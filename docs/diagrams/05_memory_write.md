@@ -8,7 +8,7 @@ flowchart LR
         said["own lines<br/>conversation 4"]:::code
         told["told: heard 5<br/>whispered: whispered 6"]:::code
         over["overheard 2<br/>own name in it: 8"]:::code
-        rum["rumor, if new: overheard 6,<br/>told 8, whispered 9"]:::code
+        rum["words carrying a new fact: overheard 6,<br/>heard 8, whispered 9"]:::code
         start["starting facts<br/>background 8"]:::code
     end
     rem["remember<br/>sim/perception.py"]:::code
@@ -30,7 +30,7 @@ flowchart LR
 ```
 
 Importance is a fixed value per kind (`DEFAULT_IMPORTANCE`), overridden in a few special cases. Starting facts are given before tick 0 and trigger no decision.
-Overhearing a rumor one already knows counts 4. Overhearing one's own name counts 8, enough to react at the next tick.
+Overhearing again a fact one already knows counts 4. Overhearing one's own name counts 8, enough to react at the next tick.
 An identical memory is refreshed instead of repeated, and never interrupts twice. With `--embeddings`, its vector is computed here.
 
 Sources: `sim/perception.py`, `sim/speech.py`, `sim/situation.py`, `sim/activities.py`, `sim/deciding.py`, `agents/memory.py`, `models/memory.py`

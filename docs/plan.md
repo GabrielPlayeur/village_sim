@@ -12,7 +12,7 @@ A 9B model in Q4 is about 6 GB, so it fits on an 8–12 GB gaming GPU, without a
 
 ## How the project works now
 
-1. **Set the situation.** A scenario and a village define everything before the first tick: the characters, who likes whom, what everybody knows, and what only some people know.
+1. **Set the situation.** An event file defines everything before the first tick: the eight characters, who likes whom, what everybody knows, and what only some people know.
 2. **Let the village live.** Nothing comes from outside during a run. NPCs decide, talk, whisper, remember, and reflect every night.
 3. **Look at what comes out.** The logs and their metrics tell what happened. Then we **interview the NPCs**: we ask them questions and see how they answer, given the story they lived through.
 
@@ -27,7 +27,9 @@ A 9B model in Q4 is about 6 GB, so it fits on an 8–12 GB gaming GPU, without a
 | 2 tasks: `decide`, `speak` | 3 tasks: `decide`, `speak`, `reflect`, plus `interview` outside of the simulation | opinions, intentions and plans need a nightly reflection |
 | Every NPC decides at every tick | Activities last several ticks; an NPC decides only when triggered | far fewer calls |
 | `go_to`, `talk_to`, `work`, `give_item`, `rest` | `continue`, `go_to`, `talk_to`, `do_task` (free text) | social-only village: no objects, no money |
-| 5–6 NPCs with hand-made tensions | 8 NPCs in fixed roles, taken from a pool of characters | casts can vary, the same scenario works with any of them |
+| 5–6 NPCs with hand-made tensions | 8 NPCs in fixed roles, generated for each event; a model writes their backstories | many different villages for the dataset |
+| Scenario + village + pool of characters | **One YAML file per event**: a village and the lore that starts the story | one file to read, to complete and to run |
+| Rumors: a record of who knows which fact, in which version | **Memories only**: a line cites the memories it passes on, and carries their seeds | a starting situation, not rumors, is what we give; the spread is still traced |
 | Any graph of 5–6 places | A star of 7 places around the tavern | people keep meeting |
 | Gatherings, confrontations as actions | Detected in the log afterwards | nobody declares them, so they are really emergent |
 | Reload snapshots to resume | Replay the logs from tick 0 | no state to save and restore |
@@ -42,14 +44,14 @@ A 9B model in Q4 is about 6 GB, so it fits on an 8–12 GB gaming GPU, without a
 
 ## The starting situation
 
-A scenario file (`config/scenarios/`) holds:
+An event file (`config/events/`) holds the lore it was built from (`config/lores.yaml`):
 
 - `situation`: what everybody knows. It is in every prompt.
-- `facts`: each one has a `text` and `known_by`, a list of slots. These people start with it as a memory and may pass it on, aloud or in a whisper.
+- `facts`: each one has a `text` and `known_by`, a list of people. They start with it as a memory and may pass it on, aloud or in a whisper.
 
 Dates in these texts are absolute ("the evening of day 3"), because they are still read days later.
 
-Each fact is a seed (`seed_1`, ...). Intentions, actions and gatherings are **seeded** (a fact is a traced cause), **exposed** (a fact was only visible in the prompt) or **emergent** (neither). The `baseline` scenario has no situation and no facts.
+Each fact is a seed (`seed_1`, ...). Intentions, actions and gatherings are **seeded** (a fact is a traced cause), **exposed** (a fact was only visible in the prompt) or **emergent** (neither). Events of the `quiet` lore have no situation and no facts: they are the baseline.
 
 ## State of the code
 
@@ -65,7 +67,8 @@ The engine is complete and tested with a mock model. **No real model has ever be
 | LLM clients (mock, OpenAI-compatible), retries, fallbacks, budget, resuming | done |
 | Logs, snapshots, metrics, comparison of runs | done |
 | Re-rendering of the logs as a `short` style dataset | done |
-| NPC generation: characters, personality, relationships | in progress, separately from this branch |
+| Event generation: characters, personality, relationships, lore | done; backstories are written by a model ([backstories.md](backstories.md)) |
+| Serving the teacher (Qwen3.6-35B-A3B FP8, vLLM, thinking off) and its pre-flight check | scripts ready, never run on the server |
 | Interviews of the NPCs: questions, answers, report | done |
 | Judging the answers | to do |
 | Replay viewer, training, evaluation | to do |
@@ -75,8 +78,8 @@ The engine is complete and tested with a mock model. **No real model has ever be
 ### 1. Scoping
 - [x] Character cards with tensions, traits, secrets and sociability.
 - [x] Location graph, action catalogue and preconditions.
-- [x] JSON schemas of `decide`, `speak` and `reflect`, memory format, event log format, scenario format.
-- [x] Scenarios: `rumor` (flagship), `party`, `conflict`, `baseline`, `smoke`, and `missing_coin` held out for testing.
+- [x] JSON schemas of `decide`, `speak` and `reflect`, memory format, event log format, event file format.
+- [x] Lores: `rumor` (flagship), `party`, `conflict`, `quiet`, `smoke`, Esteban's six (`dragon`, `election`, `spy`, `treasure`, `potion`, `festival`), and `missing_coin` held out for testing.
 - [x] Contract of the interviews: questions, context, output format.
 
 ### 2. Simulation engine
@@ -87,10 +90,14 @@ The engine is complete and tested with a mock model. **No real model has ever be
 - [x] Event log, call log, snapshots, resume.
 - [x] God interventions removed, replaced by the starting situation.
 
-### 3. NPC generation (developed separately)
-- [~] More characters, personality and emotions, relationships generated from traits and roles.
-- [ ] Merge. The contract is `src/village/models/village.py`.
-- [ ] Village files with `split: test` and held-out characters. Until then, `missing_coin` has no village to run in.
+### 3. Event generation
+- [x] Merge of Esteban's random villagers and lores, and of the relationship rules of `npc-generation`.
+- [x] One YAML file per event: a lore, eight generated characters, their relationships; TODOs for the writer.
+- [x] Instructions and prompt for the model that writes backstories, goals, secrets and strong notes; `--check`.
+- [x] Diversity: lores balanced over seeds, names and traits widened (all of Esteban's), `event_diversity.py`, ideas to avoid in the writer's prompt.
+- [x] Twins: the same people in another lore, and `compare_interviews.py` to compare their answers.
+- [ ] Generate the events of the dataset and have their TODOs written. Review a few by hand.
+- [ ] Test events (`--split test`, held-out lores).
 
 ### 4. Interviews
 
@@ -106,16 +113,18 @@ Decided: we interview at the start and at the end; the model that played the vil
 
 ### 5. Serving and server runs
 - [x] OpenAI-compatible client with constrained JSON, batched calls, a model per task.
-- [ ] First run with a real model: look at prompts, lengths (512 and 1200 token limits) and cost.
+- [ ] First run with a real model (`--pilot`): look at prompts, lengths (512 and 1200 token limits) and cost.
+- [x] Prompts ordered for prefix caching; cached tokens, thinking and exact model logged per call.
+- [x] `scripts/serve_teacher.sh` and `scripts/check_model.py` (thinking off, short answers, usage reported).
 - [ ] Serve the models with vLLM: teacher, base models, fine-tuned models.
-- [ ] A script that launches many runs (scenario × village × seed × model).
+- [ ] A script that launches many runs (event × seed × model).
 
 ### 6. Replay viewer
 - [ ] Map, animated NPCs, bubbles, whispers, play, pause and jump. It only reads the logs.
 - [ ] Inspection panel: memories, opinions, intentions, and the interview answers.
 
 ### 7. Data (distillation)
-- [ ] Teacher runs on many scenarios and villages.
+- [ ] Teacher runs on many events.
 - [x] Extract and re-render `decide`, `speak` and `reflect` calls; invalid calls skipped; test villages refused.
 - [ ] Filters: illegal actions, loops, repetitions, out of character, duplicates. Manual review of a sample.
 - [ ] Hard cases: absurd facts, facts that contradict what the NPC knows.
@@ -130,7 +139,7 @@ Decided: we interview at the start and at the end; the model that played the vil
 
 ### 9. Evaluation
 - [x] Automatic metrics of a run: valid outputs, illegal actions, task diversity, spread of each fact, intentions, plans, affinity, gatherings, divergence between runs.
-- [ ] Run the test scenarios with every model, with the same seeds.
+- [ ] Run the test events with every model, with the same seeds.
 - [ ] Distortion of each fact along its spread, compared with the original text.
 - [ ] **Interviews** with every model, scored by an LLM judge, **checked against about 50 hand-scored answers**.
 - [ ] Performance: calls/s and tokens/s, VRAM of each model in Q4, latency on our local PC.

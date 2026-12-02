@@ -1,4 +1,4 @@
-"""The starting situation, rumors, and where things come from."""
+"""The starting situation, facts, and where things come from."""
 
 import pytest
 from conftest import contents, events_of, run_ticks, say, talk, work
@@ -38,7 +38,7 @@ def _talk(sim, *lines):
     sim.controller.lines = list(lines)
 
 
-def test_seeds_are_numbered_by_the_scenario():
+def test_seeds_are_numbered_when_the_event_is_loaded():
     facts = [{"text": "t", "known_by": ["a"]}, {"text": "u", "known_by": ["b"]}]
     scenario = Scenario(name="x", facts=facts)
     assert [fact.seed_id for fact in scenario.facts] == ["seed_1", "seed_2"]
@@ -52,25 +52,18 @@ def test_facts_need_people_who_exist(config):
         Fact(text="t", known_by=[])
 
 
-def test_a_fact_is_a_memory_and_a_traceable_rumor(sim):
+def test_a_fact_is_a_memory_with_its_seed(sim):
     _fact(sim, known_by=["mara", "tom"])
-    rumor = sim.state.rumors.rumors["rumor_1"]
-    assert (rumor.original_text, rumor.seed_id) == ("The well is poisoned.", "seed_1")
     for npc in sim.state.npcs.values():
         if npc.id not in ("mara", "tom"):
             assert contents(npc) == []
             continue
         (memory,) = npc.memories.entries
         assert (memory.kind, memory.source) == ("background", "background")
-        assert (memory.rumor_id, memory.seed_ids) == ("rumor_1", ["seed_1"])
+        assert memory.seed_ids == ["seed_1"]
         assert memory.importance == DEFAULT_IMPORTANCE["background"]
     (given,) = events_of(sim, "fact_given")
     assert (given.actors, given.payload["seed_id"]) == (["mara", "tom"], "seed_1")
-    learned = [e.payload["version"] for e in events_of(sim, "rumor_learned")]
-    assert [(v["holder"], v["via"]) for v in learned] == [
-        ("mara", "start"),
-        ("tom", "start"),
-    ]
 
 
 def test_a_fact_does_not_trigger_the_first_decision(sim):
@@ -96,36 +89,29 @@ def test_the_situation_is_in_every_prompt(sim):
             assert "everybody knows" not in render(task, bare, style)[0].content
 
 
-def test_rumor_spreads_in_the_version_that_was_told(sim):
+def test_a_fact_spreads_in_the_words_that_were_said(sim):
     _fact(sim)
-    _talk(sim, say("Someone foul did the well!", end=True, mentions_rumor="rumor_1"))
-    run_ticks(sim, 1)
-    (version,) = sim.state.rumors.known_by("tom")
-    assert version.text == "Someone foul did the well!"
-    assert (version.learned_from, version.via, version.tick) == ("mara", "told", 0)
-    memory = sim.state.npcs["tom"].memories.entries[-1]
-    assert (memory.kind, memory.seed_ids) == ("rumor", ["seed_1"])
-
-
-def test_hearing_a_rumor_again_keeps_the_first_version(sim):
-    _fact(sim)
+    (known,) = sim.state.npcs["mara"].memories.entries
     _talk(
-        sim,
-        say("First.", mentions_rumor="rumor_1"),
-        say("Second.", mentions_rumor="rumor_1", end=True),
+        sim, say("Someone foul did the well!", end=True, because_memory_ids=[known.id])
     )
     run_ticks(sim, 1)
-    assert sim.state.rumors.known_by("mara")[0].text == "The well is poisoned."
-    assert len(events_of(sim, "rumor_learned")) == 2
-    assert sim.state.npcs["mara"].memories.entries[-1].kind == "heard"
+    memory = sim.state.npcs["tom"].memories.entries[-1]
+    assert memory.content == "Mara told me: Someone foul did the well!"
+    assert (memory.kind, memory.source, memory.seed_ids) == (
+        "heard",
+        "mara",
+        ["seed_1"],
+    )
 
 
-def test_unknown_mentions_are_dropped_and_counted(sim):
-    _talk(sim, say("Hm.", end=True, mentions_rumor="rumor_9"))
+def test_the_speak_prompt_shows_memory_ids(sim):
+    _fact(sim)
+    _talk(sim, say("Hm.", end=True))
     run_ticks(sim, 1)
-    payload = events_of(sim, "utterance")[0].payload
-    assert payload["mentions_rumor"] is None
-    assert payload["dropped"] == {"unknown_rumor": 1}
+    (context,) = sim.controller.speak_calls
+    for style in ("full", "short"):
+        assert "[m1]" in render("speak", context, style)[1].content
 
 
 @pytest.mark.parametrize(

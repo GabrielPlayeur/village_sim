@@ -9,7 +9,9 @@ from village.agents.prompts.sections import (
     named_list,
     opinions_section,
     people_section,
+    places_section,
     situation_section,
+    system_prompt,
 )
 from village.models.content import PromptStyle
 from village.models.contexts import DecideContext
@@ -20,16 +22,15 @@ Choose what to do next. Stay in character: act on your goals, feelings and memor
 Actions:
 - continue: keep doing your current task (only if you were interrupted)
 - go_to: walk to a neighboring place (set location)
-- talk_to: start a conversation with someone here (set target, and topic: what you want to \
-talk about)
+- talk_to: start a conversation with someone here (set target, and topic: what you want \
+to talk about)
 - do_task: do something for a while, anywhere (set task, task_kind and duration)
-  task: what you do, at most 12 words, starting with an -ing verb: "baking a honey cake"
-  task_kind: work (your job), craft (making or repairing something), leisure, expression \
-(singing, praying, carving...) or rest
+  task: at most 12 words, starting with an -ing verb: "baking a honey cake"
+  task_kind: work (your job), craft (making or repairing), leisure, expression (singing, \
+praying, carving...) or rest
   duration: 1 to 8 hours
-Set intention_id to the intention this action serves, or null.
-Your plan is a guide: you may deviate from it.
-Use the ids in parentheses. Set the fields you do not need to null."""
+intention_id: the intention this action serves, or null. Your plan is only a guide.
+Use the ids in parentheses, and null for the fields you do not need."""
 
 _RULES_SHORT = """\
 Choose your next action: continue, go_to, talk_to (with a topic) or do_task (task starting
@@ -45,21 +46,21 @@ Answer with JSON only:
 
 def render_decide(context: DecideContext, style: PromptStyle) -> tuple[str, str]:
     """System and user text of a decide call."""
-    rules = _RULES_FULL if style == "full" else _RULES_SHORT
-    system = "\n\n".join(
-        [
-            card_section(context.card, context.role, style),
-            *situation_section(context.situation),
-            rules,
-            _FORMAT,
-        ]
+    work = named(context.workplace) if context.workplace else "none"
+    system = system_prompt(
+        _RULES_FULL if style == "full" else _RULES_SHORT,
+        _FORMAT,
+        places_section(context.places, context.center),
+        situation_section(context.situation),
+        card_section(context.card, context.role, style)
+        + f"\nYour workplace: {work}. You sleep at: {named(context.home)}.",
     )
     parts = [
-        _situation(context),
-        people_section(context.present),
+        _intentions_and_plan(context),
         *opinions_section("People who are not here:", context.absent),
         memories_section(context.memories, context.clock),
-        _intentions_and_plan(context),
+        _now(context, style),
+        people_section(context.present),
         _why_now(context),
     ]
     # Only the teacher's style lists legal actions: the student must learn the rules.
@@ -69,18 +70,15 @@ def render_decide(context: DecideContext, style: PromptStyle) -> tuple[str, str]
     return system, "\n\n".join(parts)
 
 
-def _situation(context: DecideContext) -> str:
-    work = named(context.workplace) if context.workplace else "none"
-    return "\n".join(
-        [
-            clock_line(context.clock),
-            f"You are at {named(context.location)}. {context.location_description}",
-            f"From here you can go to: {named_list(context.neighbors)}",
-            f"All places: {named_list(context.places)}. "
-            f"Every path goes through {named(context.center)}.",
-            f"Your workplace: {work}. You sleep at: {named(context.home)}.",
-        ]
-    )
+def _now(context: DecideContext, style: PromptStyle) -> str:
+    lines = [
+        clock_line(context.clock),
+        f"You are at {named(context.location)}. {context.location_description}",
+    ]
+    # The full style lists the legal moves, neighbors included.
+    if style == "short":
+        lines.append(f"From here you can go to: {named_list(context.neighbors)}")
+    return "\n".join(lines)
 
 
 def _intentions_and_plan(context: DecideContext) -> str:
@@ -104,14 +102,19 @@ def _why_now(context: DecideContext) -> str:
 
 
 def _legal_actions(actions: list[Action]) -> str:
-    return "\n".join(["You can:", *[f"- {_describe(action)}" for action in actions]])
-
-
-def _describe(action: Action) -> str:
-    fields = action.model_dump(exclude={"type"}, exclude_none=True)
-    if action.type == "talk_to":
-        fields["topic"] = "..."
-    if action.type == "do_task":
-        fields = {"task": "...", "task_kind": "...", "duration": "1-8"}
-    details = ", ".join(f"{name}={value}" for name, value in fields.items())
-    return f"{action.type}({details})"
+    """One line per action type, with the ids it accepts."""
+    lines = []
+    for kind in dict.fromkeys(action.type for action in actions):
+        same = [action for action in actions if action.type == kind]
+        if kind == "go_to":
+            lines.append(
+                f"- go_to, location: {', '.join(a.location or '' for a in same)}"
+            )
+        elif kind == "talk_to":
+            targets = ", ".join(a.target or "" for a in same)
+            lines.append(f"- talk_to, target: {targets} (with a topic)")
+        elif kind == "do_task":
+            lines.append("- do_task (task, task_kind, duration 1-8)")
+        else:
+            lines.append(f"- {kind}")
+    return "\n".join(["You can:", *lines])

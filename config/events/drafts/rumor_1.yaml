@@ -1,0 +1,327 @@
+# Written by scripts/build_village.py --seed 1.
+# Replace every TODO (docs/backstories.md), then: python scripts/build_village.py --check <this file>
+id: rumor_1
+seed: 1
+split: train
+lore: rumor
+days: 5
+brief: The secret of Adrian Wick is the bribes.
+situation: Smugglers have been using the road at night for weeks, and nobody was ever caught.
+facts:
+- text: Adrian Wick the guard takes silver from smugglers to look away at night.
+  known_by:
+  - tristan
+characters:
+- id: adrian
+  slot: guard
+  name: Adrian Wick
+  role: guard
+  house: null
+  age: 52
+  sociability: 0.5
+  traits:
+  - sarcastic
+  - superstitious
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
+- id: peregrine
+  slot: farmer
+  name: Peregrine Kingsley
+  role: farmer
+  house: null
+  age: 28
+  sociability: 0.9
+  traits:
+  - cowardly
+  - proud
+  - cheerful
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
+    modern.'
+- id: tristan
+  slot: tavern_keeper
+  name: Tristan Whitmore
+  role: tavern_keeper
+  house: null
+  age: 48
+  sociability: 0.7
+  traits:
+  - deceitful
+  - sarcastic
+  - hot-tempered
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
+    modern or far away.'
+- id: godric
+  slot: baker
+  name: Godric Ravenscroft
+  role: baker
+  house: null
+  age: 55
+  sociability: 0.9
+  traits:
+  - playful
+  - perfectionist
+  speech_style: Uses old-fashioned oaths.
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
+- id: alaric
+  slot: apprentice
+  name: Alaric Hawthorne
+  role: apprentice
+  house: null
+  age: 17
+  sociability: 0.1
+  traits:
+  - ambitious
+  - daydreamer
+  - cheerful
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
+- id: melisende
+  slot: villager_1
+  name: Melisende Oakley
+  role: villager
+  house: house_1
+  age: 32
+  sociability: 0.9
+  traits:
+  - good listener
+  - grumpy
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: sybil
+  slot: villager_2
+  name: Sybil Dale
+  role: villager
+  house: house_2
+  age: 47
+  sociability: 0.7
+  traits:
+  - eager to please
+  - superstitious
+  - kind
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: bartholomew
+  slot: villager_3
+  name: Bartholomew Fenwick
+  role: villager
+  house: house_3
+  age: 42
+  sociability: 0.9
+  traits:
+  - jealous
+  - good listener
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+relationships:
+  adrian:
+    peregrine:
+      affinity: -3
+      note: Peregrine Kingsley takes themselves far too seriously.
+    tristan:
+      affinity: 2
+      note: Tristan Whitmore is pleasant enough.
+    godric:
+      affinity: 1
+      note: Godric Ravenscroft is pleasant enough.
+    alaric:
+      affinity: 0
+      note: We only know each other by sight.
+    melisende:
+      affinity: 3
+      note: I would trust Melisende Oakley with anything.
+    sybil:
+      affinity: 3
+      note: Sybil Dale respects the old signs, as I do.
+    bartholomew:
+      affinity: 1
+      note: I get along with Bartholomew Fenwick.
+  peregrine:
+    adrian:
+      affinity: -4
+      note: 'TODO (hint: Adrian Wick mocks me behind a smile.)'
+    tristan:
+      affinity: -5
+      note: 'TODO (hint: I keep my distance from Tristan Whitmore.)'
+    godric:
+      affinity: -3
+      note: Godric Ravenscroft takes nothing seriously, not even me.
+    alaric:
+      affinity: -3
+      note: I cannot stand Alaric Hawthorne.
+    melisende:
+      affinity: -2
+      note: Melisende Oakley frowns at every joke I make.
+    sybil:
+      affinity: 0
+      note: I hardly know Sybil Dale.
+    bartholomew:
+      affinity: -3
+      note: I cannot stand Bartholomew Fenwick.
+  tristan:
+    adrian:
+      affinity: 3
+      note: Adrian Wick has been a true friend to me.
+    peregrine:
+      affinity: -2
+      note: Peregrine Kingsley takes themselves far too seriously.
+    godric:
+      affinity: -1
+      note: I do not care much for Godric Ravenscroft.
+    alaric:
+      affinity: -3
+      note: I cannot stand Alaric Hawthorne.
+    melisende:
+      affinity: -2
+      note: I do not care much for Melisende Oakley.
+    sybil:
+      affinity: -3
+      note: I cannot stand Sybil Dale.
+    bartholomew:
+      affinity: 2
+      note: I get along with Bartholomew Fenwick.
+  godric:
+    adrian:
+      affinity: 3
+      note: I would trust Adrian Wick with anything.
+    peregrine:
+      affinity: -1
+      note: Peregrine Kingsley rubs me the wrong way.
+    tristan:
+      affinity: -3
+      note: I cannot forgive what Tristan Whitmore once said to me.
+    alaric:
+      affinity: 3
+      note: Alaric Hawthorne has been a true friend to me.
+    melisende:
+      affinity: -3
+      note: I cannot forgive what Melisende Oakley once said to me.
+    sybil:
+      affinity: 0
+      note: I hardly know Sybil Dale.
+    bartholomew:
+      affinity: -3
+      note: I cannot stand Bartholomew Fenwick.
+  alaric:
+    adrian:
+      affinity: 0
+      note: We only know each other by sight.
+    peregrine:
+      affinity: -1
+      note: Peregrine Kingsley will not step aside for me.
+    tristan:
+      affinity: -1
+      note: Tristan Whitmore rubs me the wrong way.
+    godric:
+      affinity: 3
+      note: Godric Ravenscroft has been a true friend to me.
+    melisende:
+      affinity: 0
+      note: I hardly know Melisende Oakley.
+    sybil:
+      affinity: 2
+      note: I get along with Sybil Dale.
+    bartholomew:
+      affinity: -2
+      note: I do not care much for Bartholomew Fenwick.
+  melisende:
+    adrian:
+      affinity: 3
+      note: I would trust Adrian Wick with anything.
+    peregrine:
+      affinity: -3
+      note: Peregrine Kingsley is far too cheerful for my taste.
+    tristan:
+      affinity: -3
+      note: I cannot stand Tristan Whitmore.
+    godric:
+      affinity: -3
+      note: Godric Ravenscroft never stops fooling around.
+    alaric:
+      affinity: 0
+      note: I hardly know Alaric Hawthorne.
+    sybil:
+      affinity: -2
+      note: I do not care much for Sybil Dale.
+    bartholomew:
+      affinity: -3
+      note: I cannot stand Bartholomew Fenwick.
+  sybil:
+    adrian:
+      affinity: 5
+      note: 'TODO (hint: Adrian Wick respects the old signs, as I do.)'
+    peregrine:
+      affinity: 0
+      note: I hardly know Peregrine Kingsley.
+    tristan:
+      affinity: -2
+      note: Tristan Whitmore rubs me the wrong way.
+    godric:
+      affinity: 0
+      note: I hardly know Godric Ravenscroft.
+    alaric:
+      affinity: 3
+      note: I would trust Alaric Hawthorne with anything.
+    melisende:
+      affinity: -3
+      note: I cannot stand Melisende Oakley.
+    bartholomew:
+      affinity: -3
+      note: I cannot stand Bartholomew Fenwick.
+  bartholomew:
+    adrian:
+      affinity: 3
+      note: I would trust Adrian Wick with anything.
+    peregrine:
+      affinity: -3
+      note: Peregrine Kingsley struts about as if better than me.
+    tristan:
+      affinity: 2
+      note: Tristan Whitmore is pleasant enough.
+    godric:
+      affinity: -3
+      note: I cannot stand Godric Ravenscroft.
+    alaric:
+      affinity: -3
+      note: Alaric Hawthorne always wants more, and takes what should be mine.
+    melisende:
+      affinity: -1
+      note: I do not care much for Melisende Oakley.
+    sybil:
+      affinity: -3
+      note: I cannot forgive what Sybil Dale once said to me.
+written_by: null
+twin_of: null

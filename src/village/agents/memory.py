@@ -25,7 +25,7 @@ class MemoryStore:
     ) -> tuple[MemoryEntry, bool]:
         """Store a memory, or refresh the identical one. Tells whether it is new.
 
-        `links` are the optional seed_ids and rumor_id.
+        `links` are the optional seed_ids.
         """
         importance = importance or DEFAULT_IMPORTANCE[kind]
         known = self._by_content.get(content)
@@ -63,12 +63,10 @@ class MemoryStore:
         tick: int,
         importance: int,
         seed_ids: Iterable[str] = (),
-        rumor_id: str | None = None,
     ) -> None:
         """It happened again: it is recent now, and may have new causes."""
         entry.tick = tick
         entry.importance = max(entry.importance, importance)
         entry.seed_ids = merge(entry.seed_ids, seed_ids)
-        entry.rumor_id = entry.rumor_id or rumor_id
         self.entries.remove(entry)
         self.entries.append(entry)

@@ -1,4 +1,4 @@
-"""Command line entry point: python -m village.run --scenario ... --backend mock"""
+"""Command line entry point: python -m village.run --event ... --backend mock"""
 
 import argparse
 import asyncio
@@ -19,22 +19,35 @@ from village.recording.run_dir import create_run_dir, load_run_dir
 from village.sim.engine import run_simulation
 
 TASKS = get_args(Task)
+PILOT_DIR = "pilot"
 BACKENDS = get_args(Backend)
 
 
 def build_parser() -> argparse.ArgumentParser:
     """All command line options."""
     parser = argparse.ArgumentParser(description="Run a village simulation.")
-    parser.add_argument("--scenario", type=Path)
+    parser.add_argument("--event", type=Path, help="an event file of config/events/")
     parser.add_argument(
         "--resume",
         type=Path,
         metavar="RUN_DIR",
         help="continue an interrupted run; only the limits may change",
     )
-    parser.add_argument("--village", type=Path, help="override the village file")
-    parser.add_argument("--days", type=int, help="override the scenario length")
-    parser.add_argument("--seed", type=int, help="override the scenario seed")
+    parser.add_argument(
+        "--allow-draft", action="store_true", help="run an event that still has TODOs"
+    )
+    parser.add_argument(
+        "--config-dir",
+        type=Path,
+        help="world, roles and lores; by default the config folder above the event",
+    )
+    parser.add_argument(
+        "--pilot",
+        action="store_true",
+        help="a trial run: written to <runs-dir>/pilot/, never used as training data",
+    )
+    parser.add_argument("--days", type=int, help="override the event length")
+    parser.add_argument("--seed", type=int, help="override the event seed")
     parser.add_argument("--prompt-style", choices=get_args(PromptStyle))
     parser.add_argument(
         "--embeddings", action="store_true", help="retrieve memories by meaning"
@@ -80,6 +93,7 @@ def build_options(args: argparse.Namespace) -> RunOptions:
         extra_body=args.extra_body,
         max_retries=args.max_retries,
         limits=build_limits(args, BudgetLimits()),
+        pilot=args.pilot,
     )
 
 
@@ -96,7 +110,7 @@ def build_limits(args: argparse.Namespace, saved: BudgetLimits) -> BudgetLimits:
 
 
 def apply_overrides(config: ResolvedConfig, args: argparse.Namespace) -> None:
-    """Command line values win over the scenario file."""
+    """Command line values win over the event file."""
     if args.days is not None:
         config.scenario.days = args.days
     if args.seed is not None:
@@ -111,11 +125,12 @@ def start(
     args: argparse.Namespace,
 ) -> tuple[ResolvedConfig, RunOptions, Path, KnownLogs]:
     """Prepare a new run."""
-    config = load_config(args.scenario, args.village)
+    config = load_config(args.event, args.config_dir, allow_draft=args.allow_draft)
     apply_overrides(config, args)
     options = build_options(args)
     build_clients(options)  # complains about missing options before creating a folder
-    run_dir = create_run_dir(args.runs_dir, config, options)
+    runs_dir = args.runs_dir / PILOT_DIR if args.pilot else args.runs_dir
+    run_dir = create_run_dir(runs_dir, config, options)
     return config, options, run_dir, KnownLogs()
 
 
@@ -132,8 +147,8 @@ def main(argv: list[str] | None = None) -> None:
     """Run one simulation and print its summary."""
     parser = build_parser()
     args = parser.parse_args(argv)
-    if (args.scenario is None) == (args.resume is None):
-        parser.error("give either --scenario or --resume")
+    if (args.event is None) == (args.resume is None):
+        parser.error("give either --event or --resume")
     try:
         config, options, run_dir, known = (resume if args.resume else start)(args)
     except (ValueError, FileNotFoundError) as error:

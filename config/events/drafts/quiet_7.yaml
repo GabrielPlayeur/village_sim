@@ -1,0 +1,325 @@
+# Written by scripts/build_village.py --seed 7.
+# Replace every TODO (docs/backstories.md), then: python scripts/build_village.py --check <this file>
+id: quiet_7
+seed: 7
+split: train
+lore: quiet
+days: 5
+brief: 'No situation and no facts: the baseline for emergence. Only the characters drive the story.'
+situation: ''
+facts: []
+characters:
+- id: ivo
+  slot: guard
+  name: Ivo Dale
+  role: guard
+  house: null
+  age: 27
+  sociability: 0.1
+  traits:
+  - absent-minded
+  - cheerful
+  - good listener
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
+- id: rohese
+  slot: farmer
+  name: Rohese Appleby
+  role: farmer
+  house: null
+  age: 43
+  sociability: 0.3
+  traits:
+  - clumsy
+  - hardworking
+  - ambitious
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
+    modern.'
+- id: clemence
+  slot: tavern_keeper
+  name: Clemence Whitmore
+  role: tavern_keeper
+  house: null
+  age: 64
+  sociability: 0.7
+  traits:
+  - deceitful
+  - weather-obsessed
+  - proud
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
+    modern or far away.'
+- id: francis
+  slot: baker
+  name: Francis Northwood
+  role: baker
+  house: null
+  age: 49
+  sociability: 0.3
+  traits:
+  - honest
+  - superstitious
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
+- id: candis
+  slot: apprentice
+  name: Candis Dunstan
+  role: apprentice
+  house: null
+  age: 17
+  sociability: 0.5
+  traits:
+  - cowardly
+  - patient
+  - hardworking
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
+- id: leofric
+  slot: villager_1
+  name: Leofric Pennick
+  role: villager
+  house: house_1
+  age: 70
+  sociability: 0.3
+  traits:
+  - jealous
+  - patient
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: arthur
+  slot: villager_2
+  name: Arthur Mercer
+  role: villager
+  house: house_2
+  age: 32
+  sociability: 0.5
+  traits:
+  - cunning
+  - loyal
+  - sarcastic
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: elspeth
+  slot: villager_3
+  name: Elspeth Stone
+  role: villager
+  house: house_3
+  age: 54
+  sociability: 0.1
+  traits:
+  - daydreamer
+  - absent-minded
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+relationships:
+  ivo:
+    rohese:
+      affinity: 0
+      note: We only know each other by sight.
+    clemence:
+      affinity: 1
+      note: Clemence Whitmore is pleasant enough.
+    francis:
+      affinity: 3
+      note: I would trust Francis Northwood with anything.
+    candis:
+      affinity: 0
+      note: We only know each other by sight.
+    leofric:
+      affinity: 0
+      note: We only know each other by sight.
+    arthur:
+      affinity: -2
+      note: Arthur Mercer rubs me the wrong way.
+    elspeth:
+      affinity: 0
+      note: We only know each other by sight.
+  rohese:
+    ivo:
+      affinity: 0
+      note: We only know each other by sight.
+    clemence:
+      affinity: -1
+      note: Clemence Whitmore will not step aside for me.
+    francis:
+      affinity: 0
+      note: I hardly know Francis Northwood.
+    candis:
+      affinity: 4
+      note: 'TODO (hint: Candis Dunstan never shirks. I respect that.)'
+    leofric:
+      affinity: 5
+      note: 'TODO (hint: Leofric Pennick never scolds me for my blunders.)'
+    arthur:
+      affinity: 0
+      note: I hardly know Arthur Mercer.
+    elspeth:
+      affinity: 0
+      note: I hardly know Elspeth Stone.
+  clemence:
+    ivo:
+      affinity: -2
+      note: I do not care much for Ivo Dale.
+    rohese:
+      affinity: -3
+      note: I cannot stand Rohese Appleby.
+    francis:
+      affinity: -3
+      note: Francis Northwood asks too many plain questions.
+    candis:
+      affinity: -3
+      note: I cannot forgive what Candis Dunstan once said to me.
+    leofric:
+      affinity: -2
+      note: I do not care much for Leofric Pennick.
+    arthur:
+      affinity: -2
+      note: Arthur Mercer mocks me behind a smile.
+    elspeth:
+      affinity: 1
+      note: Elspeth Stone is pleasant enough.
+  francis:
+    ivo:
+      affinity: 2
+      note: I get along with Ivo Dale.
+    rohese:
+      affinity: 0
+      note: I hardly know Rohese Appleby.
+    clemence:
+      affinity: -3
+      note: Clemence Whitmore lies. I can smell it.
+    candis:
+      affinity: 3
+      note: Candis Dunstan has been a true friend to me.
+    leofric:
+      affinity: 0
+      note: I hardly know Leofric Pennick.
+    arthur:
+      affinity: 0
+      note: I hardly know Arthur Mercer.
+    elspeth:
+      affinity: 0
+      note: I hardly know Elspeth Stone.
+  candis:
+    ivo:
+      affinity: 0
+      note: We only know each other by sight.
+    rohese:
+      affinity: 5
+      note: 'TODO (hint: Rohese Appleby never shirks. I respect that.)'
+    clemence:
+      affinity: -1
+      note: Clemence Whitmore rubs me the wrong way.
+    francis:
+      affinity: -3
+      note: I cannot forgive what Francis Northwood once said to me.
+    leofric:
+      affinity: 0
+      note: I hardly know Leofric Pennick.
+    arthur:
+      affinity: 0
+      note: I hardly know Arthur Mercer.
+    elspeth:
+      affinity: 3
+      note: Elspeth Stone has been a true friend to me.
+  leofric:
+    ivo:
+      affinity: 0
+      note: We only know each other by sight.
+    rohese:
+      affinity: -3
+      note: Rohese Appleby always wants more, and takes what should be mine.
+    clemence:
+      affinity: -3
+      note: Clemence Whitmore struts about as if better than me.
+    francis:
+      affinity: 0
+      note: I hardly know Francis Northwood.
+    candis:
+      affinity: 0
+      note: I hardly know Candis Dunstan.
+    arthur:
+      affinity: -1
+      note: Arthur Mercer rubs me the wrong way.
+    elspeth:
+      affinity: 0
+      note: I hardly know Elspeth Stone.
+  arthur:
+    ivo:
+      affinity: -3
+      note: I cannot forgive what Ivo Dale once said to me.
+    rohese:
+      affinity: 0
+      note: I hardly know Rohese Appleby.
+    clemence:
+      affinity: -3
+      note: I would never turn my back on Clemence Whitmore.
+    francis:
+      affinity: 0
+      note: I hardly know Francis Northwood.
+    candis:
+      affinity: 0
+      note: I hardly know Candis Dunstan.
+    leofric:
+      affinity: -3
+      note: I cannot forgive what Leofric Pennick once said to me.
+    elspeth:
+      affinity: 0
+      note: I hardly know Elspeth Stone.
+  elspeth:
+    ivo:
+      affinity: 0
+      note: We only know each other by sight.
+    rohese:
+      affinity: 0
+      note: I hardly know Rohese Appleby.
+    clemence:
+      affinity: 2
+      note: Clemence Whitmore is pleasant enough.
+    francis:
+      affinity: 0
+      note: I hardly know Francis Northwood.
+    candis:
+      affinity: -3
+      note: I cannot forgive what Candis Dunstan once said to me.
+    leofric:
+      affinity: 0
+      note: I hardly know Leofric Pennick.
+    arthur:
+      affinity: 0
+      note: I hardly know Arthur Mercer.
+written_by: null
+twin_of: null

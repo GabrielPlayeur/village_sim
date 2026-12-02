@@ -10,7 +10,7 @@ import sys
 import time
 
 import pytest
-from conftest import CONFIG, SMOKE, TEST_VILLAGE, mock_options
+from conftest import CONFIG, TEST_EVENT, mock_options
 from pydantic import ValidationError
 
 from village.config import load_config
@@ -58,7 +58,7 @@ def _run(run_dir, client, known=None, budget=None):
 @pytest.fixture
 def new_dir(tmp_path):
     def create():
-        config = load_config(SMOKE, TEST_VILLAGE)
+        config = load_config(TEST_EVENT)
         return create_run_dir(tmp_path, config, mock_options())
 
     return create
@@ -272,7 +272,7 @@ def test_the_budget_stops_the_run_and_survives_resuming(new_dir, complete):
 
 
 def test_command_line_budget_and_resume(tmp_path, capsys):
-    command = ["--scenario", str(SMOKE), "--village", str(TEST_VILLAGE)]
+    command = ["--event", str(TEST_EVENT)]
     command += ["--runs-dir", str(tmp_path)]
     with pytest.raises(SystemExit, match="--resume"):
         main([*command, "--max-tokens-total", "50000"])
@@ -287,7 +287,7 @@ def test_command_line_budget_and_resume(tmp_path, capsys):
 
 
 @pytest.mark.parametrize(
-    "arguments", [[], ["--resume", "x", "--scenario", "y"], ["--resume", "nowhere"]]
+    "arguments", [[], ["--resume", "x", "--event", "y"], ["--resume", "nowhere"]]
 )
 def test_command_line_mistakes(arguments):
     with pytest.raises(SystemExit):
@@ -296,7 +296,7 @@ def test_command_line_mistakes(arguments):
 
 def test_keys_are_never_saved(tmp_path, monkeypatch):
     monkeypatch.setenv("VILLAGE_API_KEY", "sk-secret")
-    command = ["--scenario", str(SMOKE), "--days", "1", "--runs-dir", str(tmp_path)]
+    command = ["--event", str(TEST_EVENT), "--days", "1", "--runs-dir", str(tmp_path)]
     main(command)
     (run_dir,) = tmp_path.iterdir()
     for path in run_dir.rglob("*"):
@@ -305,7 +305,7 @@ def test_keys_are_never_saved(tmp_path, monkeypatch):
 
 def test_a_killed_process_can_be_resumed(tmp_path):
     """The real thing: SIGKILL, then another process with another hash seed."""
-    scenario = CONFIG / "scenarios" / "rumor.yaml"
+    event = CONFIG / "events" / "rumor.yaml"
 
     def start(root, *arguments, hash_seed):
         return subprocess.Popen(
@@ -315,7 +315,7 @@ def test_a_killed_process_can_be_resumed(tmp_path):
             cwd=root,
         )
 
-    arguments = ["--scenario", str(scenario), "--runs-dir", "runs"]
+    arguments = ["--event", str(event), "--runs-dir", "runs"]
     whole, killed = tmp_path / "whole", tmp_path / "killed"
     whole.mkdir(), killed.mkdir()
     assert start(whole, *arguments, hash_seed=1).wait() == 0

@@ -8,7 +8,7 @@ flowchart LR
     subgraph village["src/village/"]
         itv["interview.py, interviews/<br/>questions, session, report"]:::code
         sim["sim/<br/>engine, simulation<br/>triggers, deciding<br/>activities, conversation<br/>speech, perception<br/>situation, night, reflecting"]:::code
-        agents["agents/<br/>controller, contexts<br/>memory, retrieval<br/>embedding, reflection<br/>rumors, provenance"]:::code
+        agents["agents/<br/>controller, contexts<br/>memory, retrieval<br/>embedding, reflection<br/>provenance"]:::code
         prompts["agents/prompts/<br/>decide, speak, reflect<br/>interview, sections"]:::code
         world["world/<br/>state, clock<br/>graph, actions"]:::code
         llm["llm/<br/>caller, client, build<br/>openai_compat, mock<br/>parsing, budget"]:::llm
@@ -42,6 +42,6 @@ flowchart LR
 
 Arrows mean "imports". Almost every package also imports `models/`; only two of those arrows are drawn.
 `sim/` is the tick loop, `agents/` is what one NPC knows and how it thinks, `world/` is the physical village, `llm/` talks to models, `interviews/` questions the NPCs of a finished run, `recording/` writes and reads the logs.
-`world/` and `agents/` import each other: `world/state.py` holds each NPC's `MemoryStore` and the `RumorBook`. `errors.py` is left out.
+`world/` and `agents/` import each other: `world/state.py` holds each NPC's `MemoryStore`. `errors.py` is left out.
 
 Sources: all import statements under `src/village/`, checked against the pydeps graph `export/imports.svg`

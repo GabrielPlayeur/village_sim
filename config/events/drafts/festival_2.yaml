@@ -1,0 +1,326 @@
+# Written by scripts/build_village.py --seed 2.
+# Replace every TODO (docs/backstories.md), then: python scripts/build_village.py --check <this file>
+id: festival_2
+seed: 2
+split: train
+lore: festival
+days: 5
+brief: ''
+situation: 'The village festival begins on the evening of day 3: stalls go up, ale already flows, and
+  minstrels tune their lutes.'
+facts: []
+characters:
+- id: eustace
+  slot: guard
+  name: Eustace Hayward
+  role: guard
+  house: null
+  age: 35
+  sociability: 0.7
+  traits:
+  - good listener
+  - playful
+  - perfectionist
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
+- id: ermengarde
+  slot: farmer
+  name: Ermengarde Whitmore
+  role: farmer
+  house: null
+  age: 42
+  sociability: 0.5
+  traits:
+  - grumpy
+  - absent-minded
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
+    modern.'
+- id: hamon
+  slot: tavern_keeper
+  name: Hamon Fairchild
+  role: tavern_keeper
+  house: null
+  age: 57
+  sociability: 0.3
+  traits:
+  - curious
+  - daydreamer
+  - generous
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
+    modern or far away.'
+- id: berenice
+  slot: baker
+  name: Berenice Ravenscroft
+  role: baker
+  house: null
+  age: 49
+  sociability: 0.3
+  traits:
+  - hot-tempered
+  - pious
+  - curious
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
+- id: gosha
+  slot: apprentice
+  name: Gosha Blackwood
+  role: apprentice
+  house: null
+  age: 19
+  sociability: 0.5
+  traits:
+  - curious
+  - sarcastic
+  - gossipy
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
+- id: hawise
+  slot: villager_1
+  name: Hawise Pennick
+  role: villager
+  house: house_1
+  age: 63
+  sociability: 0.3
+  traits:
+  - sarcastic
+  - honest
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: aveline
+  slot: villager_2
+  name: Aveline Stone
+  role: villager
+  house: house_2
+  age: 18
+  sociability: 0.7
+  traits:
+  - generous
+  - lazy on duty
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: sybil
+  slot: villager_3
+  name: Sybil Holt
+  role: villager
+  house: house_3
+  age: 71
+  sociability: 0.5
+  traits:
+  - ambitious
+  - superstitious
+  - clumsy
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+relationships:
+  eustace:
+    ermengarde:
+      affinity: -3
+      note: I cannot stand Ermengarde Whitmore.
+    hamon:
+      affinity: 2
+      note: Hamon Fairchild is always up for some mischief.
+    berenice:
+      affinity: 3
+      note: Berenice Ravenscroft is always up for some mischief.
+    gosha:
+      affinity: 3
+      note: Gosha Blackwood is always up for some mischief.
+    hawise:
+      affinity: 0
+      note: We only know each other by sight.
+    aveline:
+      affinity: -2
+      note: I do not care much for Aveline Stone.
+    sybil:
+      affinity: -4
+      note: 'TODO (hint: Sybil Holt ruins everything they touch.)'
+  ermengarde:
+    eustace:
+      affinity: -2
+      note: Eustace Hayward never stops fooling around.
+    hamon:
+      affinity: 3
+      note: I would trust Hamon Fairchild with anything.
+    berenice:
+      affinity: -1
+      note: Berenice Ravenscroft rubs me the wrong way.
+    gosha:
+      affinity: -3
+      note: I cannot forgive what Gosha Blackwood once said to me.
+    hawise:
+      affinity: 0
+      note: I hardly know Hawise Pennick.
+    aveline:
+      affinity: 0
+      note: I hardly know Aveline Stone.
+    sybil:
+      affinity: -3
+      note: I cannot stand Sybil Holt.
+  hamon:
+    eustace:
+      affinity: -1
+      note: I do not care much for Eustace Hayward.
+    ermengarde:
+      affinity: 1
+      note: I get along with Ermengarde Whitmore.
+    berenice:
+      affinity: 2
+      note: Berenice Ravenscroft is pleasant enough.
+    gosha:
+      affinity: 4
+      note: 'TODO (hint: Gosha Blackwood always has something new to tell.)'
+    hawise:
+      affinity: 3
+      note: Hawise Pennick has been a true friend to me.
+    aveline:
+      affinity: -2
+      note: Aveline Stone rubs me the wrong way.
+    sybil:
+      affinity: 2
+      note: I get along with Sybil Holt.
+  berenice:
+    eustace:
+      affinity: 1
+      note: Eustace Hayward is pleasant enough.
+    ermengarde:
+      affinity: -3
+      note: I cannot stand Ermengarde Whitmore.
+    hamon:
+      affinity: -1
+      note: I do not care much for Hamon Fairchild.
+    gosha:
+      affinity: 3
+      note: Gosha Blackwood always has something new to tell.
+    hawise:
+      affinity: 1
+      note: Hawise Pennick is pleasant enough.
+    aveline:
+      affinity: -2
+      note: Aveline Stone rubs me the wrong way.
+    sybil:
+      affinity: 1
+      note: Sybil Holt is pleasant enough.
+  gosha:
+    eustace:
+      affinity: 3
+      note: Eustace Hayward always has time for my news.
+    ermengarde:
+      affinity: -2
+      note: Ermengarde Whitmore rubs me the wrong way.
+    hamon:
+      affinity: 2
+      note: Hamon Fairchild listens to everything I say.
+    berenice:
+      affinity: 3
+      note: Berenice Ravenscroft listens to everything I say.
+    hawise:
+      affinity: 0
+      note: I hardly know Hawise Pennick.
+    aveline:
+      affinity: 3
+      note: Aveline Stone has been a true friend to me.
+    sybil:
+      affinity: 0
+      note: I hardly know Sybil Holt.
+  hawise:
+    eustace:
+      affinity: 0
+      note: We only know each other by sight.
+    ermengarde:
+      affinity: 0
+      note: I hardly know Ermengarde Whitmore.
+    hamon:
+      affinity: 1
+      note: Hamon Fairchild is pleasant enough.
+    berenice:
+      affinity: 3
+      note: Berenice Ravenscroft has been a true friend to me.
+    gosha:
+      affinity: 0
+      note: I hardly know Gosha Blackwood.
+    aveline:
+      affinity: 0
+      note: I hardly know Aveline Stone.
+    sybil:
+      affinity: 3
+      note: I would trust Sybil Holt with anything.
+  aveline:
+    eustace:
+      affinity: -3
+      note: I cannot forgive what Eustace Hayward once said to me.
+    ermengarde:
+      affinity: 0
+      note: I hardly know Ermengarde Whitmore.
+    hamon:
+      affinity: -3
+      note: I cannot forgive what Hamon Fairchild once said to me.
+    berenice:
+      affinity: -3
+      note: I cannot stand Berenice Ravenscroft.
+    gosha:
+      affinity: 2
+      note: Gosha Blackwood is pleasant enough.
+    hawise:
+      affinity: 0
+      note: I hardly know Hawise Pennick.
+    sybil:
+      affinity: 3
+      note: I would trust Sybil Holt with anything.
+  sybil:
+    eustace:
+      affinity: -2
+      note: I do not care much for Eustace Hayward.
+    ermengarde:
+      affinity: -2
+      note: I do not care much for Ermengarde Whitmore.
+    hamon:
+      affinity: 3
+      note: Hamon Fairchild is open-handed, which may prove useful.
+    berenice:
+      affinity: 3
+      note: Berenice Ravenscroft keeps the bad luck away.
+    gosha:
+      affinity: 0
+      note: I hardly know Gosha Blackwood.
+    hawise:
+      affinity: 4
+      note: 'TODO (hint: Hawise Pennick has been a true friend to me.)'
+    aveline:
+      affinity: 2
+      note: Aveline Stone is open-handed, which may prove useful.
+written_by: null
+twin_of: null

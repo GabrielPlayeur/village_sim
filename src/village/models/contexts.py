@@ -36,14 +36,6 @@ class PersonView(Named):
     note: str
 
 
-class RumorView(BaseModel):
-    """A rumor in the version the speaker knows. The seed is not shown in prompts."""
-
-    id: str
-    text: str
-    seed_id: str
-
-
 class Line(BaseModel):
     """One line of a conversation."""
 
@@ -92,7 +84,6 @@ class SpeakContext(BaseModel):
     topic: str | None  # what the initiator came for, on their first line only
     memories: list[MemoryEntry]
     intentions: list[Intention]
-    rumors: list[RumorView]
 
 
 class ReflectContext(BaseModel):

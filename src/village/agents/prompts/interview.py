@@ -4,8 +4,9 @@ from village.agents.prompts.sections import (
     card_section,
     clock_line,
     intentions_section,
-    person_line,
+    opinions_section,
     situation_section,
+    system_prompt,
 )
 from village.models.content import PromptStyle
 from village.models.contexts import InterviewContext
@@ -31,22 +32,19 @@ Answer with JSON only:
 
 def render_interview(context: InterviewContext, style: PromptStyle) -> tuple[str, str]:
     """System and user text of an interview call."""
-    system = "\n\n".join(
-        [
-            card_section(context.card, context.role, style),
-            *situation_section(context.situation),
-            _RULES_FULL if style == "full" else _RULES_SHORT,
-            _FORMAT,
-        ]
+    system = system_prompt(
+        _RULES_FULL if style == "full" else _RULES_SHORT,
+        _FORMAT,
+        situation_section(context.situation),
+        card_section(context.card, context.role, style),
     )
-    people = [f"- {person_line(person)}" for person in context.people]
     user = "\n\n".join(
         [
-            clock_line(context.clock),
-            "\n".join(["What you think of the others:", *people]),
-            _memories(context),
+            *opinions_section("What you think of the others:", context.people),
             intentions_section(context.intentions),
             *_plan(context),
+            _memories(context),
+            clock_line(context.clock),
             f"The question: {context.question}",
         ]
     )

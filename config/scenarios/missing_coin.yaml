@@ -1,8 +1,0 @@
-name: missing_coin
-description: Held out for testing. Money is missing, and someone saw a villager with coins.
-seed: 1
-days: 5
-situation: "The box with the village's common coin was found empty at the tavern the evening before day 1."
-facts:
-  - text: "{villager_2} was seen counting silver coins before dawn on day 1."
-    known_by: [farmer]

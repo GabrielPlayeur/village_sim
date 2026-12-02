@@ -22,7 +22,6 @@ EventType = Literal[
     "conversation_ended",
     "memory_added",
     "memory_refreshed",
-    "rumor_learned",
     "fact_given",
     "reflect",
     "sleep_started",
@@ -66,8 +65,10 @@ class CallRecord(BaseModel):
     retry_count: int
     failed_outputs: list[str]
     latency_s: float
-    prompt_tokens: int | None  # all attempts together, like the next one
+    prompt_tokens: int | None  # all attempts together, like the next ones
+    cached_tokens: int | None = None  # part of prompt_tokens read from the cache
     completion_tokens: int | None
+    thinking: bool = False  # some attempt reasoned before answering: should never be
     model: str  # as requested
     served_model: str | None  # as reported by the backend
     temperature: float

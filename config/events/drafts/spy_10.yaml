@@ -1,0 +1,325 @@
+# Written by scripts/build_village.py --seed 10.
+# Replace every TODO (docs/backstories.md), then: python scripts/build_village.py --check <this file>
+id: spy_10
+seed: 10
+split: train
+lore: spy
+days: 5
+brief: Nobody is named as the spy. Theobald Cobb is the spy, and that is their secret; the others have
+  small secrets that could make them look guilty.
+situation: Word came from the lord's castle that a spy paid by a rival lord is hiding among the villagers.
+facts: []
+characters:
+- id: mabel
+  slot: guard
+  name: Mabel Thornfield
+  role: guard
+  house: null
+  age: 28
+  sociability: 0.7
+  traits:
+  - kind
+  - tight-fisted
+  - cowardly
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
+- id: melisende
+  slot: farmer
+  name: Melisende Hayward
+  role: farmer
+  house: null
+  age: 28
+  sociability: 0.5
+  traits:
+  - deceitful
+  - cautious
+  speech_style: Uses old-fashioned oaths.
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
+    modern.'
+- id: conrad
+  slot: tavern_keeper
+  name: Conrad Montgomery
+  role: tavern_keeper
+  house: null
+  age: 56
+  sociability: 0.3
+  traits:
+  - kind
+  - absent-minded
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
+    modern or far away.'
+- id: berenice
+  slot: baker
+  name: Berenice Shaw
+  role: baker
+  house: null
+  age: 41
+  sociability: 0.5
+  traits:
+  - cheerful
+  - cautious
+  - proud
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
+- id: matilda
+  slot: apprentice
+  name: Matilda Oakley
+  role: apprentice
+  house: null
+  age: 18
+  sociability: 0.5
+  traits:
+  - gossipy
+  - daydreamer
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
+- id: jocelin
+  slot: villager_1
+  name: Jocelin Fairchild
+  role: villager
+  house: house_1
+  age: 31
+  sociability: 0.9
+  traits:
+  - lazy on duty
+  - weather-obsessed
+  - cowardly
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: theobald
+  slot: villager_2
+  name: Theobald Cobb
+  role: villager
+  house: house_2
+  age: 63
+  sociability: 0.3
+  traits:
+  - gossipy
+  - curious
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: cooper
+  slot: villager_3
+  name: Cooper Fenwick
+  role: villager
+  house: house_3
+  age: 20
+  sociability: 0.5
+  traits:
+  - honest
+  - stubborn
+  - grumpy
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+relationships:
+  mabel:
+    melisende:
+      affinity: 3
+      note: Melisende Hayward has been a true friend to me.
+    conrad:
+      affinity: -3
+      note: I cannot stand Conrad Montgomery.
+    berenice:
+      affinity: -3
+      note: I cannot stand Berenice Shaw.
+    matilda:
+      affinity: -3
+      note: I cannot forgive what Matilda Oakley once said to me.
+    jocelin:
+      affinity: 1
+      note: I get along with Jocelin Fairchild.
+    theobald:
+      affinity: 0
+      note: We only know each other by sight.
+    cooper:
+      affinity: 1
+      note: Cooper Fenwick is pleasant enough.
+  melisende:
+    mabel:
+      affinity: 2
+      note: Mabel Thornfield is pleasant enough.
+    conrad:
+      affinity: -3
+      note: I cannot forgive what Conrad Montgomery once said to me.
+    berenice:
+      affinity: 3
+      note: Berenice Shaw thinks before acting. I like that.
+    matilda:
+      affinity: 0
+      note: I hardly know Matilda Oakley.
+    jocelin:
+      affinity: -2
+      note: I do not care much for Jocelin Fairchild.
+    theobald:
+      affinity: -4
+      note: 'TODO (hint: Theobald Cobb looks too closely at what I do.)'
+    cooper:
+      affinity: -1
+      note: Cooper Fenwick asks too many plain questions.
+  conrad:
+    mabel:
+      affinity: -3
+      note: I cannot forgive what Mabel Thornfield once said to me.
+    melisende:
+      affinity: -2
+      note: I do not care much for Melisende Hayward.
+    berenice:
+      affinity: 2
+      note: Berenice Shaw is pleasant enough.
+    matilda:
+      affinity: -2
+      note: Matilda Oakley rubs me the wrong way.
+    jocelin:
+      affinity: 3
+      note: Jocelin Fairchild has been a true friend to me.
+    theobald:
+      affinity: 1
+      note: Theobald Cobb is pleasant enough.
+    cooper:
+      affinity: -1
+      note: Cooper Fenwick rubs me the wrong way.
+  berenice:
+    mabel:
+      affinity: -2
+      note: I do not care much for Mabel Thornfield.
+    melisende:
+      affinity: -3
+      note: I cannot stand Melisende Hayward.
+    conrad:
+      affinity: 1
+      note: Conrad Montgomery is pleasant enough.
+    matilda:
+      affinity: -3
+      note: Matilda Oakley talks about me behind my back.
+    jocelin:
+      affinity: 0
+      note: I hardly know Jocelin Fairchild.
+    theobald:
+      affinity: -4
+      note: 'TODO (hint: Theobald Cobb talks about me behind my back.)'
+    cooper:
+      affinity: -1
+      note: Cooper Fenwick frowns at every joke I make.
+  matilda:
+    mabel:
+      affinity: -1
+      note: Mabel Thornfield rubs me the wrong way.
+    melisende:
+      affinity: 0
+      note: I hardly know Melisende Hayward.
+    conrad:
+      affinity: -3
+      note: I cannot stand Conrad Montgomery.
+    berenice:
+      affinity: -3
+      note: I cannot stand Berenice Shaw.
+    jocelin:
+      affinity: 2
+      note: Jocelin Fairchild is pleasant enough.
+    theobald:
+      affinity: 1
+      note: Theobald Cobb listens to everything I say.
+    cooper:
+      affinity: 3
+      note: I would trust Cooper Fenwick with anything.
+  jocelin:
+    mabel:
+      affinity: 3
+      note: I would trust Mabel Thornfield with anything.
+    melisende:
+      affinity: -3
+      note: I cannot forgive what Melisende Hayward once said to me.
+    conrad:
+      affinity: 3
+      note: Conrad Montgomery has been a true friend to me.
+    berenice:
+      affinity: 0
+      note: I hardly know Berenice Shaw.
+    matilda:
+      affinity: 3
+      note: Matilda Oakley has been a true friend to me.
+    theobald:
+      affinity: 0
+      note: I hardly know Theobald Cobb.
+    cooper:
+      affinity: 3
+      note: I would trust Cooper Fenwick with anything.
+  theobald:
+    mabel:
+      affinity: 0
+      note: We only know each other by sight.
+    melisende:
+      affinity: -1
+      note: Melisende Hayward is hiding something, and I will find it.
+    conrad:
+      affinity: 1
+      note: I get along with Conrad Montgomery.
+    berenice:
+      affinity: 3
+      note: I would trust Berenice Shaw with anything.
+    matilda:
+      affinity: 3
+      note: Matilda Oakley always has something new to tell.
+    jocelin:
+      affinity: 0
+      note: I hardly know Jocelin Fairchild.
+    cooper:
+      affinity: 0
+      note: I hardly know Cooper Fenwick.
+  cooper:
+    mabel:
+      affinity: 3
+      note: Mabel Thornfield has been a true friend to me.
+    melisende:
+      affinity: -5
+      note: 'TODO (hint: Melisende Hayward lies. I can smell it.)'
+    conrad:
+      affinity: 2
+      note: Conrad Montgomery is pleasant enough.
+    berenice:
+      affinity: -3
+      note: Berenice Shaw is far too cheerful for my taste.
+    matilda:
+      affinity: 2
+      note: I get along with Matilda Oakley.
+    jocelin:
+      affinity: 1
+      note: I get along with Jocelin Fairchild.
+    theobald:
+      affinity: 0
+      note: I hardly know Theobald Cobb.
+written_by: null
+twin_of: null

@@ -1,0 +1,327 @@
+# Written by scripts/build_village.py --seed 3.
+# Replace every TODO (docs/backstories.md), then: python scripts/build_village.py --check <this file>
+id: party_3
+seed: 3
+split: train
+lore: party
+days: 5
+brief: ''
+situation: The harvest is over, and people have time again.
+facts:
+- text: There will be a birthday party for Elspeth Underwood at the tavern on the evening of day 3.
+  known_by:
+  - maud
+characters:
+- id: remy
+  slot: guard
+  name: Remy Ravenscroft
+  role: guard
+  house: null
+  age: 27
+  sociability: 0.5
+  traits:
+  - cautious
+  - honest
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
+- id: matilda
+  slot: farmer
+  name: Matilda Ashdown
+  role: farmer
+  house: null
+  age: 55
+  sociability: 0.5
+  traits:
+  - proud
+  - generous
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
+    modern.'
+- id: maud
+  slot: tavern_keeper
+  name: Maud Thatcher
+  role: tavern_keeper
+  house: null
+  age: 45
+  sociability: 0.7
+  traits:
+  - cunning
+  - vigilant
+  - cautious
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
+    modern or far away.'
+- id: ivo
+  slot: baker
+  name: Ivo Brookes
+  role: baker
+  house: null
+  age: 46
+  sociability: 0.3
+  traits:
+  - superstitious
+  - vigilant
+  - weather-obsessed
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
+- id: alys
+  slot: apprentice
+  name: Alys Holt
+  role: apprentice
+  house: null
+  age: 16
+  sociability: 0.5
+  traits:
+  - stubborn
+  - perfectionist
+  speech_style: Mumbles.
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
+- id: elspeth
+  slot: villager_1
+  name: Elspeth Underwood
+  role: villager
+  house: house_1
+  age: 72
+  sociability: 0.5
+  traits:
+  - tight-fisted
+  - curious
+  - jealous
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: hamon
+  slot: villager_2
+  name: Hamon Wade
+  role: villager
+  house: house_2
+  age: 34
+  sociability: 0.7
+  traits:
+  - kind
+  - suspicious
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: turstan
+  slot: villager_3
+  name: Turstan Stone
+  role: villager
+  house: house_3
+  age: 61
+  sociability: 0.5
+  traits:
+  - cowardly
+  - pious
+  - lazy on duty
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+relationships:
+  remy:
+    matilda:
+      affinity: 0
+      note: We only know each other by sight.
+    maud:
+      affinity: 3
+      note: Maud Thatcher thinks before acting. I like that.
+    ivo:
+      affinity: -3
+      note: I cannot stand Ivo Brookes.
+    alys:
+      affinity: 0
+      note: We only know each other by sight.
+    elspeth:
+      affinity: 3
+      note: Elspeth Underwood has been a true friend to me.
+    hamon:
+      affinity: 0
+      note: We only know each other by sight.
+    turstan:
+      affinity: 0
+      note: We only know each other by sight.
+  matilda:
+    remy:
+      affinity: 0
+      note: We only know each other by sight.
+    maud:
+      affinity: -1
+      note: I do not care much for Maud Thatcher.
+    ivo:
+      affinity: 0
+      note: I hardly know Ivo Brookes.
+    alys:
+      affinity: 2
+      note: Alys Holt is pleasant enough.
+    elspeth:
+      affinity: -4
+      note: 'TODO (hint: I cannot stand Elspeth Underwood.)'
+    hamon:
+      affinity: 3
+      note: Hamon Wade gives without counting. We understand each other.
+    turstan:
+      affinity: -3
+      note: I cannot forgive what Turstan Stone once said to me.
+  maud:
+    remy:
+      affinity: 5
+      note: 'TODO (hint: Remy Ravenscroft is straight with people, so I can relax.)'
+    matilda:
+      affinity: -1
+      note: I do not care much for Matilda Ashdown.
+    ivo:
+      affinity: -3
+      note: Ivo Brookes sees too much for my liking.
+    alys:
+      affinity: -1
+      note: Alys Holt rubs me the wrong way.
+    elspeth:
+      affinity: 2
+      note: Elspeth Underwood is pleasant enough.
+    hamon:
+      affinity: -2
+      note: Hamon Wade rubs me the wrong way.
+    turstan:
+      affinity: -3
+      note: Turstan Stone sleeps while others keep watch.
+  ivo:
+    remy:
+      affinity: -3
+      note: I cannot forgive what Remy Ravenscroft once said to me.
+    matilda:
+      affinity: 0
+      note: I hardly know Matilda Ashdown.
+    maud:
+      affinity: -2
+      note: Maud Thatcher rubs me the wrong way.
+    alys:
+      affinity: 3
+      note: I would trust Alys Holt with anything.
+    elspeth:
+      affinity: 0
+      note: I hardly know Elspeth Underwood.
+    hamon:
+      affinity: -1
+      note: Hamon Wade rubs me the wrong way.
+    turstan:
+      affinity: 0
+      note: I hardly know Turstan Stone.
+  alys:
+    remy:
+      affinity: 0
+      note: We only know each other by sight.
+    matilda:
+      affinity: 3
+      note: Matilda Ashdown has been a true friend to me.
+    maud:
+      affinity: 1
+      note: Maud Thatcher is pleasant enough.
+    ivo:
+      affinity: -3
+      note: I cannot forgive what Ivo Brookes once said to me.
+    elspeth:
+      affinity: 1
+      note: Elspeth Underwood is pleasant enough.
+    hamon:
+      affinity: 0
+      note: I hardly know Hamon Wade.
+    turstan:
+      affinity: -3
+      note: I cannot stand Turstan Stone.
+  elspeth:
+    remy:
+      affinity: 2
+      note: Remy Ravenscroft is pleasant enough.
+    matilda:
+      affinity: -4
+      note: 'TODO (hint: Matilda Ashdown struts about as if better than me.)'
+    maud:
+      affinity: 2
+      note: Maud Thatcher is pleasant enough.
+    ivo:
+      affinity: 0
+      note: I hardly know Ivo Brookes.
+    alys:
+      affinity: 3
+      note: I would trust Alys Holt with anything.
+    hamon:
+      affinity: -1
+      note: I do not care much for Hamon Wade.
+    turstan:
+      affinity: -4
+      note: 'TODO (hint: I cannot stand Turstan Stone.)'
+  hamon:
+    remy:
+      affinity: 0
+      note: We only know each other by sight.
+    matilda:
+      affinity: 1
+      note: I get along with Matilda Ashdown.
+    maud:
+      affinity: -3
+      note: Maud Thatcher is always plotting something.
+    ivo:
+      affinity: -3
+      note: I cannot forgive what Ivo Brookes once said to me.
+    alys:
+      affinity: 0
+      note: I hardly know Alys Holt.
+    elspeth:
+      affinity: -3
+      note: I cannot forgive what Elspeth Underwood once said to me.
+    turstan:
+      affinity: 3
+      note: I would trust Turstan Stone with anything.
+  turstan:
+    remy:
+      affinity: 0
+      note: We only know each other by sight.
+    matilda:
+      affinity: -1
+      note: Matilda Ashdown rubs me the wrong way.
+    maud:
+      affinity: -3
+      note: I cannot stand Maud Thatcher.
+    ivo:
+      affinity: 0
+      note: I hardly know Ivo Brookes.
+    alys:
+      affinity: -2
+      note: I do not care much for Alys Holt.
+    elspeth:
+      affinity: -3
+      note: I cannot stand Elspeth Underwood.
+    hamon:
+      affinity: 3
+      note: Hamon Wade lives as one should.
+written_by: null
+twin_of: null

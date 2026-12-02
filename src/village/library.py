@@ -1,5 +1,6 @@
-"""Loads the content that all villages share: roles, traits and characters."""
+"""Loads the content that all events share: world, roles, traits, rules and lores."""
 
+import string
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -7,18 +8,22 @@ from typing import Any
 import yaml
 
 from village.models.content import World
-from village.models.village import Character, Role, Splits
+from village.models.event import GenerationOptions, Lore
+from village.models.rules import RelationshipRules
+from village.models.village import Role, Splits
 
 
 @dataclass
 class Library:
-    """Everything in the config folder except scenarios and villages."""
+    """Everything in the config folder except the events."""
 
     world: World
     roles: list[Role]
     traits: list[str]
-    pool: dict[str, Character]
     splits: Splits
+    rules: RelationshipRules
+    generation: GenerationOptions
+    lores: list[Lore]
 
     @property
     def slots(self) -> dict[str, Role]:
@@ -47,18 +52,18 @@ def unique(label: str, ids: list[str]) -> set[str]:
 
 def load_library(root: Path) -> Library:
     """Load and check the config folder."""
-    pool = [
-        Character.model_validate(read_yaml(path))
-        for path in sorted((root / "characters" / "pool").glob("*.yaml"))
-    ]
-    unique("character", [card.id for card in pool])
-    unique("character name", [card.name for card in pool])
     library = Library(
         world=World.model_validate(read_yaml(root / "world.yaml")),
         roles=[Role.model_validate(role) for role in read_yaml(root / "roles.yaml")],
         traits=read_yaml(root / "traits.yaml"),
-        pool={card.id: card for card in pool},
         splits=Splits.model_validate(read_yaml(root / "splits.yaml")),
+        rules=RelationshipRules.model_validate(
+            read_yaml(root / "relationship_rules.yaml")
+        ),
+        generation=GenerationOptions.model_validate(
+            read_yaml(root / "generation.yaml")
+        ),
+        lores=[Lore.model_validate(lore) for lore in read_yaml(root / "lores.yaml")],
     )
     check_library(library)
     return library
@@ -74,7 +79,49 @@ def check_library(library: Library) -> None:
             require(f"workplace of {role.id}", [role.workplace], locations)
         elif role.sleeps_at == "workplace":
             raise ValueError(f"role {role.id} sleeps at a workplace but has none")
-    for card in library.pool.values():
-        require(f"role of {card.id}", [card.role], roles)
-        require(f"traits of {card.id}", card.traits, traits)
-    require("held-out characters", library.splits.held_out_characters, library.pool)
+    rules = library.rules
+    for rule in rules.traits:
+        require("trait rule", [rule.who, rule.toward], traits)
+    for pair in rules.strong_pairs:
+        require("strong pair", pair, roles)
+    require("role rules", [rule.role for rule in rules.roles], roles)
+    _check_generation(library, roles, traits)
+    lores = unique("lore", [lore.id for lore in library.lores])
+    require("held-out lores", library.splits.held_out_lores, lores)
+    for lore in library.lores:
+        _check_lore(lore, set(library.slots))
+
+
+def _check_generation(library: Library, roles: set[str], traits: set[str]) -> None:
+    options = library.generation
+    require("roles of generation.yaml", roles, options.roles)
+    require("roles of generation.yaml", options.roles, roles)
+    for pair in options.incompatible_traits:
+        require("incompatible traits", pair, traits)
+    require("role traits", options.role_traits, traits)
+    for trait, allowed in options.role_traits.items():
+        require(f"roles of trait {trait}", allowed, roles)
+    slots = len(library.slots)
+    houses = sum(loc.is_house for loc in library.world.locations)
+    own_house = sum(r.count for r in library.roles if r.sleeps_at == "own_house")
+    if own_house > houses:
+        raise ValueError(f"{own_house} people need a house but there are {houses}")
+    if len(options.last_names) < slots:
+        raise ValueError(f"generation.yaml needs at least {slots} last names")
+    if len({name.lower() for name in options.first_names}) < slots:
+        raise ValueError(f"generation.yaml needs at least {slots} first names")
+
+
+def _check_lore(lore: Lore, slots: set[str]) -> None:
+    label = f"lore {lore.id}"
+    texts = [lore.situation, lore.brief, *[fact.text for fact in lore.facts]]
+    used = {
+        field
+        for text in texts
+        for _, field, _, _ in string.Formatter().parse(text)
+        if field
+    }
+    require(label, used, slots)
+    require(f"{label} secrets", lore.secrets, slots)
+    for fact in lore.facts:
+        require(f"{label} facts", fact.known_by, slots)

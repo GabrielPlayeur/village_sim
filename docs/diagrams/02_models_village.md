@@ -23,7 +23,6 @@ classDiagram
         tick, world, graph, clock
         situation
         npcs
-        rumors
         at(location)
     }
     class NpcState:::state {

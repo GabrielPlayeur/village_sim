@@ -9,7 +9,7 @@ from village.models.options import RunOptions
 
 
 def create_run_dir(root: Path, config: ResolvedConfig, options: RunOptions) -> Path:
-    """Create runs/<timestamp>_<scenario>_<model>_<seed>/ with all it takes to rerun."""
+    """Create runs/<timestamp>_<event>_<model>_<seed>/ with all it takes to rerun."""
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     scenario = config.scenario
     # Model names may contain slashes ("org/model").

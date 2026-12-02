@@ -1,4 +1,4 @@
-"""Intentions, plans, opinions and rumors, computed only from the events of a run."""
+"""Intentions, plans, opinions and facts, computed only from the events of a run."""
 
 from collections import defaultdict
 from typing import Any
@@ -97,30 +97,51 @@ def affinity_metrics(events: list[Event]) -> dict[str, Any]:
     }
 
 
-def rumor_metrics(events: list[Event]) -> dict[str, Any]:
-    """The spread tree of each rumor, with every version of its text."""
-    rumors = {
-        event.payload["rumor_id"]: {
-            "seed_id": event.payload["seed_id"],
+# How a memory can bring a fact to someone, and how the metrics call it.
+_VIA = {
+    "background": "start",
+    "heard": "told",
+    "whispered": "whispered",
+    "overheard": "overheard",
+}
+
+
+def fact_metrics(events: list[Event]) -> dict[str, Any]:
+    """The spread tree of each starting fact, with the words each NPC first got it in.
+
+    An NPC learns a fact with its first memory that carries the fact's seed and comes
+    from words (or from the start). Seeing an action caused by the fact does not count.
+    """
+    facts = {
+        event.payload["seed_id"]: {
             "original_text": event.payload["text"],
             "reached": 0,
-            "by_via": dict.fromkeys(("start", "told", "whispered", "overheard"), 0),
+            "by_via": dict.fromkeys(_VIA.values(), 0),
             "spread": [],
         }
         for event in of_type(events, "fact_given")
     }
-    for event in of_type(events, "rumor_learned"):
-        version = event.payload["version"]
-        rumor = rumors[version["rumor_id"]]
-        rumor["reached"] += 1
-        rumor["by_via"][version["via"]] += 1
-        rumor["spread"].append(
-            {
-                "npc": version["holder"],
-                "from": version["learned_from"],
-                "via": version["via"],
-                "tick": version["tick"],
-                "text": version["text"],
-            }
-        )
-    return rumors
+    learned: set[tuple[str, str]] = set()
+    for event in of_type(events, "memory_added"):
+        memory = event.payload["memory"]
+        via = _VIA.get(memory["kind"])
+        if via is None:
+            continue
+        for seed in memory["seed_ids"]:
+            npc = event.actors[0]
+            if seed not in facts or (seed, npc) in learned:
+                continue
+            learned.add((seed, npc))
+            fact = facts[seed]
+            fact["reached"] += 1
+            fact["by_via"][via] += 1
+            fact["spread"].append(
+                {
+                    "npc": npc,
+                    "from": memory["source"],
+                    "via": via,
+                    "tick": event.tick,
+                    "text": memory["content"],
+                }
+            )
+    return facts

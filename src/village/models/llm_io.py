@@ -41,7 +41,7 @@ class SpeakOutput(BaseModel):
     utterance: str
     emotion: Emotion
     whisper: bool
-    mentions_rumor: str | None = None
+    because_memory_ids: list[str] = []  # what the line passes on, if anything
     end_conversation: bool
 
 

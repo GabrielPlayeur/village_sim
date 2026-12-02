@@ -1,0 +1,327 @@
+# Written by scripts/build_village.py --seed 101 --split test.
+# Replace every TODO (docs/backstories.md), then: python scripts/build_village.py --check <this file>
+id: missing_coin_101
+seed: 101
+split: test
+lore: missing_coin
+days: 5
+brief: ''
+situation: The box with the village's common coin was found empty at the tavern the evening before day
+  1.
+facts:
+- text: Sigrid Montgomery was seen counting silver coins before dawn on day 1.
+  known_by:
+  - mabel
+characters:
+- id: beatrice
+  slot: guard
+  name: Beatrice Ashdown
+  role: guard
+  house: null
+  age: 36
+  sociability: 0.5
+  traits:
+  - weather-obsessed
+  - hardworking
+  - clumsy
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
+- id: mabel
+  slot: farmer
+  name: Mabel Appleby
+  role: farmer
+  house: null
+  age: 41
+  sociability: 0.7
+  traits:
+  - jealous
+  - cowardly
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
+    modern.'
+- id: elspeth
+  slot: tavern_keeper
+  name: Elspeth Oakley
+  role: tavern_keeper
+  house: null
+  age: 37
+  sociability: 0.1
+  traits:
+  - proud
+  - daydreamer
+  - ambitious
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
+    modern or far away.'
+- id: theobald
+  slot: baker
+  name: Theobald Brookes
+  role: baker
+  house: null
+  age: 50
+  sociability: 0.5
+  traits:
+  - ambitious
+  - cunning
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
+- id: cecily
+  slot: apprentice
+  name: Cecily Whitmore
+  role: apprentice
+  house: null
+  age: 14
+  sociability: 0.3
+  traits:
+  - cheerful
+  - cautious
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
+- id: fergus
+  slot: villager_1
+  name: Fergus Dale
+  role: villager
+  house: house_1
+  age: 36
+  sociability: 0.9
+  traits:
+  - tight-fisted
+  - honest
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: sigrid
+  slot: villager_2
+  name: Sigrid Montgomery
+  role: villager
+  house: house_2
+  age: 68
+  sociability: 0.5
+  traits:
+  - stubborn
+  - superstitious
+  - deceitful
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: melisende
+  slot: villager_3
+  name: Melisende Lockhart
+  role: villager
+  house: house_3
+  age: 34
+  sociability: 0.3
+  traits:
+  - good listener
+  - vigilant
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+relationships:
+  beatrice:
+    mabel:
+      affinity: 0
+      note: We only know each other by sight.
+    elspeth:
+      affinity: 3
+      note: Elspeth Oakley has been a true friend to me.
+    theobald:
+      affinity: 0
+      note: We only know each other by sight.
+    cecily:
+      affinity: 0
+      note: We only know each other by sight.
+    fergus:
+      affinity: 3
+      note: I would trust Fergus Dale with anything.
+    sigrid:
+      affinity: -3
+      note: I cannot forgive what Sigrid Montgomery once said to me.
+    melisende:
+      affinity: 0
+      note: We only know each other by sight.
+  mabel:
+    beatrice:
+      affinity: 0
+      note: We only know each other by sight.
+    elspeth:
+      affinity: -5
+      note: 'TODO (hint: Elspeth Oakley always wants more, and takes what should be mine.)'
+    theobald:
+      affinity: -5
+      note: 'TODO (hint: Theobald Brookes always wants more, and takes what should be mine.)'
+    cecily:
+      affinity: 0
+      note: I hardly know Cecily Whitmore.
+    fergus:
+      affinity: -3
+      note: I cannot forgive what Fergus Dale once said to me.
+    sigrid:
+      affinity: -3
+      note: I cannot forgive what Sigrid Montgomery once said to me.
+    melisende:
+      affinity: 0
+      note: I hardly know Melisende Lockhart.
+  elspeth:
+    beatrice:
+      affinity: 2
+      note: I get along with Beatrice Ashdown.
+    mabel:
+      affinity: -1
+      note: I do not care much for Mabel Appleby.
+    theobald:
+      affinity: -3
+      note: Theobald Brookes wants what I want. There is room for one.
+    cecily:
+      affinity: 1
+      note: Cecily Whitmore is pleasant enough.
+    fergus:
+      affinity: -1
+      note: Fergus Dale rubs me the wrong way.
+    sigrid:
+      affinity: 2
+      note: I get along with Sigrid Montgomery.
+    melisende:
+      affinity: 1
+      note: Melisende Lockhart is pleasant enough.
+  theobald:
+    beatrice:
+      affinity: 0
+      note: We only know each other by sight.
+    mabel:
+      affinity: -2
+      note: I do not care much for Mabel Appleby.
+    elspeth:
+      affinity: -5
+      note: 'TODO (hint: Elspeth Oakley wants what I want. There is room for one.)'
+    cecily:
+      affinity: -3
+      note: I cannot stand Cecily Whitmore.
+    fergus:
+      affinity: 4
+      note: 'TODO (hint: Fergus Dale has been a true friend to me.)'
+    sigrid:
+      affinity: -1
+      note: I do not care much for Sigrid Montgomery.
+    melisende:
+      affinity: 0
+      note: I hardly know Melisende Lockhart.
+  cecily:
+    beatrice:
+      affinity: 0
+      note: We only know each other by sight.
+    mabel:
+      affinity: 0
+      note: I hardly know Mabel Appleby.
+    elspeth:
+      affinity: 1
+      note: I get along with Elspeth Oakley.
+    theobald:
+      affinity: 3
+      note: I would trust Theobald Brookes with anything.
+    fergus:
+      affinity: 4
+      note: 'TODO (hint: Fergus Dale is straight with people, so I can relax.)'
+    sigrid:
+      affinity: 0
+      note: I hardly know Sigrid Montgomery.
+    melisende:
+      affinity: 1
+      note: Melisende Lockhart is pleasant enough.
+  fergus:
+    beatrice:
+      affinity: 3
+      note: I would trust Beatrice Ashdown with anything.
+    mabel:
+      affinity: -3
+      note: I cannot forgive what Mabel Appleby once said to me.
+    elspeth:
+      affinity: -2
+      note: I do not care much for Elspeth Oakley.
+    theobald:
+      affinity: 2
+      note: I get along with Theobald Brookes.
+    cecily:
+      affinity: -3
+      note: I cannot stand Cecily Whitmore.
+    sigrid:
+      affinity: -5
+      note: 'TODO (hint: Sigrid Montgomery lies. I can smell it.)'
+    melisende:
+      affinity: -3
+      note: I cannot forgive what Melisende Lockhart once said to me.
+  sigrid:
+    beatrice:
+      affinity: -2
+      note: I do not care much for Beatrice Ashdown.
+    mabel:
+      affinity: -2
+      note: I do not care much for Mabel Appleby.
+    elspeth:
+      affinity: 3
+      note: Elspeth Oakley has been a true friend to me.
+    theobald:
+      affinity: -3
+      note: I cannot forgive what Theobald Brookes once said to me.
+    cecily:
+      affinity: 0
+      note: I hardly know Cecily Whitmore.
+    fergus:
+      affinity: -2
+      note: Fergus Dale asks too many plain questions.
+    melisende:
+      affinity: -3
+      note: I cannot stand Melisende Lockhart.
+  melisende:
+    beatrice:
+      affinity: 0
+      note: We only know each other by sight.
+    mabel:
+      affinity: 0
+      note: I hardly know Mabel Appleby.
+    elspeth:
+      affinity: 2
+      note: Elspeth Oakley is pleasant enough.
+    theobald:
+      affinity: 0
+      note: I hardly know Theobald Brookes.
+    cecily:
+      affinity: 3
+      note: Cecily Whitmore has been a true friend to me.
+    fergus:
+      affinity: 3
+      note: I would trust Fergus Dale with anything.
+    sigrid:
+      affinity: -1
+      note: Sigrid Montgomery rubs me the wrong way.
+written_by: null
+twin_of: null

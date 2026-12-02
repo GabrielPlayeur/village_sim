@@ -189,6 +189,20 @@ def test_openai_client_request_and_reply(sim, tmp_path, mode, expected):
     assert sent[0].get("response_format", {}).get("type") == expected
 
 
+def test_openai_client_reads_cached_tokens_and_thinking(sim, tmp_path):
+    """As vLLM answers with --enable-prompt-tokens-details and a reasoning parser."""
+    body = json.loads(json.dumps(COMPLETION))
+    body["usage"]["prompt_tokens_details"] = {"cached_tokens": 8}
+    with _server(200, body) as (url, _):
+        _, record = _decide(sim, tmp_path, OpenAICompatClient("m", url))
+    assert (record.cached_tokens, record.thinking) == (8, False)
+    body["choices"][0]["message"]["reasoning_content"] = "Let me think..."
+    (tmp_path / "2").mkdir()
+    with _server(200, body) as (url, _):
+        _, record = _decide(sim, tmp_path / "2", OpenAICompatClient("m", url))
+    assert record.thinking is True
+
+
 def test_openai_client_turns_failures_into_error_responses(sim, tmp_path):
     with _server(400, ERROR) as (url, sent):
         _, record = _decide(sim, tmp_path, OpenAICompatClient("m", url))
@@ -269,14 +283,23 @@ def test_tokens_of_failed_attempts_count(sim, tmp_path):
     assert (record.prompt_tokens, record.completion_tokens) == (20, 10)
 
 
+def test_cached_tokens_and_thinking_are_logged(sim, tmp_path):
+    first = LLMResponse(text="oops", prompt_tokens=100, cached_tokens=80, thinking=True)
+    second = LLMResponse(text=GOOD, prompt_tokens=100, cached_tokens=None)
+    _, record = _decide(sim, tmp_path, FakeClient(first, second))
+    assert (record.prompt_tokens, record.cached_tokens) == (200, 80)
+    assert record.thinking is True
+
+
 def test_only_the_full_style_lists_legal_actions(sim):
     full = render("decide", _context(sim), "full")[1].content
     short = render("decide", _context(sim), "short")[1].content
-    assert "go_to(location=farm)" in full
-    assert "go_to(" not in short
-    for text in (full, short):
-        assert "the farm (farm)" in text
-        assert "Your workplace" in text
+    assert "- go_to, location: " in full
+    assert "go_to, location" not in short
+    for style in ("full", "short"):
+        system = render("decide", _context(sim), style)[0].content
+        assert "the farm (farm)" in system  # the map, shared by every NPC
+        assert "Your workplace" in system
 
 
 def test_short_style_keeps_present_people_with_opinions(sim):

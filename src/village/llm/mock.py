@@ -82,13 +82,16 @@ def _decide(context: DecideContext, rng: random.Random) -> str:
 
 
 def _speak(context: SpeakContext, rng: random.Random) -> str:
-    rumor = rng.choice([None, *context.rumors])
+    # Sometimes pass on what a fact-bearing memory says, so that facts spread in mock
+    # runs too. The words stay short: retelling whole memories would nest them.
+    seeded = [memory for memory in context.memories if memory.seed_ids]
+    memory = rng.choice([None, None, *seeded])
     line = rng.choice(_LINES).format(partner=context.partner.name)
     return SpeakOutput(
-        utterance=rumor.text if rumor else line,
+        utterance="Have you heard the news?" if memory else line,
         emotion=rng.choice(_EMOTIONS),
         whisper=rng.random() < _WHISPER,
-        mentions_rumor=rumor and rumor.id,
+        because_memory_ids=[memory.id] if memory else [],
         end_conversation=bool(context.transcript) and rng.random() < 0.3,
     ).model_dump_json()
 

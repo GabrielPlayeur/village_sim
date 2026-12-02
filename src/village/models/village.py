@@ -21,7 +21,7 @@ class Role(Content):
 
     @property
     def slots(self) -> list[str]:
-        """Slot ids, which scenarios use to point at people."""
+        """Slot ids, which lores use to point at people."""
         if self.count == 1:
             return [self.id]
         return [f"{self.id}_{n}" for n in range(1, self.count + 1)]
@@ -66,11 +66,10 @@ class Resident(Content):
 
 
 class Village(Content):
-    """A cast with its houses and relationships."""
+    """A cast with its houses and relationships, as read from an event file."""
 
     seed: int
     split: Split
-    notes_model: str | None = None  # None: the notes come from templates
     residents: list[Resident]
     relationships: dict[str, dict[str, Relationship]]  # who -> about whom
 
@@ -78,5 +77,4 @@ class Village(Content):
 class Splits(Content):
     """What is kept aside for testing."""
 
-    held_out_characters: list[str] = []
-    held_out_scenarios: list[str] = []
+    held_out_lores: list[str] = []

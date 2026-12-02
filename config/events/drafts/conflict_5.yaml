@@ -1,0 +1,330 @@
+# Written by scripts/build_village.py --seed 5.
+# Replace every TODO (docs/backstories.md), then: python scripts/build_village.py --check <this file>
+id: conflict_5
+seed: 5
+split: train
+lore: conflict
+days: 5
+brief: ''
+situation: Lettice Hayward's door was smashed in the night before day 1, and nobody saw who did it.
+facts:
+- text: A baker's peel with Remy Shaw's mark was lying in front of Lettice Hayward's smashed door.
+  known_by:
+  - lettice
+  - remy
+characters:
+- id: eustace
+  slot: guard
+  name: Eustace Stone
+  role: guard
+  house: null
+  age: 34
+  sociability: 0.7
+  traits:
+  - hot-tempered
+  - sarcastic
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
+- id: cuthbert
+  slot: farmer
+  name: Cuthbert Lockhart
+  role: farmer
+  house: null
+  age: 60
+  sociability: 0.5
+  traits:
+  - jealous
+  - kind
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
+    modern.'
+- id: agnes
+  slot: tavern_keeper
+  name: Agnes Ashdown
+  role: tavern_keeper
+  house: null
+  age: 40
+  sociability: 0.5
+  traits:
+  - playful
+  - jovial host
+  - generous
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
+    modern or far away.'
+- id: remy
+  slot: baker
+  name: Remy Shaw
+  role: baker
+  house: null
+  age: 35
+  sociability: 0.3
+  traits:
+  - ambitious
+  - grumpy
+  - absent-minded
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
+- id: elspeth
+  slot: apprentice
+  name: Elspeth Dale
+  role: apprentice
+  house: null
+  age: 17
+  sociability: 0.3
+  traits:
+  - authoritarian
+  - clumsy
+  - honorable
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
+- id: lettice
+  slot: villager_1
+  name: Lettice Hayward
+  role: villager
+  house: house_1
+  age: 55
+  sociability: 0.9
+  traits:
+  - lazy on duty
+  - generous
+  - clumsy
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: TODO
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: hippolyte
+  slot: villager_2
+  name: Hippolyte Dunstan
+  role: villager
+  house: house_2
+  age: 65
+  sociability: 0.9
+  traits:
+  - cautious
+  - honorable
+  - cheerful
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+- id: leofric
+  slot: villager_3
+  name: Leofric Marsh
+  role: villager
+  house: house_3
+  age: 21
+  sociability: 0.9
+  traits:
+  - authoritarian
+  - daydreamer
+  - clumsy
+  speech_style: TODO
+  backstory: TODO
+  goals:
+  - TODO
+  secret: null
+  knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
+relationships:
+  eustace:
+    cuthbert:
+      affinity: 3
+      note: Cuthbert Lockhart has been a true friend to me.
+    agnes:
+      affinity: 3
+      note: I would trust Agnes Ashdown with anything.
+    remy:
+      affinity: -3
+      note: I cannot forgive what Remy Shaw once said to me.
+    elspeth:
+      affinity: -3
+      note: I cannot stand Elspeth Dale.
+    lettice:
+      affinity: 0
+      note: We only know each other by sight.
+    hippolyte:
+      affinity: 0
+      note: We only know each other by sight.
+    leofric:
+      affinity: 0
+      note: We only know each other by sight.
+  cuthbert:
+    eustace:
+      affinity: 3
+      note: I would trust Eustace Stone with anything.
+    agnes:
+      affinity: -3
+      note: Everybody praises Agnes Ashdown. I am tired of hearing it.
+    remy:
+      affinity: -3
+      note: Remy Shaw always wants more, and takes what should be mine.
+    elspeth:
+      affinity: -1
+      note: I do not care much for Elspeth Dale.
+    lettice:
+      affinity: 1
+      note: I get along with Lettice Hayward.
+    hippolyte:
+      affinity: -1
+      note: Hippolyte Dunstan rubs me the wrong way.
+    leofric:
+      affinity: -1
+      note: Leofric Marsh rubs me the wrong way.
+  agnes:
+    eustace:
+      affinity: 2
+      note: I get along with Eustace Stone.
+    cuthbert:
+      affinity: 3
+      note: Cuthbert Lockhart gives without counting. We understand each other.
+    remy:
+      affinity: 2
+      note: I get along with Remy Shaw.
+    elspeth:
+      affinity: -3
+      note: I cannot stand Elspeth Dale.
+    lettice:
+      affinity: -2
+      note: Lettice Hayward rubs me the wrong way.
+    hippolyte:
+      affinity: -2
+      note: I do not care much for Hippolyte Dunstan.
+    leofric:
+      affinity: 3
+      note: Leofric Marsh has been a true friend to me.
+  remy:
+    eustace:
+      affinity: -2
+      note: Eustace Stone rubs me the wrong way.
+    cuthbert:
+      affinity: -2
+      note: Cuthbert Lockhart rubs me the wrong way.
+    agnes:
+      affinity: -1
+      note: Agnes Ashdown never stops fooling around.
+    elspeth:
+      affinity: -3
+      note: I cannot stand Elspeth Dale.
+    lettice:
+      affinity: 4
+      note: 'TODO (hint: Lettice Hayward is open-handed, which may prove useful.)'
+    hippolyte:
+      affinity: -2
+      note: Hippolyte Dunstan is far too cheerful for my taste.
+    leofric:
+      affinity: 1
+      note: Leofric Marsh is pleasant enough.
+  elspeth:
+    eustace:
+      affinity: -1
+      note: I do not care much for Eustace Stone.
+    cuthbert:
+      affinity: -3
+      note: I cannot forgive what Cuthbert Lockhart once said to me.
+    agnes:
+      affinity: -1
+      note: I do not care much for Agnes Ashdown.
+    remy:
+      affinity: 3
+      note: I would trust Remy Shaw with anything.
+    lettice:
+      affinity: 2
+      note: Lettice Hayward is pleasant enough.
+    hippolyte:
+      affinity: 2
+      note: Hippolyte Dunstan keeps their word, always.
+    leofric:
+      affinity: 0
+      note: I hardly know Leofric Marsh.
+  lettice:
+    eustace:
+      affinity: 0
+      note: We only know each other by sight.
+    cuthbert:
+      affinity: 3
+      note: Cuthbert Lockhart gives without counting. We understand each other.
+    agnes:
+      affinity: -3
+      note: I cannot stand Agnes Ashdown.
+    remy:
+      affinity: -3
+      note: I cannot forgive what Remy Shaw once said to me.
+    elspeth:
+      affinity: 3
+      note: Elspeth Dale has been a true friend to me.
+    hippolyte:
+      affinity: -3
+      note: I cannot forgive what Hippolyte Dunstan once said to me.
+    leofric:
+      affinity: -2
+      note: I do not care much for Leofric Marsh.
+  hippolyte:
+    eustace:
+      affinity: 0
+      note: We only know each other by sight.
+    cuthbert:
+      affinity: -4
+      note: 'TODO (hint: I cannot stand Cuthbert Lockhart.)'
+    agnes:
+      affinity: -3
+      note: I cannot stand Agnes Ashdown.
+    remy:
+      affinity: -3
+      note: Remy Shaw frowns at every joke I make.
+    elspeth:
+      affinity: 3
+      note: Elspeth Dale keeps their word, always.
+    lettice:
+      affinity: -3
+      note: I cannot stand Lettice Hayward.
+    leofric:
+      affinity: 1
+      note: I get along with Leofric Marsh.
+  leofric:
+    eustace:
+      affinity: 0
+      note: We only know each other by sight.
+    cuthbert:
+      affinity: -3
+      note: I cannot stand Cuthbert Lockhart.
+    agnes:
+      affinity: 3
+      note: I would trust Agnes Ashdown with anything.
+    remy:
+      affinity: 3
+      note: Remy Shaw has been a true friend to me.
+    elspeth:
+      affinity: 0
+      note: I hardly know Elspeth Dale.
+    lettice:
+      affinity: -3
+      note: I cannot forgive what Lettice Hayward once said to me.
+    hippolyte:
+      affinity: 3
+      note: Hippolyte Dunstan has been a true friend to me.
+written_by: null
+twin_of: null
