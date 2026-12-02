@@ -73,13 +73,17 @@ class OpenAICompatClient:
         usage = reply.usage
         message = reply.choices[0].message if reply.choices else None
         text = (message.content or "") if message else ""
+        reasoning = _reasoning_tokens(usage)
         return LLMResponse(
             text=text,
             latency_s=time.perf_counter() - start,
             prompt_tokens=usage.prompt_tokens if usage else None,
             cached_tokens=_cached_tokens(usage),
             completion_tokens=usage.completion_tokens if usage else None,
-            thinking=_has_thinking(message, text),
+            thinking=_has_thinking(message, text) or bool(reasoning),
+            reasoning_tokens=reasoning,
+            cost_usd=_extra(usage, "cost"),
+            provider=_extra(reply, "provider"),
             served_model=reply.model,
         )
 
@@ -112,6 +116,20 @@ def _cached_tokens(usage: Any) -> int | None:
     --enable-prompt-tokens-details."""
     details = getattr(usage, "prompt_tokens_details", None)
     return getattr(details, "cached_tokens", None) if details else None
+
+
+def _reasoning_tokens(usage: Any) -> int | None:
+    details = getattr(usage, "completion_tokens_details", None)
+    return getattr(details, "reasoning_tokens", None) if details else None
+
+
+def _extra(thing: Any, name: str) -> Any:
+    """A field the OpenAI SDK does not know, such as OpenRouter's cost or provider."""
+    if thing is None:
+        return None
+    return getattr(thing, name, None) or (
+        getattr(thing, "model_extra", None) or {}
+    ).get(name)
 
 
 def _has_thinking(message: Any, text: str) -> bool:

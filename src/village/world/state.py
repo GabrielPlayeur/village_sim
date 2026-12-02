@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 from village.agents.memory import MemoryStore
 from village.agents.retrieval import RelevanceFn, keyword_overlap
-from village.models.activity import Activity, Trigger
+from village.models.activity import Activity, DaySoFar, Trigger
 from village.models.content import ResolvedConfig, World
 from village.models.records import Snapshot
 from village.models.social import Intention, Opinion, PlanSlot
@@ -28,6 +28,8 @@ class NpcState:
     plan: list[PlanSlot] = field(default_factory=list)
     last_reflection: int = -1  # tick
     activity: Activity | None = None
+    paused: Activity | None = None  # a task put aside for a conversation, to resume
+    today: DaySoFar = field(default_factory=DaySoFar)  # reset every morning
     pending_triggers: list[Trigger] = field(default_factory=list)
     last_arrival_trigger: int | None = None  # tick, for the cooldown
 
@@ -72,6 +74,8 @@ class WorldState:
     tick: int = 0
     situation: str = ""  # what everybody knows
     relevance: RelevanceFn = keyword_overlap  # how memories are matched to a moment
+    # Who talks with whom this tick: set by the decide step, read by later decisions.
+    talking: dict[str, str] = field(default_factory=dict)
 
     def at(self, location: str, exclude: tuple[str, ...] = ()) -> list[NpcState]:
         """NPCs at a location, in cast order."""

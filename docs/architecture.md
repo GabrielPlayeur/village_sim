@@ -42,7 +42,7 @@ always gives the same file. Once its TODOs are written, it moves to `config/even
    3. Whoever is the object of a strong feeling has at least a mild one in return, of the same sign.
    4. All pairs of the tavern keeper get at least a mild link. The other pairs are neutral (0).
    5. Notes come from the trait rule that explains the link, else from a template.
-4. What only a writer can invent is written `TODO`: backstory, goals, the secret (half of the
+4. What only a writer can invent is written `TODO`: backstory, usual day (`routine`), goals, the secret (half of the
    characters, and those the lore asks for), the speech style without a quirk, and the notes of
    the strongest feelings (|affinity| >= 4, `story_from`), whose template is kept as a hint.
 
@@ -104,6 +104,7 @@ an NPC to decide only for these reasons:
 
 | Trigger | Condition |
 |---|---|
+| `missed` | lost a race earlier in the same tick (see below) |
 | `important_memory` | a memory with importance >= `interrupt_importance` |
 | `plan_slot` | a slot of today's plan starts |
 | `arrival` | someone relevant arrived, and the cooldown is over |
@@ -126,10 +127,19 @@ A call with several triggers is counted once in the metrics, under the first typ
 | `executed` | valid | the action happens |
 | `illegal` | impossible from the start | rest for one tick |
 | `fallback` | the model gave no usable output | rest for one tick |
-| `conflict` | lost a race | keep the current activity, or rest one tick |
-| `interrupted` | drawn into a conversation first | same |
+| `conflict` | lost a race | keep the current activity, or choose again at once |
+| `interrupted` | drawn into a conversation first | keep the current activity, or stay free |
 
 A rest imposed this way is not a choice, so nobody sees it or remembers it.
+
+The engine settles the choices of a tick in a random order, so two NPCs may want the same
+person. A loser that has no activity to go back to is not made to rest: it is asked again in the
+same tick (`attempt: 2` in its `action` event, call id `decide-<tick>-<npc>-2`), with a `missed`
+trigger such as "You wanted to talk to Greta, but Greta is now talking with Tom.". Its prompt
+then shows who is talking with whom ("Now: talking with Tom."), and such people are no longer
+legal targets. There is no third call: if the second choice also loses a race, the NPC stays free
+(`executed: null`) until the next tick; choosing someone shown as busy is `illegal`
+(`target_busy`).
 
 There are four actions: `continue`, `go_to` (one edge), `talk_to` (with a topic) and `do_task`
 (free text of at most 12 words, a kind, 1 to 8 ticks). The engine does not judge whether a task
@@ -140,22 +150,42 @@ makes sense: a judge can do it later from the log.
 A task runs for its duration and changes no relationship by itself. Everybody present when it
 starts, or who arrives while it runs, remembers "<name> is <task> at <place>". The actor
 remembers "I finished <task>", or "I left <task> unfinished" if it drops it. Being talked to does
-not stop a task.
+not stop a task. Starting a conversation does not stop it either: the task is put aside
+(`pause_task`) and goes on after the conversation, with one hour less (`resume_task`); only moving
+away or starting another task abandons it. A paused task does not survive the night.
+
+## Work leaves traces
+
+Nobody is told to work, but a job left undone is seen (`sim/duties.py`). A role may have a
+`neglected` text in `config/roles.yaml`. At the end of each morning and each afternoon, someone
+of such a role who spent no hour on work or craft in that period (talking with someone at one's
+own workplace counts) is noticed by everybody awake at their workplace and at the center:
+"There was no fresh bread at the bakery this morning: Bram did not bake." (an observation of
+importance 5, so material for talk rather than an interruption). Villagers have no such duty.
+`duties: false` in the settings turns it off.
 
 ## Who hears what
 
-| | Normal line | Whisper |
-|---|---|---|
-| listener | "X told me: ..." | "X whispered to me: ..." |
-| everybody else here | "X said to Y: ..." | "X whispered something to Y." (no content) |
-| its words reach | listener and bystanders | listener only |
+Lines are logged as they are said (`utterance`), but memories are written once, when the
+conversation ends (`remember_conversation` in `sim/speech.py`). A memory per line would fill
+everybody's memory with talk, so that talk would be all their prompts show.
+
+| | What they remember |
+|---|---|
+| the one who started it | one memory: 'I went to talk with Y about <topic>. Me: "..." Y: "..."' |
+| the other | one memory: 'X came to talk with me. X: "..." Me: "..."' |
+| everybody else here | only the lines that carried a fact new to them or named them: 'I overheard X and Y: X: "..."'; nothing if there are none |
+| | a whisper is never overheard, only noticed: "X whispered something to Y." |
+
+Whispered lines are marked `(whispering)` in the participants' memory. Its kind is `heard`
+(`whispered` if a whispered line brought them news, `conversation` if the other one said nothing).
 
 There are no rumors as such: what someone hears is a memory like any other. A line carries the
 seeds of the memories its speaker cites (`because_memory_ids` of `speak`, only among those its
 prompt showed) and of the reason the conversation was started for. Seeds follow the same paths as
 the words, and also the noticed whisper: leaving a bystander's memory untagged would make what it
-causes look emergent. Hearing a fact one did not know yet is more important (overheard 6, heard 8,
-whispered 9) than ordinary words.
+causes look emergent. A memory that brings a fact one did not know yet is more important
+(overheard 6, heard 8, whispered 9) than ordinary words; overhearing one's own name, 8.
 
 ## Memory and social life
 
@@ -235,6 +265,13 @@ context into messages with the pure function `render(task, context, style)`. Con
 `calls.jsonl`, so `scripts/rerender.py` can rebuild any prompt in either style. Only the `full`
 style lists the legal actions: a student trained on `short` must learn the rules.
 
+The `decide` prompt also gives facts about the moment, never advice: the exact hour, what each
+person present is doing ("Now: kneading dough."), and the NPC's own day so far ("Your day so far:
+2h of work. You talked with Hilda (the theft at 9:00, the cart at 11:00) and Tom (the cart at
+10:00)."), counted in `NpcState.today` and reset every morning. Seeing that one has already
+talked twice with Hilda about the theft is a fact, not an order to stop. The card
+holds the character's usual day (`routine`), written with the backstory to fit the traits.
+
 Prompts are ordered for **prefix caching** (vLLM and most APIs reuse the computation of an
 identical beginning): first the rules and the answer format (the same for every call of a task),
 then the places and the situation (the same for every NPC of a run), then the NPC's card, its
@@ -291,7 +328,7 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 | `tick_started` | day, time_of_day, positions, activities (at the start of the tick) |
 | `activity_started`, `activity_ended` | activity (type, location, start_tick, duration, task, task_kind, ...), time_of_day |
 | `activity_interrupted` | activity, remaining, triggers, continued |
-| `action` | triggers, was_interrupted, requested, executed, outcome, reason, thought, call_id, intention_id, dropped, seed_ids, exposed_seed_ids |
+| `action` | triggers, was_interrupted, requested, executed (null: stayed free), outcome, reason, thought, call_id, intention_id, attempt, dropped, seed_ids, exposed_seed_ids |
 | `conversation_started` | conversation_id, location, topic, intention_id, seed_ids, exposed_seed_ids |
 | `utterance` | conversation_id, turn, text, emotion, whisper, location, overheard_by, noticed_by, because_memory_ids, seed_ids, dropped, call_id |
 | `conversation_ended` | conversation_id, turns, why (`ended_by_speaker` or `turn_limit`), ended_by |
@@ -299,6 +336,7 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 | `reflect` | call_id, valid, opinion_changes, intentions, plan, dropped |
 | `sleep_started` | location |
 | `fact_given` | seed_id, text (before the first tick; the actors know it) |
+| `duty_neglected` | period, text, noticed_by (at the first tick after the morning or the afternoon) |
 
 ## Metric definitions
 

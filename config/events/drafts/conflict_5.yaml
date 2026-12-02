@@ -25,6 +25,7 @@ characters:
   - sarcastic
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -41,6 +42,7 @@ characters:
   - kind
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -59,6 +61,7 @@ characters:
   - generous
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null
@@ -77,6 +80,7 @@ characters:
   - absent-minded
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -94,6 +98,7 @@ characters:
   - honorable
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -111,6 +116,7 @@ characters:
   - clumsy
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -128,6 +134,7 @@ characters:
   - cheerful
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null
@@ -145,6 +152,7 @@ characters:
   - clumsy
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null

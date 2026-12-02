@@ -49,6 +49,37 @@ def notice_tasks(sim: Simulation, newcomer: NpcState) -> None:
             remember(sim, newcomer, "observation", text, npc.id, seed_ids=seeds)
 
 
+def pause_task(sim: Simulation, npc: NpcState) -> None:
+    """Put a task aside for a conversation: it goes on afterwards.
+
+    The conversation takes the current tick, so one tick less is left. Nobody
+    remembers a pause: the task is not abandoned.
+    """
+    task = npc.activity
+    if task is None or task.type != "task":
+        return
+    left = task.remaining(sim.tick) - 1
+    npc.paused = task.model_copy(update={"duration": left}) if left > 0 else None
+
+
+def resume_task(sim: Simulation, npc: NpcState) -> None:
+    """Go back to the task put aside, unless the night has come."""
+    task, npc.paused = npc.paused, None
+    if task is None or sim.clock.ticks_until_night(sim.tick) == 0:
+        return
+    start_activity(
+        sim,
+        npc,
+        "task",
+        task.duration,
+        task=task.task,
+        task_kind=task.task_kind,
+        intention_id=task.intention_id,
+        seed_ids=task.seed_ids,
+        is_chosen=task.is_chosen,
+    )
+
+
 def abandon_task(sim: Simulation, npc: NpcState) -> None:
     """Remember a task that is dropped before its end."""
     if npc.activity is not None and npc.activity.is_visible:
@@ -65,14 +96,26 @@ def end_activity(sim: Simulation, npc: NpcState) -> None:
 
 
 def finish_due_activities(sim: Simulation) -> None:
-    """End every activity whose time is up."""
+    """End every activity whose time is up. After a conversation, resume the task."""
     for npc in sim.state.npcs.values():
         if npc.activity is not None and npc.activity.remaining(sim.tick) == 0:
             if npc.activity.is_visible:
                 text = f"I finished {npc.activity.label}."
                 seeds = npc.activity.seed_ids
                 remember(sim, npc, "own_action", text, npc.id, seed_ids=seeds)
+            was_talking = npc.activity.type == "talk_to"
             end_activity(sim, npc)
+            if was_talking:
+                resume_task(sim, npc)
+
+
+def count_the_day(sim: Simulation) -> None:
+    """Called at the end of every waking tick: an hour of each task goes into the day."""
+    for npc in sim.state.npcs.values():
+        task = npc.activity
+        if task is not None and task.type == "task" and task.task_kind is not None:
+            hours = npc.today.hours
+            hours[task.task_kind] = hours.get(task.task_kind, 0) + 1
 
 
 def _seen_as(sim: Simulation, npc: NpcState) -> str:

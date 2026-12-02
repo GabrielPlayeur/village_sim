@@ -6,7 +6,7 @@ another style without re-running the simulation.
 
 from pydantic import BaseModel
 
-from village.models.activity import Activity, Trigger
+from village.models.activity import Activity, DaySoFar, Trigger
 from village.models.llm_io import Action
 from village.models.memory import MemoryEntry
 from village.models.social import Intention, PlanSlot
@@ -19,6 +19,7 @@ class ClockView(BaseModel):
     tick: int
     day: int
     time_of_day: str
+    hour: int | None = None  # None in logs written before it existed
 
 
 class Named(BaseModel):
@@ -34,6 +35,7 @@ class PersonView(Named):
     role: str
     affinity: int
     note: str
+    doing: str | None = None  # what they are busy with, for people present
 
 
 class Line(BaseModel):
@@ -66,6 +68,7 @@ class DecideContext(BaseModel):
     intentions: list[Intention]
     plan_slot: PlanSlot | None
     legal_actions: list[Action]
+    today: DaySoFar | None = None  # None in logs written before it existed
 
 
 class SpeakContext(BaseModel):

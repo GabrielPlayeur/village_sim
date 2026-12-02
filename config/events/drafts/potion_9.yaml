@@ -23,6 +23,7 @@ characters:
   - cautious
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -39,6 +40,7 @@ characters:
   - eager to please
   speech_style: Uses old-fashioned oaths.
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -57,6 +59,7 @@ characters:
   - clumsy
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -75,6 +78,7 @@ characters:
   - hot-tempered
   speech_style: Mumbles.
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null
@@ -92,6 +96,7 @@ characters:
   - hot-tempered
   speech_style: Never whispers.
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -109,6 +114,7 @@ characters:
   - honest
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null
@@ -125,6 +131,7 @@ characters:
   - deceitful
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null
@@ -142,6 +149,7 @@ characters:
   - stubborn
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO

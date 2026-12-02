@@ -15,16 +15,31 @@ class Budget:
         self.prompt_tokens = 0
         self.completion_tokens = 0
         self.estimated_calls = 0
+        self.billed_usd = 0.0  # what the backend reported
+        self.billed_calls = 0
+        self._unbilled_prompt = 0  # tokens of the calls without a reported cost
+        self._unbilled_completion = 0
 
     @property
     def cost_usd(self) -> float | None:
-        """Cost so far, or None without prices. Cached-token discounts are ignored."""
+        """Billed cost, plus the price estimate of calls whose cost was not reported.
+
+        None when some calls have no reported cost and there are no prices. The estimate
+        ignores cached-token discounts, so it is on the safe side.
+        """
+        unbilled = self._unbilled_prompt + self._unbilled_completion
+        if not unbilled:
+            return self.billed_usd if self.billed_calls else None
         if self.limits.price_in is None or self.limits.price_out is None:
-            return None
+            return self.billed_usd if self.billed_calls else None
         return (
-            self.prompt_tokens * self.limits.price_in
-            + self.completion_tokens * self.limits.price_out
-        ) / 1_000_000
+            self.billed_usd
+            + (
+                self._unbilled_prompt * self.limits.price_in
+                + self._unbilled_completion * self.limits.price_out
+            )
+            / 1_000_000
+        )
 
     def add(self, record: CallRecord) -> None:
         """Count one call."""
@@ -38,6 +53,12 @@ class Budget:
             completion = answered // CHARS_PER_TOKEN
         self.prompt_tokens += prompt
         self.completion_tokens += completion
+        if record.cost_usd is not None:
+            self.billed_usd += record.cost_usd
+            self.billed_calls += 1
+        else:
+            self._unbilled_prompt += prompt
+            self._unbilled_completion += completion
 
     def check(self) -> None:
         """Raise BudgetReached if a limit is reached. Called before spending more."""
@@ -55,5 +76,6 @@ class Budget:
             "prompt_tokens": self.prompt_tokens,
             "completion_tokens": self.completion_tokens,
             "calls_with_estimated_tokens": self.estimated_calls,
+            "calls_with_billed_cost": self.billed_calls,
             "cost_usd": None if cost is None else round(cost, 4),
         }

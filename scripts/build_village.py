@@ -28,7 +28,7 @@ from village.models.village import Split
 CONFIG = Path(__file__).parent.parent / "config"
 CHARACTER_ORDER = (
     "id", "slot", "name", "role", "house", "age", "sociability", "traits",
-    "speech_style", "backstory", "goals", "secret", "knowledge_limits",
+    "speech_style", "backstory", "routine", "goals", "secret", "knowledge_limits",
 )  # fmt: skip
 
 

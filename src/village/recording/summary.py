@@ -27,7 +27,11 @@ def build_summary(events: list[Event], calls: list[CallRecord]) -> dict[str, Any
         "llm_calls": dict(Counter(call.task for call in calls)),
         "token_usage": usage_metrics(calls),
         "decide_calls": decide_metrics(events),
-        "actions": dict(Counter(a.payload["executed"]["type"] for a in actions)),
+        "actions": dict(
+            Counter(
+                (a.payload["executed"] or {"type": "none"})["type"] for a in actions
+            )
+        ),
         "illegal_actions": _reasons(actions, "illegal"),
         "conflicts": _reasons(actions, "conflict"),
         "interrupted_actions": sum(

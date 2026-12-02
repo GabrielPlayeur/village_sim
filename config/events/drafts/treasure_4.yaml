@@ -23,6 +23,7 @@ characters:
   - loyal
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null
@@ -40,6 +41,7 @@ characters:
   - kind
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null
@@ -57,6 +59,7 @@ characters:
   - loyal
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null
@@ -75,6 +78,7 @@ characters:
   - cowardly
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null
@@ -92,6 +96,7 @@ characters:
   - deceitful
   speech_style: Greets everyone with a joke.
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -109,6 +114,7 @@ characters:
   - clumsy
   speech_style: Always whispers.
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -125,6 +131,7 @@ characters:
   - authoritarian
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null
@@ -141,6 +148,7 @@ characters:
   - jealous
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO

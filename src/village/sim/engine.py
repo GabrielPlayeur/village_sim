@@ -1,8 +1,11 @@
 """The tick loop."""
 
 import json
+import time
+from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 from village.agents.controller import LLMController
 from village.agents.embedding import load_relevance
@@ -11,14 +14,16 @@ from village.errors import RunStopped
 from village.llm.budget import Budget
 from village.llm.caller import LLMCaller
 from village.llm.client import LLMClient
+from village.models.activity import DaySoFar
 from village.models.content import ResolvedConfig
 from village.recording.call_log import CallLog
 from village.recording.event_log import EventLog, write_affinity, write_snapshot
 from village.recording.resume import KnownLogs
 from village.recording.summary import build_summary
-from village.sim.activities import finish_due_activities
+from village.sim.activities import count_the_day, finish_due_activities
 from village.sim.conversation import run_conversations
 from village.sim.deciding import decide_step
+from village.sim.duties import count_duty_hour, notice_neglected_duties
 from village.sim.night import run_night_tick
 from village.sim.simulation import Simulation
 from village.sim.situation import give_facts
@@ -32,10 +37,12 @@ async def run_simulation(
     run_dir: Path,
     budget: Budget | None = None,
     known: KnownLogs | None = None,
+    progress: TextIO | None = None,
 ) -> dict:
     """Run a whole event, write all logs into run_dir and return the summary.
 
-    `known` holds the logs of an interrupted run to resume.
+    `known` holds the logs of an interrupted run to resume. With `progress`, a line is
+    written there after every tick: time, calls, conversations and cost so far.
     """
     settings, seed = config.scenario.settings, config.scenario.seed
     budget, known = budget or Budget(), known or KnownLogs()
@@ -49,8 +56,27 @@ async def run_simulation(
         run_dir=run_dir,
         embedding=embedding,
     )
+    started = time.monotonic()
+
+    def report_tick(tick: int, total: int) -> None:
+        if progress is None:
+            return
+        made = Counter(record.task for record in calls.records)
+        talks = sum(event.type == "conversation_started" for event in events.events)
+        cost = budget.cost_usd
+        spent = "" if cost is None else f" | ${cost:.4f}"
+        clock = sim.state.clock
+        print(
+            f"day {clock.day(tick)} {clock.time_of_day(tick):9s} tick {tick + 1:>3}/{total}"
+            f" | decide {made['decide']:>4} speak {made['speak']:>4} "
+            f"reflect {made['reflect']:>3} | conversations {talks:>3}{spent}"
+            f" | {time.monotonic() - started:6.0f}s",
+            file=progress,
+            flush=True,
+        )
+
     try:
-        await run_ticks(sim)
+        await run_ticks(sim, report_tick)
     except RunStopped as stop:
         why = type(stop).__name__
         events.emit(sim.tick, "run_stopped", [], why=why, detail=str(stop))
@@ -67,7 +93,9 @@ async def run_simulation(
     return summary
 
 
-async def run_ticks(sim: Simulation) -> None:
+async def run_ticks(
+    sim: Simulation, on_tick: Callable[[int, int], None] | None = None
+) -> None:
     """Advance through every tick of the scenario."""
     scenario = sim.config.scenario
     total = scenario.days * scenario.settings.ticks_per_day
@@ -88,19 +116,27 @@ async def run_ticks(sim: Simulation) -> None:
         await run_tick(sim)
         if tick % scenario.settings.snapshot_every == 0 or tick == total - 1:
             write_snapshot(sim.run_dir, sim.state)
+        if on_tick is not None:
+            on_tick(tick, total)
     sim.events.emit(sim.tick, "run_ended", list(sim.state.npcs), ticks=total)
 
 
 async def run_tick(sim: Simulation) -> None:
     """One tick. Consequences of this tick trigger decisions at the next one."""
+    if sim.tick % sim.clock.ticks_per_day == 0:
+        for npc in sim.state.npcs.values():
+            npc.today = DaySoFar()
     finish_due_activities(sim)
     _emit_tick_started(sim)
+    notice_neglected_duties(sim)
     if sim.clock.is_night(sim.tick):
         await run_night_tick(sim)
         return
     triggers = collect(sim)
     meetings = await decide_step(sim, triggers)
     await run_conversations(sim, meetings)
+    count_the_day(sim)
+    count_duty_hour(sim)
 
 
 def _setting(state: WorldState) -> dict[str, Any]:

@@ -62,7 +62,7 @@ def decide_section(run: Run) -> str:
     shown = ("outcome", "reason", "executed", "intention_id", "seed_ids")
     shown += ("exposed_seed_ids", "dropped", "call_id")
     result = {key: action.payload[key] for key in shown}
-    executed = result["executed"]
+    executed = result["executed"] or {}
     result["executed"] = {k: v for k, v in executed.items() if v is not None}
     triggers = "; ".join(
         f"<code>{t['type']}</code> {_text(t['detail'])}"

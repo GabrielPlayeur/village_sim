@@ -1,23 +1,38 @@
-"""What one spoken line changes: who hears it, and what they remember of it.
+"""What a conversation changes: who hears it, and what they remember of it.
 
 There are no rumors as such. A line carries the starting facts (seeds) of the memories its
 speaker says it comes from, and of the reason the conversation was started for; everyone
 who catches it remembers it with those seeds. That is how the spread of a fact is traced.
+
+Each line is logged as it is said, but memories are written once, when the conversation
+ends: one memory per participant with the whole exchange, and, for each bystander, one
+memory with only the lines that told them something new or named them. A memory per line
+would fill everybody's memory with talk, and talk would then be all their prompts show.
 """
 
+from dataclasses import dataclass
 from typing import Any
 
 from village.agents.controller import Speech
 from village.models.contexts import SpeakContext
 from village.models.memory import NEWS_IMPORTANCE, MemoryKind
 from village.models.provenance import merge
-from village.sim.perception import remember, witness
+from village.sim.perception import remember
 from village.sim.simulation import Simulation
 from village.world.state import NpcState
 
-KNOWN_NEWS_IMPORTANCE = 4  # overhearing once more a fact one already knows
 NOTICED_WHISPER_IMPORTANCE = 4
 OWN_NAME_IMPORTANCE = 8  # overhearing people talk about oneself
+
+
+@dataclass
+class Said:
+    """One line, as the people around remember it."""
+
+    speaker: str
+    text: str
+    whisper: bool
+    seeds: list[str]
 
 
 def spread_words(
@@ -28,16 +43,15 @@ def spread_words(
     speech: Speech,
     reason_seeds: list[str],
     **event_fields: Any,
-) -> None:
-    """Log the line, and let everybody around remember what they caught of it."""
+) -> Said:
+    """Log the line, and return what people will remember of it."""
     said = speech.output
     # Speakers can only draw on what their prompt showed them.
     shown = {memory.id: memory for memory in context.memories}
     cited = [shown[i] for i in said.because_memory_ids if i in shown]
     unknown = len(set(said.because_memory_ids) - set(shown))
     seeds = merge(reason_seeds, *[memory.seed_ids for memory in cited])
-    present = sim.state.at(speaker.location, (speaker.id, listener.id))
-    around = [npc.id for npc in present]
+    around = [npc.id for npc in _bystanders(sim, speaker, listener)]
     sim.events.emit(
         sim.tick,
         "utterance",
@@ -54,47 +68,88 @@ def spread_words(
         dropped={"unknown_memory": unknown} if unknown else {},
         **event_fields,
     )
-    text = said.utterance
-    if said.whisper:
-        own = f"I whispered to {listener.name}: {text}"
-        remember(sim, speaker, "conversation", own, speaker.id, seed_ids=seeds)
-        heard = f"{speaker.name} whispered to me: {text}"
-        _hear(sim, listener, speaker, "whispered", heard, text, seeds)
-        witness(
+    return Said(speaker.id, said.utterance, said.whisper, seeds)
+
+
+def remember_conversation(
+    sim: Simulation, initiator: str, target: str, topic: str, lines: list[Said]
+) -> None:
+    """Called once a conversation is over."""
+    if not lines:
+        return
+    first, second = sim.state.npcs[initiator], sim.state.npcs[target]
+    bystanders = _bystanders(sim, first, second)
+    _remember_talk(
+        sim, first, second, f"I went to talk with {second.name} about {topic}.", lines
+    )
+    _remember_talk(sim, second, first, f"{first.name} came to talk with me.", lines)
+    for npc in bystanders:
+        _overhear(sim, npc, first, second, lines)
+
+
+def _bystanders(sim: Simulation, a: NpcState, b: NpcState) -> list[NpcState]:
+    """Who is awake close enough to catch a line."""
+    present = sim.state.at(a.location, (a.id, b.id))
+    return [npc for npc in present if not npc.is_asleep]
+
+
+def _known_seeds(npc: NpcState) -> set[str]:
+    return {seed for entry in npc.memories.entries for seed in entry.seed_ids}
+
+
+def _lines(sim: Simulation, lines: list[Said], me: str | None = None) -> str:
+    """The exchange as quoted speech: `Me` for the one who remembers it."""
+    quoted = []
+    for line in lines:
+        who = "Me" if line.speaker == me else sim.state.npcs[line.speaker].name
+        how = " (whispering)" if line.whisper else ""
+        quoted.append(f'{who}{how}: "{line.text}"')
+    return " ".join(quoted)
+
+
+def _remember_talk(
+    sim: Simulation, npc: NpcState, other: NpcState, opening: str, lines: list[Said]
+) -> None:
+    """News matters more than what one already knew, and whispered news most."""
+    known = _known_seeds(npc)
+    heard = [line for line in lines if line.speaker == other.id]
+    news = [line for line in heard if set(line.seeds) - known]
+    kind: MemoryKind = "conversation"
+    if any(line.whisper for line in news):
+        kind = "whispered"
+    elif heard:
+        kind = "heard"
+    importance = NEWS_IMPORTANCE[kind] if news else None
+    seeds = merge(*[line.seeds for line in lines])
+    text = f"{opening} {_lines(sim, lines, npc.id)}"
+    remember(sim, npc, kind, text, other.id, importance, seed_ids=seeds)
+
+
+def _overhear(
+    sim: Simulation, npc: NpcState, first: NpcState, second: NpcState, lines: list[Said]
+) -> None:
+    """A bystander keeps only what was new to them or named them, and notices whispers."""
+    known = _known_seeds(npc)
+    loud = [line for line in lines if not line.whisper]
+    new = [line for line in loud if set(line.seeds) - known]
+    named = [line for line in loud if npc.is_named_in(line.text)]
+    caught = [line for line in loud if line in new or line in named]
+    if caught:
+        importance = OWN_NAME_IMPORTANCE if named else NEWS_IMPORTANCE["overheard"]
+        text = f"I overheard {first.name} and {second.name}: {_lines(sim, caught)}"
+        seeds = merge(*[line.seeds for line in caught])
+        speaker = caught[0].speaker
+        remember(sim, npc, "overheard", text, speaker, importance, seed_ids=seeds)
+    whispers = [line for line in lines if line.whisper]
+    if whispers:
+        speaker = sim.state.npcs[whispers[0].speaker]
+        listener = second if speaker.id == first.id else first
+        remember(
             sim,
-            speaker.location,
+            npc,
+            "observation",
             f"{speaker.name} whispered something to {listener.name}.",
             speaker.id,
-            (speaker.id, listener.id),
             NOTICED_WHISPER_IMPORTANCE,
-            seed_ids=seeds,
+            seed_ids=merge(*[line.seeds for line in whispers]),
         )
-        return
-    own = f"I told {listener.name}: {text}"
-    remember(sim, speaker, "conversation", own, speaker.id, seed_ids=seeds)
-    heard = f"{speaker.name} told me: {text}"
-    _hear(sim, listener, speaker, "heard", heard, text, seeds)
-    for npc in present:
-        heard = f"{speaker.name} said to {listener.name}: {text}"
-        _hear(sim, npc, speaker, "overheard", heard, text, seeds)
-
-
-def _hear(
-    sim: Simulation,
-    hearer: NpcState,
-    speaker: NpcState,
-    kind: MemoryKind,
-    memory: str,
-    text: str,
-    seeds: list[str],
-) -> None:
-    """News matters more than what one already knew."""
-    known = {seed for entry in hearer.memories.entries for seed in entry.seed_ids}
-    importance = None
-    if set(seeds) - known:
-        importance = NEWS_IMPORTANCE[kind]
-    elif seeds and kind == "overheard":
-        importance = KNOWN_NEWS_IMPORTANCE
-    if kind == "overheard" and hearer.is_named_in(text):
-        importance = OWN_NAME_IMPORTANCE
-    remember(sim, hearer, kind, memory, speaker.id, importance, seed_ids=seeds)

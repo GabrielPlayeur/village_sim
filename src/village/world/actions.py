@@ -45,8 +45,11 @@ def _check_talk_to(state: WorldState, npc: NpcState, action: Action) -> str | No
         return "target_is_self"
     if action.target not in state.npcs:
         return "unknown_target"
-    if state.npcs[action.target].location != npc.location:
+    target = state.npcs[action.target]
+    if target.location != npc.location:
         return "target_not_here"
+    if target.id in state.talking:
+        return "target_busy"
     if not (action.topic or "").strip():
         return "missing_topic"
     return None
@@ -83,6 +86,10 @@ def legal_actions(state: WorldState, npc: NpcState) -> list[Action]:
     for place in state.graph.neighbors(npc.location):
         actions.append(Action(type="go_to", location=place))
     for other in state.at(npc.location, exclude=(npc.id,)):
-        actions.append(Action(type="talk_to", target=other.id))
+        if (
+            check(state, npc, Action(type="talk_to", target=other.id, topic="-"))
+            is None
+        ):
+            actions.append(Action(type="talk_to", target=other.id))
     actions.append(Action(type="do_task"))
     return actions

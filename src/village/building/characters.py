@@ -36,6 +36,7 @@ def draw_characters(library: Library, seed: int, lore: Lore) -> list[EventCharac
                 goals=[TODO],
                 secret=TODO if has_secret else None,
                 backstory=TODO,
+                routine=TODO,
                 knowledge_limits=generation.knowledge_limits,
                 slot=slot,
                 house=house,

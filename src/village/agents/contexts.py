@@ -25,7 +25,10 @@ def decide_context(
     state: WorldState, settings: SimSettings, npc: NpcState, triggers: list[Trigger]
 ) -> DecideContext:
     """Everything an NPC knows when it must choose an action."""
-    present = [_person(npc, other) for other in state.at(npc.location, (npc.id,))]
+    present = [
+        _person(npc, other, doing=_doing(state, other))
+        for other in state.at(npc.location, (npc.id,))
+    ]
     query = " ".join(
         [state.location_name(npc.location)]
         + [person.name for person in present]
@@ -55,6 +58,7 @@ def decide_context(
         intentions=npc.active_intentions,
         plan_slot=npc.plan_slot(state.tick),
         legal_actions=legal_actions(state, npc),
+        today=npc.today.model_copy(deep=True),
     )
 
 
@@ -153,6 +157,7 @@ def _clock_view(state: WorldState) -> ClockView:
         tick=state.tick,
         day=state.clock.day(state.tick),
         time_of_day=state.clock.time_of_day(state.tick),
+        hour=state.clock.hour(state.tick),
     )
 
 
@@ -160,7 +165,7 @@ def _location(state: WorldState, location: str) -> Named:
     return Named(id=location, name=state.location_name(location))
 
 
-def _person(npc: NpcState, other: NpcState) -> PersonView:
+def _person(npc: NpcState, other: NpcState, doing: str | None = None) -> PersonView:
     opinion = npc.opinions[other.id]
     return PersonView(
         id=other.id,
@@ -168,7 +173,22 @@ def _person(npc: NpcState, other: NpcState) -> PersonView:
         role=other.role.name,
         affinity=opinion.affinity,
         note=opinion.note,
+        doing=doing,
     )
+
+
+def _doing(state: WorldState, npc: NpcState) -> str | None:
+    """What someone present is seen doing. An imposed rest looks like idleness."""
+    if npc.id in state.talking:
+        return f"talking with {state.npcs[state.talking[npc.id]].name}"
+    activity = npc.activity
+    if activity is None or (activity.type == "task" and not activity.is_chosen):
+        return None
+    if activity.type == "task":
+        return activity.label
+    return {"talk_to": "talking", "go_to": "walking", "sleep": "sleeping"}[
+        activity.type
+    ]
 
 
 def _known_people(

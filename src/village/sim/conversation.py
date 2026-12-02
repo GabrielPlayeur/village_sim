@@ -4,10 +4,11 @@ from dataclasses import dataclass, field
 
 from village.agents.contexts import speak_context
 from village.agents.controller import Speech
+from village.models.activity import Talk
 from village.models.contexts import Line, SpeakContext
 from village.models.provenance import Provenance
 from village.sim.simulation import Simulation
-from village.sim.speech import spread_words
+from village.sim.speech import Said, remember_conversation, spread_words
 
 
 @dataclass
@@ -26,6 +27,7 @@ class _Conversation:
     id: str
     meeting: Meeting
     transcript: list[Line] = field(default_factory=list)
+    said: list[Said] = field(default_factory=list)
     ended_by: str | None = None
 
     @property
@@ -65,6 +67,13 @@ async def run_conversations(sim: Simulation, meetings: list[Meeting]) -> None:
 
 def _start(sim: Simulation, conversation: _Conversation) -> None:
     meeting = conversation.meeting
+    hour = sim.clock.hour(sim.tick)
+    first, second = conversation.people
+    for npc, other in ((first, second), (second, first)):
+        talk = Talk(
+            with_name=sim.state.npcs[other].name, topic=meeting.topic, hour=hour
+        )
+        sim.state.npcs[npc].today.talks.append(talk)
     sim.events.emit(
         sim.tick,
         "conversation_started",
@@ -100,7 +109,7 @@ def _say(
     # The initiator speaks for the reason it came; the target did not choose to talk.
     came_for_it = speaker.id == conversation.meeting.initiator
     reason = conversation.meeting.provenance.seed_ids if came_for_it else []
-    spread_words(
+    said = spread_words(
         sim,
         speaker,
         listener,
@@ -110,6 +119,7 @@ def _say(
         conversation_id=conversation.id,
         turn=len(conversation.transcript) + 1,
     )
+    conversation.said.append(said)
     line = Line(speaker=speaker.name, text=speech.output.utterance)
     conversation.transcript.append(line)
     if speech.output.end_conversation:
@@ -117,6 +127,10 @@ def _say(
 
 
 def _end(sim: Simulation, conversation: _Conversation) -> None:
+    meeting = conversation.meeting
+    remember_conversation(
+        sim, meeting.initiator, meeting.target, meeting.topic, conversation.said
+    )
     sim.events.emit(
         sim.tick,
         "conversation_ended",

@@ -38,6 +38,8 @@ class _Pending:
     cached_tokens: int | None = None
     completion_tokens: int | None = None
     thinking: bool = False
+    reasoning_tokens: int | None = None
+    cost_usd: float | None = None
 
 
 class LLMCaller:
@@ -131,6 +133,9 @@ class LLMCaller:
             cached_tokens=item.cached_tokens,
             completion_tokens=item.completion_tokens,
             thinking=item.thinking,
+            reasoning_tokens=item.reasoning_tokens,
+            cost_usd=None if item.cost_usd is None else round(item.cost_usd, 8),
+            provider=item.response.provider,
             model=model,
             served_model=item.response.served_model,
             temperature=request.temperature,
@@ -147,7 +152,10 @@ def _absorb(item: _Pending, response: LLMResponse) -> None:
     item.prompt_tokens = _add(item.prompt_tokens, response.prompt_tokens)
     item.cached_tokens = _add(item.cached_tokens, response.cached_tokens)
     item.completion_tokens = _add(item.completion_tokens, response.completion_tokens)
+    item.reasoning_tokens = _add(item.reasoning_tokens, response.reasoning_tokens)
     item.thinking = item.thinking or response.thinking
+    if response.cost_usd is not None:
+        item.cost_usd = (item.cost_usd or 0.0) + response.cost_usd
     if response.error is not None:
         item.errors.append("backend_error")
         return

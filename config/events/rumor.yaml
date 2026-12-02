@@ -27,6 +27,8 @@ characters:
   - Prove that a woman can hold this post
   secret: She fell asleep on watch the night a barn burned down.
   backstory: She was a soldier before the village hired her. She sleeps badly.
+  routine: Up before dawn after a bad night; walks the road at first light, keeps the guard post through
+    the day, and makes a last round past the tavern at dusk.
   knowledge_limits: 'A medieval guard: reads only a little, knows the road but nothing modern.'
 - id: joss
   slot: farmer
@@ -45,6 +47,8 @@ characters:
   - Hold the best harvest feast in memory
   secret: He has drunk away the money set aside for seed.
   backstory: He inherited the farm too young. He would rather sing than plow.
+  routine: Feeds the animals at sunrise, then works the fields only until the sun gets hot; spends long
+    afternoons at the tavern and sings there most evenings.
   knowledge_limits: 'A medieval farmer: knows soil, weather and animals, nothing modern or far away.'
 - id: mara
   slot: tavern_keeper
@@ -63,6 +67,8 @@ characters:
   - Keep the tavern full every evening
   secret: She waters down the ale.
   backstory: She has run the tavern since her husband went to sea. She remembers every face.
+  routine: Sweeps and airs the tavern in the morning, cooks at midday, and serves from noon until the
+    last customer leaves, listening at every table.
   knowledge_limits: 'A medieval tavern keeper: knows travelers'' tales, nothing modern.'
 - id: bram
   slot: baker
@@ -81,6 +87,8 @@ characters:
   - Be loved for more than his bread
   secret: He reads the letters that people leave with him to pass on.
   backstory: He rebuilt the bakery after a fire. He was refused in marriage last spring.
+  routine: Bakes from before dawn until mid-morning, sells bread until noon, then prepares the next day's
+    dough and counts his takings; rarely leaves the bakery.
   knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
 - id: pip
   slot: apprentice
@@ -99,6 +107,8 @@ characters:
   - See a real adventure
   secret: He sneaks out at night to watch the road.
   backstory: He was found on the bakery's doorstep as a child. He collects odd stones.
+  routine: Shapes loaves beside Bram at dawn and runs deliveries in the morning; slips away in the afternoon
+    whenever the work allows, to wander and collect stones.
   knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
 - id: isolde
   slot: villager_1
@@ -117,6 +127,8 @@ characters:
   - See her old rivals humbled
   secret: She writes the unsigned letters that upset the village.
   backstory: She is a widow who weaves by the window. Nothing in the lane escapes her.
+  routine: Prays at dawn, weaves at her window all morning watching the lane, and goes to the tavern in
+    the afternoon to hear and share the news.
   knowledge_limits: 'A medieval villager: knows nothing modern or of distant lands.'
 - id: osric
   slot: villager_2
@@ -135,6 +147,8 @@ characters:
   - Keep the peace in the village
   secret: He is gravely ill.
   backstory: He has been the village elder for twenty years. He settles quarrels on his bench.
+  routine: Rises late and walks slowly; spends the day on his bench by the tavern settling quarrels and
+    giving advice, and prays before sleeping.
   knowledge_limits: 'A medieval villager: knows nothing modern or of distant lands.'
 - id: tom
   slot: villager_3
@@ -153,6 +167,8 @@ characters:
   - Be owed money by everyone
   secret: Some of the goods he peddles are smuggled.
   backstory: He peddles cloth and tools from door to door. He once lost everything in a flood.
+  routine: Loads his pack in the morning and goes door to door with cloth and tools; in the evening he
+    counts his coins and calls on whoever owes him.
   knowledge_limits: 'A medieval villager: knows nothing modern or of distant lands.'
 relationships:
   hilda:

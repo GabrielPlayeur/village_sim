@@ -24,6 +24,10 @@ class Clock:
         """Period the tick belongs to."""
         return PERIODS[tick % self.ticks_per_day // self.period_length]
 
+    def hour(self, tick: int) -> int:
+        """Hour of the day, 0 to 23. The day starts at 6 in the morning."""
+        return (6 + tick % self.ticks_per_day * 24 // self.ticks_per_day) % 24
+
     def is_night(self, tick: int) -> bool:
         """True during the last period of the day."""
         return self.time_of_day(tick) == "night"

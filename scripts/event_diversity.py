@@ -70,6 +70,7 @@ def written_texts(event: EventFile) -> list[tuple[str, str]]:
     texts = []
     for c in event.characters:
         fields = [("backstory", c.backstory), ("secret", c.secret or "")]
+        fields += [("routine", c.routine)]
         fields += [(f"goal {i + 1}", goal) for i, goal in enumerate(c.goals)]
         for name, text in fields:
             if text and TODO not in text:

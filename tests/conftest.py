@@ -44,7 +44,7 @@ class ScriptedController:
         self.reflections_valid = True
         self.valid = True  # of decisions
 
-    async def decide(self, contexts):
+    async def decide(self, contexts, attempt=1):
         decisions = []
         for context in contexts:
             self.decide_calls.append(context)

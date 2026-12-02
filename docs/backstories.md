@@ -6,7 +6,8 @@ An event file is written in two steps:
    (name, age, role, house, sociability, traits, sometimes a speech quirk, knowledge limits) and
    who likes whom (affinity from -5 to 5, with template notes).
 2. A model writes what only a writer can invent. Those values say `TODO`:
-   - `backstory` and `goals` of every character;
+   - `backstory`, `routine` (the usual day, which follows from the traits) and `goals` of every
+     character;
    - `secret` for about half of them, and for those the lore needs (`null` means no secret);
    - `speech_style` when no quirk was drawn;
    - the `note` of the strongest feelings (|affinity| >= 4), written `TODO (hint: ...)`: the hint

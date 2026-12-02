@@ -5,7 +5,14 @@ from conftest import contents, events_of, run_ticks, say, talk, work
 
 from village.agents.prompts import render
 from village.models.memory import DEFAULT_IMPORTANCE, NEWS_IMPORTANCE
-from village.sim.speech import KNOWN_NEWS_IMPORTANCE, OWN_NAME_IMPORTANCE
+from village.sim.speech import OWN_NAME_IMPORTANCE
+
+
+def _talk_memories(sim, npc):
+    """Memories of words, without the idle tasks the test controller starts."""
+    return [
+        m for m in sim.state.npcs[npc].memories.entries if "dozing" not in m.content
+    ]
 
 
 @pytest.fixture
@@ -33,15 +40,32 @@ def test_early_end(talking):
     assert ended["ended_by"] == "tom"
 
 
-def test_both_sides_remember_the_lines(talking):
-    talking.controller.lines = [say("The well is cursed.", end=True)]
+def test_both_sides_remember_the_whole_talk_once(talking):
+    talking.controller.lines = [say("The well is cursed."), say("Nonsense.", end=True)]
     run_ticks(talking, 1)
-    memories = {
-        npc: [m.content for m in talking.state.npcs[npc].memories.entries]
-        for npc in ("mara", "tom")
-    }
-    assert "Mara told me: The well is cursed." in memories["tom"]
-    assert "I told Tom: The well is cursed." in memories["mara"]
+    memories = {npc: _talk_memories(talking, npc) for npc in ("mara", "tom")}
+    assert [m.content for m in memories["mara"]] == [
+        (
+            'I went to talk with Tom about the harvest. Me: "The well is cursed." '
+            'Tom: "Nonsense."'
+        )
+    ]
+    assert [(m.kind, m.content) for m in memories["tom"]] == [
+        (
+            "heard",
+            'Mara came to talk with me. Mara: "The well is cursed." Me: "Nonsense."',
+        )
+    ]
+
+
+def test_the_day_line_lists_who_one_talked_with(talking):
+    from village.agents.prompts.sections import day_line
+
+    talking.controller.lines = [say("Hello.", end=True)]
+    run_ticks(talking, 1)
+    assert day_line(talking.state.npcs["tom"].today) == (
+        "Your day so far: 1h of rest. You talked with Mara (the harvest at 6:00)."
+    )
 
 
 def test_only_the_first_line_of_the_initiator_sees_the_topic(talking):
@@ -60,15 +84,11 @@ def test_only_the_first_line_of_the_initiator_sees_the_topic(talking):
     assert started["topic"] == "the harvest"
 
 
-def test_bystanders_overhear_normal_speech(talking):
+def test_bystanders_forget_lines_that_tell_them_nothing(talking):
     talking.state.npcs["greta"].location = "tavern"
     talking.controller.lines = [say("The well is cursed.", end=True)]
     run_ticks(talking, 1)
-    greta, tom = (talking.state.npcs[npc] for npc in ("greta", "tom"))
-    (memory,) = (m for m in greta.memories.entries if m.kind == "overheard")
-    assert memory.content == "Mara said to Tom: The well is cursed."
-    (told,) = (m for m in tom.memories.entries if m.kind == "heard")
-    assert memory.importance < told.importance
+    assert _talk_memories(talking, "greta") == []
     payload = events_of(talking, "utterance")[0].payload
     assert payload["overheard_by"] == ["greta"] and payload["noticed_by"] == []
     assert payload["whisper"] is False
@@ -79,11 +99,13 @@ def test_bystanders_only_notice_a_whisper(talking):
     talking.state.npcs["greta"].location = "tavern"
     talking.controller.lines = [say("The well is cursed.", end=True, whisper=True)]
     run_ticks(talking, 1)
-    greta, tom, mara = (talking.state.npcs[npc] for npc in ("greta", "tom", "mara"))
+    greta = talking.state.npcs["greta"]
     assert "Mara whispered something to Tom." in contents(greta)
     assert not any("cursed" in text for text in contents(greta))
-    assert "Mara whispered to me: The well is cursed." in contents(tom)
-    assert "I whispered to Tom: The well is cursed." in contents(mara)
+    (tom_memory,) = _talk_memories(talking, "tom")
+    (mara_memory,) = _talk_memories(talking, "mara")
+    assert 'Mara (whispering): "The well is cursed."' in tom_memory.content
+    assert 'Me (whispering): "The well is cursed."' in mara_memory.content
     payload = events_of(talking, "utterance")[0].payload
     assert payload["whisper"] is True
     assert payload["overheard_by"] == [] and payload["noticed_by"] == ["greta"]
@@ -118,7 +140,7 @@ def test_a_whispered_fact_reaches_only_the_listener(talking, whisper):
         assert memory.importance > DEFAULT_IMPORTANCE["overheard"]
 
 
-def test_overhearing_a_known_fact_is_less_important(talking):
+def test_overhearing_a_known_fact_is_not_remembered(talking):
     cited = _plant_fact(talking)
     talking.state.npcs["greta"].memories.add(
         0, "heard", "Old version.", "x", seed_ids=["seed_1"]
@@ -127,10 +149,22 @@ def test_overhearing_a_known_fact_is_less_important(talking):
     line = say("Cursed!", end=True, because_memory_ids=[cited])
     talking.controller.lines = [line]
     run_ticks(talking, 1)
-    entries = talking.state.npcs["greta"].memories.entries
-    (memory,) = (m for m in entries if m.kind == "overheard")
-    assert memory.seed_ids == ["seed_1"]
-    assert memory.importance == KNOWN_NEWS_IMPORTANCE
+    entries = _talk_memories(talking, "greta")
+    assert [m.content for m in entries] == ["Old version."]
+
+
+def test_a_bystander_keeps_only_the_lines_new_to_them(talking):
+    cited = _plant_fact(talking)
+    talking.state.npcs["greta"].location = "tavern"
+    talking.controller.lines = [
+        say("Nice day."),
+        say("Indeed."),
+        say("Cursed!", end=True, because_memory_ids=[cited]),
+    ]
+    run_ticks(talking, 1)
+    (memory,) = _talk_memories(talking, "greta")
+    assert memory.content == 'I overheard Mara and Tom: Mara: "Cursed!"'
+    assert (memory.kind, memory.source) == ("overheard", "mara")
 
 
 def test_a_line_that_cites_nothing_carries_no_seed(talking):
@@ -159,12 +193,11 @@ def test_overhearing_ones_own_name_is_important(talking, text, importance):
     talking.state.npcs["finn"].location = "tavern"
     talking.controller.lines = [say(text, end=True)]
     run_ticks(talking, 1)
-    level = {}
-    for npc in ("greta", "finn"):
-        entries = talking.state.npcs[npc].memories.entries
-        (memory,) = (m for m in entries if m.kind == "overheard")
-        level[npc] = memory.importance
-    assert level == {"greta": importance, "finn": 2}
+    level = {
+        npc: [m.importance for m in _talk_memories(talking, npc)]
+        for npc in ("greta", "finn")
+    }
+    assert level == {"greta": [importance] if importance > 2 else [], "finn": []}
     run_ticks(talking, 1)
     decided = talking.controller.who_decided(1)
     assert ("greta" in decided) == (importance >= 7) and "finn" not in decided

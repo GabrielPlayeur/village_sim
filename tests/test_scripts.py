@@ -159,14 +159,20 @@ check_model = _load("check_model")
 
 
 def test_check_model_flags_thinking_long_answers_and_missing_usage():
-    batch = check_model.requests(TEST_EVENT)
-    assert {r.task for r in batch} == {"decide", "speak"} and len(batch) == 16
+    assert len(check_model.requests(TEST_EVENT, npcs=2)) == 8
+    assert {r.task for r in check_model.requests(TEST_EVENT)} == {
+        "decide",
+        "speak",
+        "reflect",
+        "interview",
+    }
     good = {
         "decide": '{"reason": "r", "action": {"type": "do_task", "task": "baking", '
         '"task_kind": "work", "duration": 2}}',
         "speak": '{"utterance": "Hi.", "emotion": "happy", "whisper": false, '
         '"because_memory_ids": [], "end_conversation": false}',
     }
+    batch = [r for r in check_model.requests(TEST_EVENT) if r.task in good]
 
     def answer(request, **fields):
         usage = {"text": good[request.task], "prompt_tokens": 900}
@@ -177,7 +183,7 @@ def test_check_model_flags_thinking_long_answers_and_missing_usage():
     bad = [answer(batch[0], thinking=True, completion_tokens=900)]
     bad += [answer(batch[1], prompt_tokens=None, text="<think>hm</think>")]
     found = " ".join(check_model.problems(batch[:2], bad))
-    assert "reasoning block" in found and "900 output tokens" in found
+    assert "reasoning" in found and "900 output tokens" in found
     assert "no token usage" in found and "invalid_json" in found
 
 
@@ -245,3 +251,40 @@ def test_the_backstory_prompt_lists_ideas_to_avoid(tmp_path, capsys):
     assert "story: He rebuilt the bakery after a fire." in ideas
     assert "do not reuse" in backstory_prompt.prompt("id: x", ideas).lower()
     assert "Other villages" not in backstory_prompt.prompt("id: x")
+
+
+def test_openrouter_preset_pins_the_provider_and_turns_reasoning_off(
+    tmp_path, monkeypatch
+):
+    from village.run import build_options, build_parser
+
+    args = build_parser().parse_args(
+        ["--event", "x", "--backend", "openrouter", "--max-cost-usd", "1"]
+    )
+    options = build_options(args)
+    assert options.tasks["decide"].model == "deepseek/deepseek-v4.1-flash-1017"
+    assert options.extra_body["provider"] == {
+        "order": ["deepinfra/fp8"],
+        "allow_fallbacks": False,
+        "require_parameters": True,
+    }
+    assert options.extra_body["reasoning"] == {"effort": "none"}
+    assert options.limits.cost_reported and options.limits.max_cost_usd == 1
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    with pytest.raises(SystemExit, match="OPENROUTER_API_KEY"):
+        run_main(
+            [
+                "--event",
+                str(TEST_EVENT),
+                "--backend",
+                "openrouter",
+                "--runs-dir",
+                str(tmp_path),
+            ]
+        )
+    assert not any(tmp_path.iterdir())  # no folder before the key is known
+    args = build_parser().parse_args(
+        ["--event", "x", "--backend", "openai", "--max-cost-usd", "1"]
+    )
+    with pytest.raises(ValueError, match="price"):
+        build_options(args)

@@ -4,6 +4,7 @@ Examples:
   python scripts/timeline.py runs/<run>                     # the whole run
   python scripts/timeline.py runs/<run> --day 2 --npc mara  # what Mara did and heard on day 2
   python scripts/timeline.py runs/<run> --talk              # conversations only
+  python scripts/timeline.py runs/<run> --reading > transcript.txt  # talk and reflections
   python scripts/timeline.py runs/<run> --memories --npc tom  # with what Tom remembered
 
 Each line is one event of events.jsonl: moves, tasks, conversations (whispers marked),
@@ -17,6 +18,13 @@ from pathlib import Path
 from typing import Any
 
 Event = dict[str, Any]
+READING = (
+    "fact_given",
+    "duty_neglected",
+    "conversation_started",
+    "utterance",
+    "reflect",
+)
 
 
 class Story:
@@ -56,6 +64,9 @@ class Story:
                     f"{self.where(activity['location'])}{seeds}"
                 )
             return None
+        if kind == "duty_neglected":
+            noticed = ", ".join(map(self.who, p["noticed_by"])) or "nobody"
+            return f"NEGLECTED {p['text']} (noticed by {noticed})"
         if kind == "action" and p["outcome"] in ("illegal", "conflict"):
             return f"{self.who(actors[0])} could not {p['requested']['type']} ({p['outcome']})"
         if kind == "conversation_started":
@@ -132,6 +143,8 @@ def timeline(run_dir: Path, args: argparse.Namespace) -> list[str]:
                 continue
             if args.talk and event["type"] not in ("conversation_started", "utterance"):
                 continue
+            if args.reading and event["type"] not in READING:
+                continue
             line = story.line(event, args.memories)
             if line is None:
                 continue
@@ -155,6 +168,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--day", type=int)
     parser.add_argument("--npc", help="a character id: what they did, said and heard")
     parser.add_argument("--talk", action="store_true", help="conversations only")
+    parser.add_argument(
+        "--reading",
+        action="store_true",
+        help="facts, conversations and nightly reflections: a transcript to read",
+    )
     parser.add_argument("--memories", action="store_true", help="every new memory too")
     args = parser.parse_args(argv)
     print("\n".join(timeline(args.run, args)))

@@ -97,7 +97,9 @@ def test_a_fact_spreads_in_the_words_that_were_said(sim):
     )
     run_ticks(sim, 1)
     memory = sim.state.npcs["tom"].memories.entries[-1]
-    assert memory.content == "Mara told me: Someone foul did the well!"
+    assert memory.content == (
+        'Mara came to talk with me. Mara: "Someone foul did the well!"'
+    )
     assert (memory.kind, memory.source, memory.seed_ids) == (
         "heard",
         "mara",
@@ -185,13 +187,10 @@ def test_only_the_initiator_of_a_seeded_talk_passes_the_seed_on(sim):
     _plan_a_party(sim)
     _talk(sim, say("Come by some day."), say("Maybe.", end=True))
     run_ticks(sim, 1)
-    tom = sim.state.npcs["tom"].memories.entries
-    mara = sim.state.npcs["mara"].memories.entries
-    heard = {m.content: m.seed_ids for m in tom + mara if m.kind == "heard"}
-    assert heard == {
-        "Mara told me: Come by some day.": ["seed_1"],
-        "Tom told me: Maybe.": [],
+    lines = {
+        e.payload["text"]: e.payload["seed_ids"] for e in events_of(sim, "utterance")
     }
+    assert lines == {"Come by some day.": ["seed_1"], "Maybe.": []}
 
 
 @pytest.mark.parametrize("cites, carried", [(True, ["seed_1"]), (False, [])])

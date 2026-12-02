@@ -23,6 +23,7 @@ EventType = Literal[
     "memory_added",
     "memory_refreshed",
     "fact_given",
+    "duty_neglected",
     "reflect",
     "sleep_started",
     "run_stopped",
@@ -69,8 +70,11 @@ class CallRecord(BaseModel):
     cached_tokens: int | None = None  # part of prompt_tokens read from the cache
     completion_tokens: int | None
     thinking: bool = False  # some attempt reasoned before answering: should never be
+    reasoning_tokens: int | None = None  # part of completion_tokens: should be 0
+    cost_usd: float | None = None  # billed by the backend, all attempts
     model: str  # as requested
     served_model: str | None  # as reported by the backend
+    provider: str | None = None  # who served it, behind a router
     temperature: float
 
 

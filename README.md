@@ -68,9 +68,16 @@ python -m village.run --resume runs/<run folder>           # continue an interru
 - `--embeddings` retrieves memories by meaning instead of keywords
   (`pip install -e ".[embeddings]"`; the model is downloaded at the first use).
 
+## The teacher through OpenRouter
+
+`--backend openrouter` calls DeepSeek V4.1 Flash 1017 on DeepInfra, reasoning off, with the cost of
+every call logged and `--max-cost-usd` working without prices. Setup, checks, commands and how to
+follow a run live: [docs/openrouter.md](docs/openrouter.md).
+
 ## The teacher on our server
 
 The teacher is Qwen3.6-35B-A3B in FP8, served by vLLM on the server's L20 (46 GB), thinking off.
+Step by step, from the clone to the first run: [docs/server_guide.md](docs/server_guide.md) (in French).
 
 ```
 # on the server, in its own environment
@@ -207,6 +214,9 @@ with the distance between their words.
 ## Scripts
 
 ```
+# How NPCs spend their days, several runs side by side (before/after a change)
+python scripts/behaviour_report.py runs/pilot/<run A> runs/pilot/<run B>
+
 # Read a run as a story, until the graphic replay exists
 python scripts/timeline.py runs/<run folder> [--day 2] [--npc mara] [--talk] [--memories]
 ```

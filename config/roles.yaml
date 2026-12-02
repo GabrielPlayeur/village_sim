@@ -1,35 +1,41 @@
 # Adding a role: an entry here, characters in characters/pool/, and a location if it has
 # its own workplace. `count` is the number of slots; with more than one, slots are numbered
-# (villager_1, villager_2, ...). The description goes into the prompts.
+# (villager_1, villager_2, ...). The description goes into the prompts. `neglected` is what
+# the village notices after a morning or an afternoon without work (sim/duties.py).
 - id: guard
   name: guard
   workplace: guard_post
   sleeps_at: workplace
   count: 1
+  neglected: "Nobody kept watch on the road this {period}: {name} did no guard duty."
   description: "You watch the road and keep order in the village."
 - id: farmer
   name: farmer
   workplace: farm
   sleeps_at: workplace
   count: 1
+  neglected: "The animals at the farm went unfed this {period}: {name} did not work the farm."
   description: "You work the fields and tend the animals that feed the village."
 - id: tavern_keeper
   name: tavern keeper
   workplace: tavern
   sleeps_at: workplace
   count: 1
+  neglected: "Nobody served at the tavern this {period}: {name} left the customers waiting."
   description: "You run the tavern, where everybody passes and stops to talk."
 - id: baker
   name: baker
   workplace: bakery
   sleeps_at: workplace
   count: 1
+  neglected: "There was no fresh bread at the bakery this {period}: {name} did not bake."
   description: "You own the bakery, make the village's bread and teach an apprentice."
 - id: apprentice
   name: baker's apprentice
   workplace: bakery
   sleeps_at: workplace
   count: 1
+  neglected: "{name} did no work at the bakery this {period}."
   description: "You learn the trade at the bakery and live there with the baker."
 - id: villager
   name: villager

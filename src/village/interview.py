@@ -78,7 +78,11 @@ def main(argv: list[str] | None = None) -> None:
     try:
         config, options = load_run_dir(args.run)
         questions = load_questions(args.questions, config)
-        client = build_client(options.tasks["speak"], options, api_key("speak"))
+        client = build_client(
+            options.tasks["speak"],
+            options,
+            api_key("speak", options.tasks["speak"].backend),
+        )
         budget = Budget(build_limits(args, options.limits))
         run = interview(args.run, folder, questions, config, client, budget)
         summary = asyncio.run(run)

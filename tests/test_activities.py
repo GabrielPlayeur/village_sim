@@ -119,6 +119,80 @@ def test_losing_a_race_is_a_conflict_and_keeps_the_activity(sim):
     assert memory.importance < sim.settings.interrupt_importance
 
 
+def _two_want_greta(sim, second_choice):
+    """Mara and Tom, both free, both want Greta at tick 0; the loser then chooses
+    `second_choice`."""
+    for npc in ("mara", "tom", "greta"):
+        sim.state.npcs[npc].location = "tavern"
+    sim.controller.actions["mara"] = [talk("greta"), second_choice]
+    sim.controller.actions["tom"] = [talk("greta"), second_choice]
+    sim.controller.actions["greta"] = [work(8, text="milking the cow")]
+    run_ticks(sim, 1)
+    actions = [e.payload for e in events_of(sim, "action") if e.tick == 0]
+    first = {a["call_id"]: a for a in actions}
+    loser = next(
+        e.actors[0]
+        for e in events_of(sim, "action")
+        if e.payload["outcome"] == "conflict"
+    )
+    winner = "tom" if loser == "mara" else "mara"
+    return loser, winner, first
+
+
+def test_a_free_npc_who_loses_a_race_chooses_again_in_the_same_tick(sim):
+    loser, winner, _ = _two_want_greta(sim, work(2, text="wiping the tables"))
+    assert sim.controller.who_decided(0).count(loser) == 2
+    again = [c for c in sim.controller.decide_calls if c.card.id == loser][-1]
+    names = {npc.id: npc.name for npc in sim.state.npcs.values()}
+    assert again.triggers[-1].type == "missed"
+    assert again.triggers[-1].detail == (
+        f"You wanted to talk to Greta, but Greta is now talking with {names[winner]}."
+    )
+    seen = {person.id: person.doing for person in again.present}
+    assert seen["greta"] == f"talking with {names[winner]}"
+    targets = {a.target for a in again.legal_actions if a.type == "talk_to"}
+    assert not targets & {"greta", winner}
+    actions = [e for e in events_of(sim, "action") if e.actors[0] == loser]
+    assert [a.payload["outcome"] for a in actions] == ["conflict", "executed"]
+    assert actions[0].payload["executed"] is None  # stayed free, no imposed rest
+    assert [a.payload["attempt"] for a in actions] == [1, 2]
+    assert sim.state.npcs[loser].activity.task == "wiping the tables"
+
+
+def test_a_second_chance_is_the_last_one(sim):
+    """Asking for someone shown as busy is the model's fault: no third call."""
+    loser, _, _ = _two_want_greta(sim, talk("greta"))
+    assert sim.controller.who_decided(0).count(loser) == 2
+    last = [e for e in events_of(sim, "action") if e.actors[0] == loser][-1]
+    assert (last.payload["outcome"], last.payload["reason"]) == (
+        "illegal",
+        "target_busy",
+    )
+
+
+def test_a_second_decide_call_has_its_own_id(sim):
+    """Resuming a run finds each answer by its call id: two calls, two ids."""
+    import asyncio
+
+    from village.agents.contexts import decide_context
+    from village.agents.controller import LLMController
+    from village.models.activity import Trigger
+
+    class Caller:
+        async def call(self, requests):
+            self.ids = [request.call_id for request in requests]
+            raise RuntimeError("enough")
+
+    caller = Caller()
+    controller = LLMController(caller, sim.settings, 0)
+    free = [Trigger(type="activity_ended", detail="You are free now.")]
+    context = decide_context(sim.state, sim.settings, sim.state.npcs["mara"], free)
+    for attempt, expected in ((1, "decide-0-mara"), (2, "decide-0-mara-2")):
+        with pytest.raises(RuntimeError):
+            asyncio.run(controller.decide([context], attempt))
+        assert caller.ids == [expected]
+
+
 def test_illegal_attempts_are_not_remembered(sim):
     """Remembering them would help weak models and blur the legality metric."""
     sim.controller.actions["mara"] = [Action(type="go_to", location="tavern")]
@@ -255,3 +329,90 @@ def test_the_target_of_a_talk_keeps_its_task(sim):
     sim.controller.lines = [say("Hello.", end=True)]
     run_ticks(sim, 2)
     assert sim.state.npcs["tom"].activity.remaining(sim.tick) == 4
+
+
+def _mara_works_then_talks(sim, lines=()):
+    """Mara starts 4h of work at tick 0; at tick 1 something makes her talk to Tom."""
+    from village.models.activity import Trigger
+
+    sim.state.npcs["tom"].location = "tavern"
+    sim.controller.actions["mara"] = [work(4, text="polishing the mugs"), talk("tom")]
+    sim.controller.actions["tom"] = [work(8, kind="craft", text="mending a coat")]
+    sim.controller.lines = list(lines) or [say("Hello.", end=True)]
+    run_ticks(sim, 1)
+    sim.state.npcs["mara"].pending_triggers.append(
+        Trigger(type="important_memory", detail="Something to tell Tom.")
+    )
+    run_ticks(sim, 1)
+
+
+def test_a_conversation_pauses_the_task_and_work_resumes_after(sim):
+    _mara_works_then_talks(sim)
+    mara = sim.state.npcs["mara"]
+    assert mara.activity.type == "talk_to" and mara.paused.task == "polishing the mugs"
+    run_ticks(sim, 1)  # tick 2: the talk is over, the task goes on
+    assert mara.activity.type == "task" and mara.activity.task == "polishing the mugs"
+    # 4h, minus 1 of work and 1 of talk, resumed at tick 2
+    assert (mara.activity.start_tick, mara.activity.duration) == (2, 2)
+    assert "mara" not in sim.controller.who_decided(2)
+    assert not any("unfinished" in text for text in contents(mara))
+    run_ticks(sim, 2)
+    assert "I finished polishing the mugs." in contents(mara)
+
+
+def test_leaving_a_task_still_abandons_it(sim):
+    sim.controller.actions["mara"] = [work(4, text="polishing the mugs")]
+    run_ticks(sim, 1)
+    from village.models.activity import Trigger
+
+    sim.state.npcs["mara"].pending_triggers.append(
+        Trigger(type="important_memory", detail="x")
+    )
+    sim.controller.actions["mara"] = [Action(type="go_to", location="farm")]
+    run_ticks(sim, 1)
+    mara = sim.state.npcs["mara"]
+    assert mara.paused is None
+    assert "I left polishing the mugs unfinished." in contents(mara)
+
+
+def test_a_paused_task_does_not_survive_the_night(sim):
+    _mara_works_then_talks(sim)
+    sim.state.npcs["mara"].paused = sim.state.npcs["mara"].paused.model_copy(
+        update={"duration": 40}
+    )
+    sim.tick = 18
+    run_ticks(sim, 1)
+    assert sim.state.npcs["mara"].paused is None
+
+
+def test_the_day_so_far_counts_conversations_and_hours(sim):
+    _mara_works_then_talks(sim)
+    run_ticks(sim, 1)
+    today = sim.state.npcs["mara"].today
+    assert len(today.talks) == 1 and today.hours == {"work": 2}
+    assert (today.talks[0].with_name, today.talks[0].hour) == ("Tom", 7)
+    tom = sim.state.npcs["tom"]
+    assert tom.today.talks[0].with_name == "Mara" and tom.today.hours["craft"] == 3
+    sim.tick = 24
+    run_ticks(sim, 1)
+    assert sim.state.npcs["mara"].today.talks == []
+
+
+def test_the_decide_prompt_shows_the_hour_the_day_and_what_people_do(sim):
+    from village.agents.contexts import decide_context
+    from village.agents.prompts import render
+
+    _mara_works_then_talks(sim)
+    run_ticks(sim, 1)
+    context = decide_context(sim.state, sim.settings, sim.state.npcs["mara"], [])
+    for style in ("full", "short"):
+        user = render("decide", context, style)[1].content
+        assert "It is day 1, 9:00 (morning)." in user  # tick 3
+        assert (
+            "Your day so far: 2h of work. You talked with Tom (the weather at 7:00)."
+            in user
+        )
+        assert (
+            "Tom (tom), villager: affinity +2. Good customer. Now: mending a coat."
+            in user
+        )

@@ -31,6 +31,8 @@ characters:
   - Never be exposed
   secret: He lets smugglers pass at night for silver.
   backstory: He has kept the road for twelve years. Nobody has ever checked his accounts.
+  routine: Opens the guard post late and dozes through the quiet afternoon; he is most watchful in the
+    evening, when the smugglers' carts come by.
   knowledge_limits: 'A medieval guard: reads only a little, knows the road but nothing modern.'
 - id: edda
   slot: farmer
@@ -49,6 +51,8 @@ characters:
   - Keep the farm in the family
   secret: The farm's deed was lost years ago and she has told nobody.
   backstory: Her family has worked this land for four generations. Her only son left for the town.
+  routine: In the fields from dawn to dusk with a short meal at noon; tends the animals at both ends of
+    the day and never takes a day off.
   knowledge_limits: 'A medieval farmer: knows soil, weather and animals, nothing modern or far away.'
 - id: mara
   slot: tavern_keeper
@@ -67,6 +71,8 @@ characters:
   - Keep the tavern full every evening
   secret: She waters down the ale.
   backstory: She has run the tavern since her husband went to sea. She remembers every face.
+  routine: Sweeps and airs the tavern in the morning, cooks at midday, and serves from noon until the
+    last customer leaves, listening at every table.
   knowledge_limits: 'A medieval tavern keeper: knows travelers'' tales, nothing modern.'
 - id: bram
   slot: baker
@@ -85,6 +91,8 @@ characters:
   - Be loved for more than his bread
   secret: He reads the letters that people leave with him to pass on.
   backstory: He rebuilt the bakery after a fire. He was refused in marriage last spring.
+  routine: Bakes from before dawn until mid-morning, sells bread until noon, then prepares the next day's
+    dough and counts his takings; rarely leaves the bakery.
   knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
 - id: pip
   slot: apprentice
@@ -103,6 +111,8 @@ characters:
   - See a real adventure
   secret: He sneaks out at night to watch the road.
   backstory: He was found on the bakery's doorstep as a child. He collects odd stones.
+  routine: Shapes loaves beside Bram at dawn and runs deliveries in the morning; slips away in the afternoon
+    whenever the work allows, to wander and collect stones.
   knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
 - id: tom
   slot: villager_1
@@ -121,6 +131,8 @@ characters:
   - Be owed money by everyone
   secret: Some of the goods he peddles are smuggled.
   backstory: He peddles cloth and tools from door to door. He once lost everything in a flood.
+  routine: Loads his pack in the morning and goes door to door with cloth and tools; in the evening he
+    counts his coins and calls on whoever owes him.
   knowledge_limits: 'A medieval villager: knows nothing modern or of distant lands.'
 - id: greta
   slot: villager_2
@@ -139,6 +151,8 @@ characters:
   - Find out who is cheating the village
   secret: She owes forty silver coins and could lose her house.
   backstory: She mends iron pots and tools at home. Her father was the village's last smith.
+  routine: Mends pots and tools at her bench from morning to evening, and goes out only to deliver them
+    or to argue with a debtor.
   knowledge_limits: 'A medieval villager: knows nothing modern or of distant lands.'
 - id: finn
   slot: villager_3
@@ -157,6 +171,8 @@ characters:
   - Never have to run again
   secret: He deserted from a lord's army and is wanted.
   backstory: He arrived last winter looking for work. He does odd jobs for whoever asks.
+  routine: Asks at the tavern each morning who needs a hand, and does odd jobs wherever he is sent until
+    evening.
   knowledge_limits: 'A medieval villager: knows nothing modern or of distant lands.'
 relationships:
   mara:

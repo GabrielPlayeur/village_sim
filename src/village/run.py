@@ -12,7 +12,15 @@ from village.llm.budget import Budget
 from village.llm.build import add_model_options, build_clients
 from village.models.content import PromptStyle, ResolvedConfig
 from village.models.llm_io import Task
-from village.models.options import Backend, BudgetLimits, ModelChoice, RunOptions
+from village.models.options import (
+    OPENROUTER_MODEL,
+    OPENROUTER_PROVIDER,
+    Backend,
+    BudgetLimits,
+    ModelChoice,
+    RunOptions,
+    openrouter_body,
+)
 from village.recording.report import format_summary
 from village.recording.resume import KnownLogs, recover_logs
 from village.recording.run_dir import create_run_dir, load_run_dir
@@ -53,7 +61,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--embeddings", action="store_true", help="retrieve memories by meaning"
     )
     parser.add_argument("--runs-dir", type=Path, default=Path("runs"))
+    parser.add_argument(
+        "--quiet", action="store_true", help="no progress line per tick"
+    )
     parser.add_argument("--backend", choices=BACKENDS, default="mock")
+    parser.add_argument(
+        "--openrouter-provider",
+        default=OPENROUTER_PROVIDER,
+        help="the only provider OpenRouter may use (no fallback)",
+    )
     add_model_options(parser)
     add_limit_options(parser)
     for task in TASKS:
@@ -82,17 +98,24 @@ def build_options(args: argparse.Namespace) -> RunOptions:
             for name in ("backend", "model", "base_url")
         )
         is_mock = backend == "mock"
+        if backend == "openrouter":
+            model = model or OPENROUTER_MODEL
         tasks[task] = ModelChoice(
             backend=backend,
             model="mock" if is_mock else model,
             base_url=None if is_mock else base_url,
         )
+    routed = any(choice.backend == "openrouter" for choice in tasks.values())
+    extra_body = args.extra_body
+    if routed:
+        # The preset first: anything given with --extra-body wins.
+        extra_body = openrouter_body(args.openrouter_provider) | (extra_body or {})
     return RunOptions(
         tasks=tasks,
         json_mode=args.json_mode,
-        extra_body=args.extra_body,
+        extra_body=extra_body,
         max_retries=args.max_retries,
-        limits=build_limits(args, BudgetLimits()),
+        limits=build_limits(args, BudgetLimits(cost_reported=routed)),
         pilot=args.pilot,
     )
 
@@ -155,7 +178,16 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(str(error))
     clients, budget = build_clients(options), Budget(options.limits)
     try:
-        summary = asyncio.run(run_simulation(config, clients, run_dir, budget, known))
+        summary = asyncio.run(
+            run_simulation(
+                config,
+                clients,
+                run_dir,
+                budget,
+                known,
+                None if args.quiet else sys.stderr,
+            )
+        )
     except RunStopped as stop:
         sys.exit(
             f"Stopped ({type(stop).__name__}): {stop}\n"

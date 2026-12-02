@@ -48,8 +48,11 @@ class Reflection:
 class Controller(Protocol):
     """Chooses for a batch of NPCs at once, so LLM calls can run concurrently."""
 
-    async def decide(self, contexts: list[DecideContext]) -> list[Decision]:
-        """One decision per context, in the same order."""
+    async def decide(
+        self, contexts: list[DecideContext], attempt: int = 1
+    ) -> list[Decision]:
+        """One decision per context, in the same order. `attempt` counts the calls of
+        the same NPCs in the same tick."""
         ...
 
     async def speak(self, contexts: list[SpeakContext]) -> list[Speech]:
@@ -69,10 +72,15 @@ class LLMController:
         self._settings = settings
         self._seed = seed
 
-    async def decide(self, contexts: list[DecideContext]) -> list[Decision]:
+    async def decide(
+        self, contexts: list[DecideContext], attempt: int = 1
+    ) -> list[Decision]:
         """See Controller."""
+        again = f"-{attempt}" if attempt > 1 else ""
         requests = [
-            self._request("decide", ctx, f"decide-{ctx.clock.tick}-{ctx.card.id}")
+            self._request(
+                "decide", ctx, f"decide-{ctx.clock.tick}-{ctx.card.id}{again}"
+            )
             for ctx in contexts
         ]
         decisions = []

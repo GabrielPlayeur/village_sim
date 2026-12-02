@@ -23,6 +23,7 @@ characters:
   - cowardly
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -39,6 +40,7 @@ characters:
   - cautious
   speech_style: Uses old-fashioned oaths.
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -56,6 +58,7 @@ characters:
   - absent-minded
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null
@@ -74,6 +77,7 @@ characters:
   - proud
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -90,6 +94,7 @@ characters:
   - daydreamer
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -107,6 +112,7 @@ characters:
   - cowardly
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null
@@ -123,6 +129,7 @@ characters:
   - curious
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -140,6 +147,7 @@ characters:
   - grumpy
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO

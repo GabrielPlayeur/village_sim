@@ -6,6 +6,7 @@ run (places, situation), then the NPC's card, then what changes from call to cal
 the slowest to the fastest (opinions and intentions, memories, the present moment).
 """
 
+from village.models.activity import DaySoFar
 from village.models.content import PromptStyle
 from village.models.contexts import ClockView, Named, PersonView
 from village.models.memory import MemoryEntry
@@ -38,6 +39,7 @@ def card_section(card: Character, role: Role, style: PromptStyle) -> str:
         f"You are {card.name}, {card.age}, {role.name} in a small medieval village. "
         f"{role.description}",
         f"Your story: {card.backstory}",
+        f"Your usual day: {card.routine}" if card.routine else "",
         f"Personality: {traits}. How you speak: {card.speech_style}",
         f"Your goals: {'; '.join(card.goals)}.",
         secret,
@@ -59,7 +61,37 @@ def places_section(places: list[Named], center: Named | None = None) -> str:
 
 def clock_line(clock: ClockView) -> str:
     """The date and time."""
-    return f"It is day {clock.day}, {clock.time_of_day}."
+    if clock.hour is None:
+        return f"It is day {clock.day}, {clock.time_of_day}."
+    return f"It is day {clock.day}, {clock.hour}:00 ({clock.time_of_day})."
+
+
+def day_line(today: DaySoFar) -> str:
+    """What the NPC did since the morning: facts, without any advice.
+
+    "Your day so far: 2h of work. You talked with Hilda (the theft at 9:00, the cart at
+    11:00) and Tom (the cart at 10:00)."
+    """
+    hours = [
+        f"{today.hours[kind]}h of {kind}"
+        for kind in ("work", "craft", "leisure", "expression", "rest")
+        if today.hours.get(kind)
+    ]
+    text = f"Your day so far: {', '.join(hours) or 'no task yet'}."
+    by_person: dict[str, list[str]] = {}
+    for talk in today.talks:
+        by_person.setdefault(talk.with_name, []).append(
+            f"{talk.topic} at {talk.hour}:00"
+        )
+    if by_person:
+        people = [f"{name} ({', '.join(talks)})" for name, talks in by_person.items()]
+        listed = (
+            people[0]
+            if len(people) == 1
+            else f"{', '.join(people[:-1])} and {people[-1]}"
+        )
+        text += f" You talked with {listed}."
+    return text
 
 
 def named(thing: Named) -> str:
@@ -73,9 +105,10 @@ def named_list(things: list[Named]) -> str:
 
 
 def person_line(person: PersonView, with_id: bool = True) -> str:
-    """One other NPC, with the speaker's opinion of them."""
+    """One other NPC, with the speaker's opinion of them, and what they are doing."""
     who = named(person) if with_id else person.name
-    return f"{who}, {person.role}: affinity {person.affinity:+d}. {person.note}"
+    line = f"{who}, {person.role}: affinity {person.affinity:+d}. {person.note}"
+    return f"{line} Now: {person.doing}." if person.doing else line
 
 
 def people_section(people: list[PersonView]) -> str:

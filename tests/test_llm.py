@@ -203,6 +203,70 @@ def test_openai_client_reads_cached_tokens_and_thinking(sim, tmp_path):
     assert record.thinking is True
 
 
+def test_openai_client_reads_openrouter_cost_provider_and_reasoning(sim, tmp_path):
+    body = json.loads(json.dumps(COMPLETION))
+    body["provider"] = "DeepInfra"
+    body["usage"] |= {
+        "cost": 0.00007,
+        "prompt_tokens_details": {"cached_tokens": 4},
+        "completion_tokens_details": {"reasoning_tokens": 0},
+    }
+    with _server(200, body) as (url, _):
+        _, record = _decide(sim, tmp_path, OpenAICompatClient("m", url))
+    assert (record.provider, record.cost_usd) == ("DeepInfra", 0.00007)
+    assert (record.reasoning_tokens, record.thinking) == (0, False)
+    body["usage"]["completion_tokens_details"]["reasoning_tokens"] = 12
+    (tmp_path / "2").mkdir()
+    with _server(200, body) as (url, _):
+        _, record = _decide(sim, tmp_path / "2", OpenAICompatClient("m", url))
+    assert record.thinking is True and record.reasoning_tokens == 12
+
+
+def test_the_budget_counts_billed_cost_first():
+    from village.llm.budget import Budget
+    from village.models.records import CallRecord
+    from village.models.options import BudgetLimits
+
+    def call(cost, prompt=1000, completion=100):
+        return CallRecord.model_validate(
+            {
+                "call_id": "c",
+                "task": "decide",
+                "npc": "a",
+                "tick": 0,
+                "prompt_style": "full",
+                "context": {},
+                "messages": [],
+                "raw_output": "",
+                "parsed_output": {},
+                "whisper": None,
+                "valid": True,
+                "errors": [],
+                "retry_count": 0,
+                "failed_outputs": [],
+                "latency_s": 0,
+                "prompt_tokens": prompt,
+                "completion_tokens": completion,
+                "model": "m",
+                "served_model": "m",
+                "temperature": 0.7,
+                "cost_usd": cost,
+            }
+        )
+
+    budget = Budget(BudgetLimits(max_cost_usd=0.0002, cost_reported=True))
+    budget.add(call(0.0001))
+    assert budget.cost_usd == pytest.approx(0.0001)
+    budget.check()
+    budget.add(call(0.00015))
+    with pytest.raises(Exception, match="spent"):
+        budget.check()
+    priced = Budget(BudgetLimits(price_in=1, price_out=10))
+    priced.add(call(None))  # no reported cost: priced estimate
+    assert priced.cost_usd == pytest.approx(0.002)
+    assert Budget().cost_usd is None
+
+
 def test_openai_client_turns_failures_into_error_responses(sim, tmp_path):
     with _server(400, ERROR) as (url, sent):
         _, record = _decide(sim, tmp_path, OpenAICompatClient("m", url))

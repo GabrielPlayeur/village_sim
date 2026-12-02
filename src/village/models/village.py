@@ -18,6 +18,9 @@ class Role(Content):
     workplace: str | None
     sleeps_at: Literal["workplace", "own_house"]
     count: int = Field(ge=1)
+    # What the village notices after a morning or an afternoon without an hour of work
+    # or craft. {name} and {period} are replaced. None: nobody depends on this role.
+    neglected: str | None = None
 
     @property
     def slots(self) -> list[str]:
@@ -40,6 +43,7 @@ class Character(Content):
     goals: list[str] = Field(min_length=1, max_length=2)
     secret: str | None = None
     backstory: str
+    routine: str = ""  # a usual day, written to fit the traits (empty: none)
     knowledge_limits: str
 
     @field_validator("traits")

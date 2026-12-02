@@ -24,6 +24,7 @@ characters:
   - honest
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null
@@ -40,6 +41,7 @@ characters:
   - generous
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null
@@ -58,6 +60,7 @@ characters:
   - cautious
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -76,6 +79,7 @@ characters:
   - weather-obsessed
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -92,6 +96,7 @@ characters:
   - perfectionist
   speech_style: Mumbles.
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -109,6 +114,7 @@ characters:
   - jealous
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -125,6 +131,7 @@ characters:
   - suspicious
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: TODO
@@ -142,6 +149,7 @@ characters:
   - lazy on duty
   speech_style: TODO
   backstory: TODO
+  routine: TODO
   goals:
   - TODO
   secret: null

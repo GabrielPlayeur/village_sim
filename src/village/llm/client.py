@@ -40,6 +40,9 @@ class LLMResponse(BaseModel):
     cached_tokens: int | None = None  # None: the backend did not say
     completion_tokens: int | None = None  # thinking included
     thinking: bool = False  # the model reasoned before answering
+    reasoning_tokens: int | None = None  # part of completion_tokens, if reported
+    cost_usd: float | None = None  # what the backend billed (OpenRouter)
+    provider: str | None = None  # who served it, behind a router
     served_model: str | None = None  # the exact name the backend reported
 
 

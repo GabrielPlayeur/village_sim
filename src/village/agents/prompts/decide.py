@@ -3,6 +3,7 @@
 from village.agents.prompts.sections import (
     card_section,
     clock_line,
+    day_line,
     intentions_section,
     memories_section,
     named,
@@ -75,6 +76,8 @@ def _now(context: DecideContext, style: PromptStyle) -> str:
         clock_line(context.clock),
         f"You are at {named(context.location)}. {context.location_description}",
     ]
+    if context.today is not None:
+        lines.append(day_line(context.today))
     # The full style lists the legal moves, neighbors included.
     if style == "short":
         lines.append(f"From here you can go to: {named_list(context.neighbors)}")
