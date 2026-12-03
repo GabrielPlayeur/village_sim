@@ -16,13 +16,14 @@ in 1 or 2 short sentences, at most 40 words, what they find: concrete and plain 
 numbers, marks, contents), never vague, never "nothing clear". It must agree with the true \
 facts and with the earlier findings, which are all true, and it may reveal part of a true \
 fact. Do not invent people or anything supernatural, and do not judge who is guilty: say \
-only what can be seen. Only the villagers named in the situation exist: a name someone \
-made up in talk stays made up, never write it on a sack, a page or a stamp."""
+only what can be seen. Only the villagers and places named in the situation exist: a name \
+or a place someone made up in talk stays made up, never write it on a sack, a page or a \
+stamp."""
 
 _RULES_SHORT = """\
 Narrator: say in 1 or 2 short sentences, at most 40 words, what the close look finds:
 concrete and plain, never vague; agree with the true facts and earlier findings; no
-people but the villagers named, no verdict."""
+people or places but those named, no verdict."""
 
 _FORMAT = """\
 Answer with JSON only:

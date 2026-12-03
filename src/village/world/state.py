@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from village.agents.memory import MemoryStore
 from village.agents.retrieval import RelevanceFn, keyword_overlap
 from village.models.activity import Activity, Agreement, DaySoFar, Trigger
-from village.models.content import ResolvedConfig, World
+from village.models.content import Location, ResolvedConfig, World
 from village.models.records import Snapshot
 from village.models.social import Intention, Opinion, PlanSlot
 from village.models.village import Character, Resident, Role
@@ -120,17 +120,26 @@ def initial_state(
         graph=LocationGraph(config.world),
         clock=Clock(config.scenario.settings.ticks_per_day),
         npcs=npcs,
-        situation=_with_roster(config.scenario.situation, list(npcs.values())),
+        situation=_with_roster(
+            config.scenario.situation, list(npcs.values()), config.world.locations
+        ),
         relevance=relevance,
     )
 
 
-def _with_roster(situation: str, npcs: list[NpcState]) -> str:
-    """The village is closed and everybody knows everybody: a made-up name (Tom's "old
-    Wick, the south gate man") can then be called a lie, instead of being looked for
-    during five days, and the narrator does not make it real."""
+def _with_roster(situation: str, npcs: list[NpcState], places: list[Location]) -> str:
+    """The village is closed and everybody knows everybody and every place: a made-up
+    name (Tom's "old Wick", his "mill ford") can then be called a lie, instead of being
+    looked for during days, and the narrator does not make it real. Nights are slept
+    through by the engine, so nobody plans a night watch that cannot happen."""
     names = ", ".join(f"{npc.name} ({npc.role.name})" for npc in npcs)
-    roster = f"The villagers are {names}. Nobody else lives in the village."
+    spots = [place.name for place in places if not place.is_house]
+    where = ", ".join([*spots, "the villagers' houses"])
+    roster = (
+        f"The villagers are {names}. Nobody else lives in the village. "
+        f"The places are {where}; there is no other place. "
+        "At night everyone sleeps at home."
+    )
     return f"{situation} {roster}".strip()
 
 

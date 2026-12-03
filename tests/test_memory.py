@@ -162,5 +162,9 @@ def test_a_finding_does_not_fade():
 def test_everybody_knows_who_lives_in_the_village(sim):
     """So that a made-up name can be called a lie."""
     situation = sim.state.situation
-    assert situation.endswith("Nobody else lives in the village.")
+    assert "Nobody else lives in the village." in situation
     assert all(npc.name in situation for npc in sim.state.npcs.values())
+    # Every place too (a "mill door" from a lie is then made up), and nights are slept.
+    assert "the bakery" in situation and "there is no other place" in situation
+    assert "a house" not in situation
+    assert situation.endswith("At night everyone sleeps at home.")

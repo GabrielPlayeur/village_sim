@@ -15,7 +15,10 @@ Everything is set before the first tick, and nothing comes from outside afterwar
 what everybody knows and is in every prompt. The engine adds the roster: "The villagers are
 Hilda (guard), Joss (farmer), ... Nobody else lives in the village." Without it, a name made up
 in a lie (Tom's "old Wick, the south gate man") was looked for during five days, and the
-narrator wrote it on a sack; with it, the lie can be called a lie. `facts` are known by some people only:
+narrator wrote it on a sack; with it, the lie can be called a lie. The places are listed the same
+way ("there is no other place"): a "mill door" born in a lie became the center of two days of
+promises to go there. Last comes "At night everyone sleeps at home.", which the engine enforces,
+so nobody plans a night watch that cannot happen. `facts` are known by some people only:
 `sim/situation.py` makes each one a memory of theirs, tagged with its seed. A fact triggers no
 decision by itself. Dates in these texts are absolute, because they are read again days later.
 
