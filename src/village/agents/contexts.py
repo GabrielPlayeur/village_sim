@@ -9,12 +9,14 @@ from village.models.contexts import (
     InterviewContext,
     Line,
     Named,
+    NarrateContext,
     PersonView,
     ReflectContext,
     SaidLine,
     SpeakContext,
     SummarizeContext,
 )
+from village.models.llm_io import Action
 from village.models.memory import MemoryEntry
 from village.world.actions import audience, legal_actions
 from village.world.state import NpcState, WorldState
@@ -124,6 +126,32 @@ def summarize_context(
         target=Named(id=target.id, name=target.name),
         topic=topic,
         lines=lines,
+    )
+
+
+def narrate_context(
+    state: WorldState,
+    npc: NpcState,
+    action: Action,
+    facts: list[str],
+    findings: list[str],
+    records: list[str],
+) -> NarrateContext:
+    """A thing looked at closely, with what is true: no memory of the one who looks."""
+    thing = action.examine or ""
+    return NarrateContext(
+        clock=_clock_view(state),
+        location=_location(state, npc.location),
+        examiner=_named(npc),
+        companions=[
+            _named(state.npcs[o]) for o in action.companions if o in state.npcs
+        ],
+        task=action.task or f"looking closely at {thing}",
+        thing=thing,
+        situation=state.situation,
+        facts=facts,
+        findings=findings,
+        records=records,
     )
 
 

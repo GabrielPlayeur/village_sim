@@ -5,9 +5,15 @@ from pathlib import Path
 
 import pytest
 
-from village.agents.controller import Decision, Reflection, Speech, Summary
+from village.agents.controller import Decision, Finding, Reflection, Speech, Summary
 from village.config import load_config
-from village.models.llm_io import Action, ReflectOutput, SpeakOutput, SummarizeOutput
+from village.models.llm_io import (
+    Action,
+    NarrateOutput,
+    ReflectOutput,
+    SpeakOutput,
+    SummarizeOutput,
+)
 from village.models.options import BudgetLimits, ModelChoice, RunOptions
 from village.recording.event_log import EventLog
 from village.run import TASKS
@@ -42,6 +48,8 @@ class ScriptedController:
         self.reflect_calls = []
         self.summarize_calls = []
         self.summaries: list[str] = []  # "" makes an invalid-looking empty summary
+        self.narrate_calls = []
+        self.findings: list[str] = []  # what close looks show, in order
         self.reflections: dict[str, ReflectOutput] = {}  # used every night
         self.reflections_valid = True
         self.valid = True  # of decisions
@@ -79,6 +87,15 @@ class ScriptedController:
                     SummarizeOutput(summary=text), f"m{len(self.summarize_calls)}", True
                 )
             )
+        return results
+
+    async def narrate(self, contexts):
+        results = []
+        for context in contexts:
+            self.narrate_calls.append(context)
+            text = self.findings.pop(0) if self.findings else ""
+            call_id = f"n{len(self.narrate_calls)}"
+            results.append(Finding(NarrateOutput(finding=text), call_id, True))
         return results
 
     async def reflect(self, contexts):

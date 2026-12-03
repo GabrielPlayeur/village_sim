@@ -15,7 +15,7 @@ SHOWCASE = EXPORT / "showcase.html"  # written by make_showcase.py
 
 # The rules each task's system prompt starts with, read from the code when the page is
 # built, so that the page never shows an outdated prompt.
-PROMPT_TASKS = ("decide", "speak", "summarize", "reflect", "interview")
+PROMPT_TASKS = ("decide", "speak", "summarize", "reflect", "narrate", "interview")
 
 LEGEND = [
     ("llm", "LLM calls, and what goes into them"),

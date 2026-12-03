@@ -158,6 +158,10 @@ def measure(run_dir: Path, day: int | None = None) -> dict[str, Any]:
         "whispered lines": f"{sum(line['whisper'] for line in lines)}/{len(lines)}",
         "said to everyone": sum(bool(line.get("to_everyone")) for line in lines),
         "lines with a fact": sum(bool(line["seed_ids"]) for line in lines),
+        "things examined": sum(e["type"] == "examined" for e in events),
+        "findings made": sum(
+            e["type"] == "examined" and bool(e["payload"]["call_id"]) for e in events
+        ),
         "facts reach": ", ".join(f"{k} {v['reached']}" for k, v in facts.items())
         or "-",
         "calls": sum(summary.get("llm_calls", {}).values()),

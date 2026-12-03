@@ -10,6 +10,7 @@ from village.models.content import SimSettings
 from village.models.contexts import (
     Context,
     DecideContext,
+    NarrateContext,
     ReflectContext,
     SpeakContext,
     SummarizeContext,
@@ -17,6 +18,7 @@ from village.models.contexts import (
 from village.models.llm_io import (
     Action,
     DecideOutput,
+    NarrateOutput,
     ReflectOutput,
     SpeakOutput,
     SummarizeOutput,
@@ -61,6 +63,15 @@ class Summary:
     valid: bool
 
 
+@dataclass
+class Finding:
+    """What a close look at a thing showed, and the call it came from."""
+
+    output: NarrateOutput
+    call_id: str
+    valid: bool
+
+
 class Controller(Protocol):
     """Chooses for a batch of NPCs at once, so LLM calls can run concurrently."""
 
@@ -81,6 +92,10 @@ class Controller(Protocol):
 
     async def summarize(self, contexts: list[SummarizeContext]) -> list[Summary]:
         """One summary per finished conversation, in the same order."""
+        ...
+
+    async def narrate(self, contexts: list[NarrateContext]) -> list[Finding]:
+        """One finding per thing examined, in the same order."""
         ...
 
 
@@ -154,6 +169,23 @@ class LLMController:
             assert isinstance(result.output, SummarizeOutput)
             summaries.append(Summary(result.output, request.call_id, result.valid))
         return summaries
+
+    async def narrate(self, contexts: list[NarrateContext]) -> list[Finding]:
+        """See Controller."""
+        requests = [
+            self._request(
+                "narrate",
+                ctx,
+                f"narrate-{ctx.clock.tick}-{ctx.examiner.id}",
+                npc=ctx.examiner.id,
+            )
+            for ctx in contexts
+        ]
+        findings = []
+        for request, result in zip(requests, await self._caller.call(requests)):
+            assert isinstance(result.output, NarrateOutput)
+            findings.append(Finding(result.output, request.call_id, result.valid))
+        return findings
 
     def _request(
         self, task: str, context: Context, call_id: str, npc: str | None = None

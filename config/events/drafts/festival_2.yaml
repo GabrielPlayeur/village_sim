@@ -58,7 +58,7 @@ characters:
   - curious
   - daydreamer
   - generous
-  speech_style: Chatty and familiar, often calls people 'dear'.
+  speech_style: Chatty and warm with everyone.
   backstory: TODO
   routine: TODO
   goals:
@@ -95,7 +95,7 @@ characters:
   - curious
   - sarcastic
   - gossipy
-  speech_style: Sighs a lot, and sometimes starts with 'I should not say this, but'.
+  speech_style: Sighs a lot, and pretends to hesitate before passing on gossip.
   backstory: TODO
   routine: TODO
   goals:

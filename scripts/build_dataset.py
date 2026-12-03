@@ -11,7 +11,7 @@ it comes from:
 Filters, each counted in stats.json under "dropped":
 - invalid: the model's answer could not be parsed (the engine used a fallback);
 - illegal: a decide answer whose action broke the rules (the engine imposed a rest);
-- empty: a summary with no text, or a line with no words;
+- empty: a summary or a finding with no text, or a line with no words;
 - repeated_line: a speak answer that repeats a line already said in that conversation;
 - duplicate: the same messages, answer included, already kept;
 - too_long: longer than --max-tokens (estimated at 4 characters per token).
@@ -33,13 +33,18 @@ from typing import Any, get_args
 from rerender import _outcomes, is_pilot_run, is_test_run, rerender_call
 
 from village.models.content import PromptStyle
+from village.models.llm_io import Task
 from village.models.records import CallRecord
 
 CHARS_PER_TOKEN = 4  # shortcut: no tokenizer here; check real lengths when training
 
 
 def examples_of_run(
-    run_dir: Path, style: PromptStyle, max_tokens: int, dropped: Counter[str]
+    run_dir: Path,
+    style: PromptStyle,
+    max_tokens: int,
+    dropped: Counter[str],
+    tasks: tuple[str, ...] = get_args(Task),
 ) -> list[dict[str, Any]]:
     """The examples of one run that pass the filters; counts the others in `dropped`."""
     config = json.loads((run_dir / "config.json").read_text("utf-8"))
@@ -48,6 +53,8 @@ def examples_of_run(
     with (run_dir / "calls.jsonl").open(encoding="utf-8") as lines:
         for line in lines:
             record = CallRecord.model_validate_json(line)
+            if record.task not in tasks:
+                continue
             outcome = outcomes.get(record.call_id)
             reason = rejection(record, outcome)
             if reason is not None:
@@ -80,6 +87,8 @@ def rejection(record: CallRecord, outcome: str | None) -> str | None:
         return "illegal"
     output = record.parsed_output
     if record.task == "summarize" and not output["summary"].strip():
+        return "empty"
+    if record.task == "narrate" and not output["finding"].strip():
         return "empty"
     if record.task == "speak":
         said = output["utterance"].strip()
@@ -118,13 +127,18 @@ def stats(examples: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def build(
-    runs: list[Path], out: Path, style: PromptStyle, val_share: float, max_tokens: int
+    runs: list[Path],
+    out: Path,
+    style: PromptStyle,
+    val_share: float,
+    max_tokens: int,
+    tasks: tuple[str, ...] = get_args(Task),
 ) -> dict[str, Any]:
     """Write train.jsonl, val.jsonl and stats.json; return the stats."""
     dropped: Counter[str] = Counter()
     examples, seen = [], set()
     for run in runs:
-        for example in examples_of_run(run, style, max_tokens, dropped):
+        for example in examples_of_run(run, style, max_tokens, dropped, tasks):
             key = json.dumps(example["messages"], ensure_ascii=False)
             if key in seen:
                 dropped["duplicate"] += 1
@@ -166,6 +180,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--val-share", type=float, default=0.1)
     parser.add_argument("--max-tokens", type=int, default=4096)
     parser.add_argument(
+        "--tasks",
+        nargs="+",
+        choices=get_args(Task),
+        default=get_args(Task),
+        help="tasks to learn (default: all; narrate may be left to a bigger model)",
+    )
+    parser.add_argument(
         "--allow-test", action="store_true", help="accept runs of test events"
     )
     args = parser.parse_args(argv)
@@ -175,7 +196,14 @@ def main(argv: list[str] | None = None) -> None:
     test_runs = [run.name for run in args.runs if is_test_run(run)]
     if test_runs and not args.allow_test:
         parser.error(f"runs of test events: {test_runs} (see --allow-test)")
-    report = build(args.runs, args.out, args.style, args.val_share, args.max_tokens)
+    report = build(
+        args.runs,
+        args.out,
+        args.style,
+        args.val_share,
+        args.max_tokens,
+        tuple(args.tasks),
+    )
     for side in ("train", "val"):
         counts = {task: s["examples"] for task, s in report[side].items()}
         print(f"{side}: {sum(counts.values())} examples {counts}")

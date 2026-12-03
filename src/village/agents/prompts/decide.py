@@ -32,6 +32,8 @@ at once (news, a confession, an accusation, a question to all)
   task_kind: work (your job), craft (making or repairing), leisure, expression (singing, \
 praying, carving...) or rest
   duration: 1 to 8 hours
+  examine: to look closely at a thing (read a letter, open a sack, search a cart), name \
+it here: you will find out what it truly shows, and so will everyone here. Else null
 companions (go_to and do_task): ids of people here you ask to come along or join in; \
 each one is asked and may refuse. [] to go or do it alone.
 intention_id: the intention this action serves, or null. Your plan is only a guide.
@@ -40,7 +42,8 @@ Use the ids in parentheses, and null for the fields you do not need."""
 _RULES_SHORT = """\
 Choose your next action: continue, go_to (a location, or a target: someone not here),
 talk_to (with a short topic; target "everyone" to speak to all here) or do_task (task
-starting with an -ing verb, task_kind work, craft, leisure, expression or rest, duration 1 to 8).
+starting with an -ing verb, task_kind work, craft, leisure, expression or rest, duration 1 to 8;
+examine: a thing to look closely at, to learn what it truly shows).
 For go_to and do_task, companions: people here you ask to do it with you ([] if alone).
 Use the ids in parentheses, null for unused fields."""
 
@@ -48,7 +51,7 @@ _FORMAT = """\
 Answer with JSON only:
 {"reason": "<max 20 words>", "action": {"type": "...", "target": null, \
 "location": null, "topic": null, "task": null, "task_kind": null, "duration": null, \
-"intention_id": null, "companions": []}}"""
+"intention_id": null, "companions": [], "examine": null}}"""
 
 
 def render_decide(context: DecideContext, style: PromptStyle) -> tuple[str, str]:
@@ -130,7 +133,7 @@ def _legal_actions(actions: list[Action]) -> str:
             targets = ", ".join(a.target or "" for a in same)
             lines.append(f"- talk_to, target: {targets} (with a topic)")
         elif kind == "do_task":
-            line = "- do_task (task, task_kind, duration 1-8)"
+            line = "- do_task (task, task_kind, duration 1-8, examine or null)"
             company = [c for a in same for c in a.companions]
             if company:
                 line += f"; companions: {', '.join(company)}"

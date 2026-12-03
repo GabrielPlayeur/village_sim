@@ -137,8 +137,29 @@ class SummarizeContext(BaseModel):
     lines: list[SaidLine]
 
 
+class NarrateContext(BaseModel):
+    """Input of a `narrate` prompt: a thing looked at closely, and what is true. No
+    memory and no opinion of the one who looks: the truth must not lean on suspicions."""
+
+    clock: ClockView
+    location: Named
+    examiner: Named
+    companions: list[Named]
+    task: str
+    thing: str
+    situation: str
+    facts: list[str]  # the true starting facts, secret ones included
+    findings: list[str]  # earlier findings, all true: never contradict them
+    records: list[str]  # summaries of recent conversations about the thing
+
+
 Context = (
-    DecideContext | SpeakContext | ReflectContext | SummarizeContext | InterviewContext
+    DecideContext
+    | SpeakContext
+    | ReflectContext
+    | SummarizeContext
+    | NarrateContext
+    | InterviewContext
 )
 
 CONTEXT_MODELS: dict[str, type[BaseModel]] = {
@@ -146,5 +167,6 @@ CONTEXT_MODELS: dict[str, type[BaseModel]] = {
     "speak": SpeakContext,
     "reflect": ReflectContext,
     "summarize": SummarizeContext,
+    "narrate": NarrateContext,
     "interview": InterviewContext,
 }

@@ -24,7 +24,7 @@ A 9B model in Q4 is about 6 GB, so it fits on an 8–12 GB gaming GPU, without a
 |---|---|---|
 | God mode: interventions at given ticks | **No god.** A starting situation and starting facts, then no outside event | simpler, and the story comes from the NPCs |
 | Output: the demo and automatic metrics | Logs and metrics, **plus interviews of the NPCs** | it shows whether an NPC's story really changed it |
-| 2 tasks: `decide`, `speak` | 4 tasks: `decide`, `speak`, `reflect`, `summarize`, plus `interview` outside of the simulation | opinions, intentions and plans need a nightly reflection; summaries keep memories short |
+| 2 tasks: `decide`, `speak` | 5 tasks: `decide`, `speak`, `reflect`, `summarize`, `narrate`, plus `interview` outside of the simulation | opinions, intentions and plans need a nightly reflection; summaries keep memories short; a narrator says what a thing shows, or stories stall on objects nobody dares to describe (distilled too, unless the students narrate badly at evaluation) |
 | Every NPC decides at every tick | Activities last several ticks; an NPC decides only when triggered | far fewer calls |
 | `go_to`, `talk_to`, `work`, `give_item`, `rest` | `continue`, `go_to`, `talk_to`, `do_task` (free text) | social-only village: no objects, no money |
 | 5–6 NPCs with hand-made tensions | 8 NPCs in fixed roles, generated for each event; a model writes their backstories | many different villages for the dataset |
@@ -94,7 +94,10 @@ The engine is complete and tested with a mock model. Pilot runs of 1 to 2 days u
 - [x] Behaviour after the first pilots: tasks paused by a talk, facts about the day in the prompt, a usual day per character, one memory per conversation, a second decision after a lost race, neglected duties, walks anywhere in one tick, joint walks and tasks with consent, actions agreed in a talk (`come_along`), conversations remembered as a short summary, bystanders keeping at most two lines.
 - [x] 7-day rumor pilot (0.40 $): the story stalled from day 3 (the same public scene planned every night), work fell to 11% of the hours, 40% of the hours were walks, and 413 of 415 interruptions came from overhearing one's own name.
 - [x] Fixes: one's own name overheard no longer interrupts, `talk_to` "everyone" (a line said aloud to the whole room, interrupting nobody), absent people shown where they were last seen, topics cut at 10 words, the reflection drops intentions that are done, seeds kept only where the words still speak of the fact.
-- [ ] Run the same 7-day pilot again and compare (`behaviour_report.py`: cost, hours of work and walking, lines to everyone, lines with a fact).
+- [x] Run the same pilot again and compare (`behaviour_report.py`, `analyse_run.py`).
+- [x] Walks straight to a person, public lines said in turns, invitations that say their cost, six-line conversations. 5-day pilot (0.25 $): plans kept (3 slots dropped instead of 115), 17% fewer walk hours, the first refusals (27), but 44 illegal walks (invitations answered with the asker as target, fixed) and a story stalled on a ledger nobody dared to read out.
+- [x] A narrator for close looks (`do_task` with `examine`): what a thing shows is decided once, from the true facts, and told to all present.
+- [ ] 3-day pilot: does the story move past its first object? Then fix the number of days.
 
 ### 3. Event generation
 - [x] Merge of Esteban's random villagers and lores, and of the relationship rules of `npc-generation`.
@@ -131,7 +134,7 @@ Decided: we interview at the start and at the end; the model that played the vil
 
 ### 7. Data (distillation)
 - [ ] Teacher runs on many events.
-- [x] Extract and re-render `decide`, `speak`, `reflect` and `summarize` calls; invalid calls skipped; test villages refused.
+- [x] Extract and re-render `decide`, `speak`, `reflect`, `summarize` and `narrate` calls; invalid calls skipped; test villages refused; `--tasks` leaves a task out.
 - [x] `scripts/build_dataset.py`: student style, filters (invalid, illegal actions, empty answers, repeated lines, duplicates, too long), split train/val by event, stats per task.
 - [ ] Filters still to do: loops, out of character. Manual review of a sample.
 - [ ] Hard cases: absurd facts, facts that contradict what the NPC knows.

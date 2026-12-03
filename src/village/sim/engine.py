@@ -23,6 +23,7 @@ from village.sim.activities import count_the_day, finish_due_activities
 from village.sim.conversation import run_conversations
 from village.sim.deciding import decide_step
 from village.sim.duties import count_duty_hour, notice_neglected_duties
+from village.sim.examining import examine_things
 from village.sim.night import run_night_tick
 from village.sim.perception import see_each_other
 from village.sim.simulation import Simulation
@@ -134,6 +135,7 @@ async def run_tick(sim: Simulation) -> None:
         return
     triggers = collect(sim)
     meetings = await decide_step(sim, triggers)
+    await examine_things(sim)  # before talk: what is found can be told this hour
     await run_conversations(sim, meetings)
     count_the_day(sim)
     count_duty_hour(sim)

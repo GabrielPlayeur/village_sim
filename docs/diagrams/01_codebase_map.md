@@ -9,7 +9,7 @@ flowchart LR
         itv["interview.py, interviews/<br/>questions, session, report"]:::code
         sim["sim/<br/>engine, simulation<br/>triggers, deciding<br/>activities, conversation<br/>speech, perception<br/>walking, duties<br/>situation, night, reflecting"]:::code
         agents["agents/<br/>controller, contexts<br/>memory, retrieval<br/>embedding, reflection<br/>provenance"]:::code
-        prompts["agents/prompts/<br/>decide, speak, reflect<br/>summarize, interview, sections"]:::code
+        prompts["agents/prompts/<br/>decide, speak, reflect<br/>summarize, narrate, interview, sections"]:::code
         world["world/<br/>state, clock<br/>graph, actions"]:::code
         llm["llm/<br/>caller, client, build<br/>openai_compat, mock<br/>parsing, budget"]:::llm
         recording["recording/<br/>event_log, call_log<br/>run_dir, resume<br/>summary, metrics<br/>behaviour, gatherings<br/>common, report"]:::data

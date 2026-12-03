@@ -4,9 +4,9 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-Task = Literal["decide", "speak", "reflect", "summarize"]
+Task = Literal["decide", "speak", "reflect", "summarize", "narrate"]
 # Interviews are not part of the simulation, nor of the training data.
-CallTask = Literal["decide", "speak", "reflect", "summarize", "interview"]
+CallTask = Literal["decide", "speak", "reflect", "summarize", "narrate", "interview"]
 DayPeriod = Literal["morning", "afternoon", "evening"]
 ActionType = Literal["continue", "go_to", "talk_to", "do_task"]
 TaskKind = Literal["work", "craft", "leisure", "expression", "rest"]
@@ -28,6 +28,8 @@ class Action(BaseModel):
     intention_id: str | None = None
     # go_to and do_task: people here asked to come along or join in; they may refuse.
     companions: list[str] = []
+    # do_task: a thing looked at closely; the narrator says what is found, for good.
+    examine: str | None = None
 
 
 class Proposal(BaseModel):
@@ -102,6 +104,12 @@ class SummarizeOutput(BaseModel):
     summary: str
 
 
+class NarrateOutput(BaseModel):
+    """Output of the `narrate` task: what a close look at a thing shows, now true."""
+
+    finding: str
+
+
 class InterviewOutput(BaseModel):
     """Output of the `interview` task."""
 
@@ -115,6 +123,7 @@ OUTPUT_MODELS: dict[str, type[BaseModel]] = {
     "speak": SpeakOutput,
     "reflect": ReflectOutput,
     "summarize": SummarizeOutput,
+    "narrate": NarrateOutput,
     "interview": InterviewOutput,
 }
 
@@ -134,6 +143,8 @@ FALLBACKS: dict[str, BaseModel] = {
     "reflect": ReflectOutput(opinions=[], intentions=[], plan=[]),
     # Empty: the engine then keeps the conversation word for word.
     "summarize": SummarizeOutput(summary=""),
+    # Empty: nothing clear is found, and the thing can be examined again.
+    "narrate": NarrateOutput(finding=""),
     "interview": InterviewOutput(
         answer="(no answer)", emotion="neutral", because_memory_ids=[]
     ),

@@ -39,6 +39,8 @@ sequenceDiagram
     E->>M: _apply: walk (the whole way, in the tick), task or talk, alone or together
     Note over E: talk_to "everyone": one line said aloud to all here, no conversation
     Note over E: a free NPC who lost a race decides once more (second round)
+    E->>L: narrate each thing examined this tick (do_task with examine), unless already found
+    E->>M: the examiner and everyone there remember the finding, true for good
     E->>L: lines said to everyone, in turns per place: each speaker hears those before, all present remember them
     loop up to max_turns = 6, all conversations together
         E->>R: speak_context (with a proposal to answer, if any)

@@ -7,6 +7,7 @@ from village.llm.client import LLMRequest, LLMResponse
 from village.models.contexts import (
     DecideContext,
     InterviewContext,
+    NarrateContext,
     ReflectContext,
     SpeakContext,
     SummarizeContext,
@@ -15,6 +16,7 @@ from village.models.llm_io import (
     DecideOutput,
     IntentionUpdate,
     InterviewOutput,
+    NarrateOutput,
     OpinionUpdate,
     PlanItem,
     Proposal,
@@ -39,6 +41,8 @@ _TASKS = [
     ("humming an old song", "expression"),
     ("taking a nap", "rest"),
 ]
+_THINGS = ["the old chest", "the muddy cart", "the notice on the door"]
+_EXAMINE = 0.05
 _WHISPER = 0.2
 _PROPOSE = 0.1
 _EMOTIONS = ["neutral", "happy", "curious", "suspicious", "amused"]
@@ -64,6 +68,8 @@ def _answer(request: LLMRequest) -> str:
         return _reflect(request.context, rng)
     if isinstance(request.context, SummarizeContext):
         return _summarize(request.context)
+    if isinstance(request.context, NarrateContext):
+        return _narrate(request.context, rng)
     if isinstance(request.context, InterviewContext):
         return _interview(request.context, rng)
     raise TypeError(f"the mock cannot answer {request.task}")
@@ -84,6 +90,8 @@ def _decide(context: DecideContext, rng: random.Random) -> str:
     if kind == "do_task":
         details["task"], details["task_kind"] = rng.choice(_TASKS)
         details["duration"] = rng.randint(MIN_DURATION, MAX_DURATION)
+        if rng.random() < _EXAMINE:
+            details["examine"] = rng.choice(_THINGS)
     intentions = [None, *[intention.id for intention in context.intentions]]
     details["intention_id"] = rng.choice(intentions)
     return DecideOutput(
@@ -129,6 +137,12 @@ def _summarize(context: SummarizeContext) -> str:
         f"{context.topic}. {first.speaker} said: {first.text}"
     )
     return SummarizeOutput(summary=summary).model_dump_json()
+
+
+def _narrate(context: NarrateContext, rng: random.Random) -> str:
+    mark = rng.choice(["a torn corner", "a fresh stain", "three names in ink"])
+    finding = f"On {context.thing} there is {mark}."
+    return NarrateOutput(finding=finding).model_dump_json()
 
 
 def _interview(context: InterviewContext, rng: random.Random) -> str:

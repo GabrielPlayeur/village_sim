@@ -81,6 +81,8 @@ class WorldState:
     # Who talks with whom this tick (or to "everyone"): set by the decide step, read by
     # later decisions.
     talking: dict[str, str] = field(default_factory=dict)
+    # What close looks found, by thing (see sim/examining.py): true from then on.
+    findings: dict[str, str] = field(default_factory=dict)
 
     def at(self, location: str, exclude: tuple[str, ...] = ()) -> list[NpcState]:
         """NPCs at a location, in cast order."""

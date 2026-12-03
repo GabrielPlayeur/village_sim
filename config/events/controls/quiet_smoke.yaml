@@ -60,7 +60,7 @@ characters:
   - gossipy
   - curious
   - kind
-  speech_style: Chatty and familiar, often calls people 'dear', trades news for news.
+  speech_style: Chatty and warm with everyone, trades news for news.
   goals:
   - Know everything that happens in the village
   - Keep the tavern full every evening
@@ -120,7 +120,7 @@ characters:
   - gossipy
   - jealous
   - pious
-  speech_style: Sighs a lot, and sometimes starts with 'I should not say this, but'.
+  speech_style: Sighs a lot, and pretends to hesitate before passing on gossip.
   goals:
   - Be invited everywhere
   - See her old rivals humbled

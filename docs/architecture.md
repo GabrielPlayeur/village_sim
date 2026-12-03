@@ -76,7 +76,8 @@ event cannot use them.
         no                                                        |
         |   2  collect triggers: who must decide, and why         |
         |   3  decide (LLM batch), check, execute in random order |
-        |   4  conversations: speak (one LLM batch per turn)      |
+        |   4  examine: narrate what close looks find (LLM batch) |
+        |   5  conversations: speak (one LLM batch per turn)      |
         +-------------------------------------------------------->|
 ```
 
@@ -158,7 +159,9 @@ and `-invited` for an answer to an invitation (`decide-<tick>-<npc>-invited`); a
 then leads to where that person is when it is settled, even if they set off earlier in the same
 tick. Villagers know their village: in a 7-day pilot, 89% of the walks NPCs chose were to find or fetch someone, and 35% of all walks led back where they started
 (`destination` in `world/actions.py`; the logged
-`executed.location` is the place reached). The village is small: the walkers are there within
+`executed.location` is the place reached). A target who is already here, with a place given,
+means "go there with them": that is how invitations were answered (`go_to` with the one who asks
+as target), and taking it as "walk to them" made 44 illegal walks and imposed rests in one run. The village is small: the walkers are there within
 the tick, whatever the distance, and decide again at the next one. Everybody sees them leave
 ("<name> left for <destination>."), pass by the places on the way ("<name> passed by on the
 way to <destination>.") and arrive ("<name> arrived from <place>."); people at the destination
@@ -209,6 +212,31 @@ remembers "I finished <task>", or "I left <task> unfinished" if it drops it. Bei
 not stop a task. Starting a conversation does not stop it either: the task is put aside
 (`pause_task`) and goes on after the conversation, with one hour less (`resume_task`); only moving
 away or starting another task abandons it. A paused task does not survive the night.
+
+## Close looks: the narrator says what a thing shows
+
+Villagers invent things in their talk: a ledger with a damp page, a sealed sack. Then they wait
+for someone to say what is inside, and nobody dares, since nothing in their prompt says it. In
+one five-day pilot, the whole village asked every day to "read the damp leaf at first light":
+150 actions about the ledger, and the story stood still from day 2.
+
+A `do_task` may name a thing in `examine` ("Tom's ledger"). The hour the task begins, the
+**narrator** (`sim/examining.py`, prompt `agents/prompts/narrate.py`) says in one or two
+concrete sentences what is found. It sees the situation, the true starting facts (secret ones
+included), the earlier findings and the summaries of recent conversations that name the thing;
+never anyone's memories or opinions, so that the truth does not follow the suspicions of the
+one who looks. The finding is then true for good:
+
+- it is kept in `WorldState.findings`, by thing (`thing_key`: "The Ledger." and "the ledger"
+  are the same); a second look shows the same, without a call;
+- the one who looks remembers "I examined Tom's ledger: ...", everyone awake there "Mara
+  examined Tom's ledger: ..." (importance 6: talked about, without the whole room turning at
+  once). The seeds of the facts it speaks of are kept, so a finding can spread a fact;
+- an empty answer (a failed call) means "nothing clear": nothing is kept, and the thing can be
+  examined again.
+
+What people then say about it is up to them: the examiner may keep quiet, lie or accuse. The
+narrator runs before the conversations, so that a finding can be told the same hour.
 
 ## Work leaves traces
 
@@ -365,9 +393,16 @@ context into messages with the pure function `render(task, context, style)`. Con
 `calls.jsonl`, so `scripts/rerender.py` can rebuild any prompt in either style. Only the `full`
 style lists the legal actions: a student trained on `short` must learn the rules.
 
-The dataset has four tasks: `decide`, `speak`, `reflect` and `summarize`. The student summarizes
-too: small models tend to drop or invent details, and a lost fact would spread through every
-later memory. `interview` calls stay out of it.
+The dataset has five tasks: `decide`, `speak`, `reflect`, `summarize` and `narrate`. The student
+summarizes too: small models tend to drop or invent details, and a lost fact would spread through
+every later memory. `interview` calls stay out of it.
+
+`narrate` is in the dataset too (decision of December 2026), although it has few examples (a few
+per run) and is a referee's job rather than a villager's. **This choice can be changed** if the
+students narrate badly at evaluation (vague findings, findings that contradict the facts): the
+narrator would then stay on a bigger model (the 9B student or the teacher) while the students
+play the villagers. Dropping it from the dataset needs no code change:
+`scripts/build_dataset.py --tasks decide speak reflect summarize`.
 
 The `decide` prompt also gives facts about the moment, never advice: the exact hour, what each
 person present is doing ("Now: kneading dough."), and the NPC's own day so far ("Your day so far:
@@ -402,6 +437,7 @@ false), the model asked for and the exact `served_model`. `summary.json` average
 | Clock, graph, state, actions | `world/` |
 | Triggers, activities | `sim/triggers.py`, `sim/activities.py` |
 | Decide step | `sim/deciding.py` |
+| Close looks (narrator) | `sim/examining.py`, `agents/prompts/narrate.py` |
 | Conversations, spoken lines | `sim/conversation.py`, `sim/speech.py` |
 | Reflection | `sim/reflecting.py` (batch), `agents/reflection.py` (rules) |
 | Night | `sim/night.py` |
@@ -438,6 +474,7 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 | `conversation_ended` | conversation_id, turns, why (`agreed`, `ended_by_speaker` or `turn_limit`), ended_by, summary, summary_call_id (null when kept word for word) |
 | `memory_added`, `memory_refreshed` | memory (the full entry) |
 | `reflect` | call_id, valid, opinion_changes, intentions, plan, dropped |
+| `examined` | thing, key, finding (null: nothing clear), call_id (null when known before or nothing found); actors: the examiner, then everyone who saw it |
 | `sleep_started` | location |
 | `fact_given` | seed_id, text (before the first tick; the actors know it) |
 | `duty_neglected` | period, text, noticed_by (at the first tick after the morning or the afternoon) |

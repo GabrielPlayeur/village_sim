@@ -24,8 +24,9 @@ Rules:
    trouble if it came out. If the `brief` asks for a particular secret, write that one.
 6. `speech_style` is drawn: keep it, and let the backstory agree with it. `""` means the
    person has no particular way of speaking: leave it empty. Where it is still TODO, write
-   one sentence on how the person talks, unlike anyone else in the file: a manner, not a
-   phrase to repeat in every line, and nothing about whispering (the person chooses when).
+   one sentence on how the person talks, unlike anyone else in the file: a manner, never a
+   quoted word or phrase (the model would repeat it in every line), and nothing about
+   whispering (the person chooses when).
 7. Relationship notes written `TODO (hint: ...)`: one sentence, at most 20 words, in the first
    person, saying what the first person thinks of the second ("Bram took me in when nobody
    else would."). It must agree with the affinity (-5 hatred, 0 indifference, +5 love) and

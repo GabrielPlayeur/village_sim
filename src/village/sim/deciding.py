@@ -219,7 +219,8 @@ def _same_request(sim: Simulation, job: _Job, leader: _Job) -> bool:
         and mine.type == theirs.type
         and (
             mine.type == "do_task"
-            or destination(sim.state, mine) == destination(sim.state, theirs)
+            or destination(sim.state, mine, job.npc)
+            == destination(sim.state, theirs, leader.npc)
         )
     )
 
@@ -267,7 +268,7 @@ def _invitation(sim: Simulation, job: _Job, invitee: NpcState) -> Trigger:
     if len(action.companions) > 1:
         who = f"{_names(sim, action.companions)} (you among them)"
     if action.type == "go_to":
-        place = sim.state.location_name(destination(sim.state, action) or "")
+        place = sim.state.location_name(destination(sim.state, action, asker) or "")
         asked = f"{asker.name} asks {who} to go to {place} together."
     else:
         asked = f"{asker.name} asks {who} to join in {action.task}."
@@ -336,7 +337,7 @@ def _resolve(sim: Simulation, tick: _Tick, job: _Job) -> Trigger | None:
         and executed.target
     ):
         # Logged and walked as a walk to the place where that person is now.
-        place = destination(sim.state, executed)
+        place = destination(sim.state, executed, npc)
         executed = executed.model_copy(update={"location": place})
     _log(sim, job, outcome, reason, executed)
     if outcome == "conflict":
@@ -493,6 +494,8 @@ def _apply(
     """Carry out a valid action, and let people see it."""
     seeds = carried_seeds(npc, action, provenance)
     if action.type == "do_task":
+        if action.examine:
+            sim.examinations.append((npc.id, action))
         company = _take_along(sim, tick, action.companions)
         for worker in [npc, *company]:
             others = [w.id for w in [npc, *company] if w is not worker]

@@ -271,3 +271,17 @@ def test_go_to_a_person_checks_the_person(sim):
     assert check(sim.state, mara, Action(type="go_to", target="mara")) == (
         "target_is_self"
     )
+
+
+def test_accepting_with_the_asker_as_target_goes_to_the_place(sim):
+    """Tom answered Bram's invitation with target "bram": that means "with Bram"."""
+    _ask(
+        sim,
+        answer=Action(
+            type="go_to", target="mara", location="farm", companions=["mara"]
+        ),
+    )
+    mara, tom = sim.state.npcs["mara"], sim.state.npcs["tom"]
+    assert mara.location == tom.location == "farm"
+    outcomes = {e.actors[0]: e.payload for e in _actions(sim, 1)}
+    assert outcomes["tom"]["reason"] == "taken_along"

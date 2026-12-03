@@ -60,6 +60,7 @@ def test_rerender_all_tasks_in_both_styles(tmp_path):
             "speak",
             "reflect",
             "summarize",
+            "narrate",
         }
         assert len(examples) == len(calls)
         for example in examples:
@@ -79,7 +80,7 @@ def test_a_full_run_rerenders_to_exactly_what_a_short_run_logs(tmp_path):
     logged = _calls(short)
     examples = list(
         rerender.rerender_run(
-            full, "short", ["decide", "speak", "reflect", "summarize"]
+            full, "short", ["decide", "speak", "reflect", "summarize", "narrate"]
         )
     )
     assert len(examples) == len(logged)
@@ -315,6 +316,11 @@ def test_the_dataset_keeps_clean_calls_and_counts_the_others(tmp_path):
     assert (
         example["event"] == "smoke" and example["messages"][-1]["role"] == "assistant"
     )
+    assert "narrate" in report["train"]
+    without = build_dataset.build(
+        [run_dir], tmp_path / "data2", "short", 0.1, 4096, ("decide", "speak")
+    )
+    assert set(without["train"]) == {"decide", "speak"}
 
 
 def test_the_dataset_drops_illegal_actions_and_repeated_lines():

@@ -25,6 +25,7 @@ EventType = Literal[
     "fact_given",
     "duty_neglected",
     "reflect",
+    "examined",
     "sleep_started",
     "run_stopped",
     "run_ended",
