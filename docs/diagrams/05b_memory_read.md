@@ -5,7 +5,7 @@ flowchart LR
     store["MemoryStore<br/>of one NPC"]:::state
     qd["decide query: place name, people<br/>present, trigger details"]:::code
     qs["speak query: partner (or audience),<br/>topic, last line<br/>(not this tick's spoken lines)"]:::code
-    score["score = 0.98^age + importance/10 + relevance<br/>x 0.5 if own_action"]:::code
+    score["score = 0.99^age + importance/10 + relevance<br/>(background: age 0)<br/>x 0.5 if own_action"]:::code
     top["retrieve: top_k = 8,<br/>then chronological"]:::code
     rs["reflect: all since last_reflection,<br/>40 most important"]:::code
     always["always added: opinions, active intentions,<br/>where absent people were last seen<br/>decide: plan_slot"]:::state

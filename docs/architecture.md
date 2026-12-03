@@ -310,7 +310,10 @@ tavern set off the next, and work fell to 11% of the hours.
 - **Memories** (`agents/memory.py`) are ranked by recency + importance + relevance
   (`agents/retrieval.py`). Relevance is keyword overlap, or embeddings with
   `--embeddings` (one vector per text, computed when the memory is written). The NPC's own
-  actions count half. An identical memory is refreshed (recent again, highest importance, merged
+  actions count half. Recency is 0.99 per tick of age (half after about 69 hours); at 0.98, day-1
+  memories were 1.5% of those recalled on day 3. Background memories (what an NPC knew before
+  the story) do not fade: without that, the scenario's secret was never recalled after day 1 and
+  the NPC who knew it wrote, on night 2, that the guard might be honest. An identical memory is refreshed (recent again, highest importance, merged
   seeds) instead of repeated, and never interrupts twice.
 - **Importance** is a heuristic per kind, in `models/memory.py`. Overhearing a line with one's own
   name in it is worth keeping, not an interruption.

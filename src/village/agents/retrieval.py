@@ -69,12 +69,18 @@ def score(
 ) -> float:
     """Weighted sum of recency, importance and relevance, each between 0 and 1."""
     total = (
-        settings.recency_weight * settings.recency_decay ** (tick - memory.tick)
+        settings.recency_weight * settings.recency_decay ** _age(memory, tick)
         + settings.importance_weight * memory.importance / 10
         + settings.relevance_weight * relevance(query, memory.content)
     )
     # What an NPC did itself is plentiful, and rarely worth telling.
     return total * (settings.own_action_weight if memory.kind == "own_action" else 1)
+
+
+def _age(memory: MemoryEntry, tick: int) -> int:
+    """What a villager knew before the story began (background) does not fade: at 0.98
+    per tick it was never recalled after day 1, and the scenario's secret was lost."""
+    return 0 if memory.kind == "background" else tick - memory.tick
 
 
 def retrieve(

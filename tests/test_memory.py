@@ -103,3 +103,13 @@ def test_importance_order():
     assert level["overheard"] < level["heard"] < level["whispered"]
     news = NEWS_IMPORTANCE
     assert news["overheard"] < news["heard"] < news["whispered"]
+
+
+def test_what_was_known_before_the_story_does_not_fade():
+    """On day 3 the scenario's secret must still beat yesterday's gossip."""
+    store = MemoryStore()
+    store.add(0, "background", "the guard takes silver", "background", 8)
+    store.add(40, "overheard", "gossip about bread", "x", 8)
+    assert _contents(retrieve(store.entries, "", 60, SETTINGS))[0] == (
+        "the guard takes silver"
+    )
