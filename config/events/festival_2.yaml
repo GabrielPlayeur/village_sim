@@ -11,7 +11,7 @@ situation: 'The village festival begins on the evening of day 3: stalls go up, a
 facts: []
 schedule:
 - {day: 3, hour: 18, news: 'The festival has begun at the tavern: the minstrels play, the stalls are open and the dancing starts.'}
-- {day: 4, hour: 6, news: 'The festival is over: the minstrels left at dawn and the stalls are coming down.'}
+- {day: 3, hour: 23, news: 'The festival is over: the minstrels pack up to leave at dawn, and the stalls come down on day 4.'}
 characters:
 - id: eustace
   slot: guard

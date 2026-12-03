@@ -45,3 +45,9 @@ def test_beats_happen_while_people_are_awake_and_within_the_run():
         Beat(day=1, hour=2, news="x")
     with pytest.raises(ValidationError):
         Scenario(name="x", days=2, schedule=[Beat(day=3, hour=18, news="x")])
+
+
+def test_an_end_at_23_comes_before_the_night_and_its_reflection(sim):
+    clock = sim.clock
+    end = clock.tick_at(3, 23)
+    assert not clock.is_night(end) and clock.starts_night(end + 1)

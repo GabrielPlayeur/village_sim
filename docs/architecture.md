@@ -16,7 +16,9 @@ is written in the event too: `schedule` lists news for everybody at a set day an
 such as "The festival has begun at the tavern" on day 3 at 18. At that hour `sim/situation.py`
 adds it to the situation ("Day 3, evening: ...") and gives everyone a background memory of it, which
 does not fade and makes them decide at once. Without it, a festival or an assembly announced in the
-situation never happened: on the day after, the villagers still waited for "the first tune". `situation` is
+situation never happened: on the day after, the villagers still waited for "the first tune". An end is announced at 23, before
+the night: the reflection of that night then writes intentions for after the festival, instead of
+"at the procession", which steered the next day back to a festival that was over. `situation` is
 what everybody knows and is in every prompt. The engine adds the roster: "The villagers are
 Hilda (guard), Joss (farmer), ... Nobody else lives in the village." Without it, a name made up
 in a lie (Tom's "old Wick, the south gate man") was looked for during five days, and the

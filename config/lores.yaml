@@ -6,6 +6,7 @@
 #   secrets:   slots whose character must have a secret (the brief says which one).
 #   schedule:  news everybody hears at a set day and hour (6 to 23), then part of the situation:
 #              the scheduled moment really happens, instead of being waited for forever.
+#              End it at 23, before the night: the night's reflection then plans for after.
 #   days:      length of the run (5 by default); drawn: false means only when asked by name.
 # Texts point at people by slot ({guard}, {villager_2}); use absolute dates ("day 2").
 # Lores of splits.yaml (held_out_lores) only go into test events.
@@ -18,6 +19,7 @@
   situation: "The village must choose its next headman at the assembly on the evening of day 4. Everyone may stand, and every vote matters."
   schedule:
     - {day: 4, hour: 18, news: "The assembly has begun at the tavern: whoever stands speaks now, and each villager says aloud whom they choose."}
+    - {day: 4, hour: 23, news: "The assembly is over: what was said there stands."}
   brief: "Give two or three characters a reason to want the post, and the others a reason to favor or fear one of them."
 
 - id: spy
@@ -39,7 +41,7 @@
   days: 4
   schedule:
     - {day: 3, hour: 18, news: "The festival has begun at the tavern: the minstrels play, the stalls are open and the dancing starts."}
-    - {day: 4, hour: 6, news: "The festival is over: the minstrels left at dawn and the stalls are coming down."}
+    - {day: 3, hour: 23, news: "The festival is over: the minstrels pack up to leave at dawn, and the stalls come down on day 4."}
 
 - id: rumor
   situation: "Smugglers have been using the road at night for weeks, and nobody was ever caught."
@@ -56,6 +58,7 @@
       known_by: [tavern_keeper]
   schedule:
     - {day: 3, hour: 19, news: "The birthday party for {villager_1} has begun at the tavern."}
+    - {day: 3, hour: 23, news: "The birthday party for {villager_1} is over."}
 
 - id: conflict
   situation: "{villager_1}'s door was smashed in the night before day 1, and nobody saw who did it."

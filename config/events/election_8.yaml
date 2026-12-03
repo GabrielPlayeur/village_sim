@@ -12,6 +12,7 @@ situation: The village must choose its next headman at the assembly on the eveni
 facts: []
 schedule:
 - {day: 4, hour: 18, news: 'The assembly has begun at the tavern: whoever stands speaks now, and each villager says aloud whom they choose.'}
+- {day: 4, hour: 23, news: 'The assembly is over: what was said there stands.'}
 characters:
 - id: blanche
   slot: guard

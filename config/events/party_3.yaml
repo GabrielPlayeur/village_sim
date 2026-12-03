@@ -13,6 +13,7 @@ facts:
   - maud
 schedule:
 - {day: 3, hour: 19, news: 'The birthday party for Elspeth Underwood has begun at the tavern.'}
+- {day: 3, hour: 23, news: 'The birthday party for Elspeth Underwood is over.'}
 characters:
 - id: remy
   slot: guard
