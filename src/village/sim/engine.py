@@ -1,8 +1,6 @@
 """The tick loop."""
 
 import json
-import time
-from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, TextIO
@@ -18,6 +16,7 @@ from village.models.activity import DaySoFar
 from village.models.content import ResolvedConfig
 from village.recording.call_log import CallLog
 from village.recording.event_log import EventLog, write_affinity, write_snapshot
+from village.recording.progress import ProgressBar
 from village.recording.resume import KnownLogs
 from village.recording.summary import build_summary
 from village.sim.activities import count_the_day, finish_due_activities
@@ -42,7 +41,7 @@ async def run_simulation(
     """Run a whole event, write all logs into run_dir and return the summary.
 
     `known` holds the logs of an interrupted run to resume. With `progress`, a line is
-    written there after every tick: time, calls, conversations and cost so far.
+    drawn there after every tick: a progress bar, the last tick and the estimated total.
     """
     settings, seed = config.scenario.settings, config.scenario.seed
     budget, known = budget or Budget(), known or KnownLogs()
@@ -56,23 +55,23 @@ async def run_simulation(
         run_dir=run_dir,
         embedding=embedding,
     )
-    started = time.monotonic()
+    ticks = config.scenario.days * settings.ticks_per_day
+    bar = None if progress is None else ProgressBar(progress, ticks)
+    clock, made_before = sim.state.clock, 0
 
     def report_tick(tick: int, total: int) -> None:
-        if progress is None:
+        nonlocal made_before
+        if bar is None:
             return
-        made = Counter(record.task for record in calls.records)
-        talks = sum(event.type == "conversation_started" for event in events.events)
-        cost = budget.cost_usd
-        spent = "" if cost is None else f" | ${cost:.4f}"
-        clock = sim.state.clock
-        print(
-            f"day {clock.day(tick)} {clock.time_of_day(tick):9s} tick {tick + 1:>3}/{total}"
-            f" | decide {made['decide']:>4} speak {made['speak']:>4} "
-            f"reflect {made['reflect']:>3} | conversations {talks:>3}{spent}"
-            f" | {time.monotonic() - started:6.0f}s",
-            file=progress,
-            flush=True,
+        live, made_before = calls.made > made_before, calls.made
+        night_to_go = sum(clock.is_night(t) for t in range(tick + 1, total))
+        bar.update(
+            tick,
+            f"day {clock.day(tick)} {clock.time_of_day(tick)}",
+            clock.is_night(tick),
+            live,
+            budget.cost_usd,
+            night_to_go,
         )
 
     try:

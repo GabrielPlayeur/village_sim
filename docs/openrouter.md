@@ -65,7 +65,7 @@ conversations repeated a pair of the same day, how many brought a starting fact 
 the neglected duties and the memories written. `--day 2` shows whether the talk settles once the
 news is old.
 
-A line per simulated hour shows the progress: time, calls per task, conversations, cost. A run
+A progress bar shows the run (day, period, tick); under it, the time and cost so far and the estimated time and cost of the whole run. A run
 that stops (limit, network) prints the command to resume it; resuming never pays twice for a call.
 
 ## Follow a run live, in a second terminal

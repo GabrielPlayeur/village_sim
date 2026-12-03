@@ -61,9 +61,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--embeddings", action="store_true", help="retrieve memories by meaning"
     )
     parser.add_argument("--runs-dir", type=Path, default=Path("runs"))
-    parser.add_argument(
-        "--quiet", action="store_true", help="no progress line per tick"
-    )
+    parser.add_argument("--quiet", action="store_true", help="no progress bar")
     parser.add_argument("--backend", choices=BACKENDS, default="mock")
     parser.add_argument(
         "--openrouter-provider",
