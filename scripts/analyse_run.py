@@ -400,9 +400,27 @@ def _is_key(memory: dict[str, Any]) -> bool:
     return bool(memory["seed_ids"]) or " examined " in f" {memory['content']}"
 
 
+def _words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z']{3,}", text.lower()) if w not in STOPWORDS}
+
+
+def _still_known(
+    memory: dict[str, Any], call: dict[str, Any], shown: list[dict[str, Any]]
+) -> bool:
+    """The knowledge, not the memory itself: it often comes back retold by others, in a
+    newer memory that outranks the first one. A fact counts if a shown memory carries
+    its seed; a finding if most of its words are in the user message."""
+    if set(memory["seed_ids"]) & {s for m in shown for s in m["seed_ids"]}:
+        return True
+    words = _words(memory["content"].split(": ", 1)[-1])
+    prompt = _words(call["messages"][-1]["content"])
+    return len(words & prompt) >= 0.6 * len(words) if words else False
+
+
 def memory(run: Run) -> dict[str, Any]:
     """Does memory last? For each day, how old the recalled memories are, and how often
-    an NPC who learnt a fact or a finding on an earlier day still has it in its prompt."""
+    an NPC who learnt a fact or a finding on an earlier day still has it in its prompt
+    (in any words: see _still_known)."""
     recalled: dict[int, Counter[str]] = defaultdict(Counter)
     kept: dict[int, Counter[str]] = defaultdict(Counter)
     for call in run.calls:
@@ -415,15 +433,17 @@ def memory(run: Run) -> dict[str, Any]:
             recalled[day]["total"] += 1
             recalled[day]["earlier days"] += age > 0
             recalled[day]["2+ days old"] += age > 1
-        old_keys = {
-            mid
-            for (who, mid), m in run.memories.items()
+        old_keys = [
+            m
+            for (who, _), m in run.memories.items()
             if who == npc and _is_key(m) and day_of(m["tick"]) < day
-        }
+        ]
         if old_keys:
             task = call["task"]
             kept[day][f"{task} calls"] += 1
-            kept[day][f"{task} kept"] += bool(old_keys & {m["id"] for m in shown})
+            kept[day][f"{task} kept"] += any(
+                _still_known(m, call, shown) for m in old_keys
+            )
     return {
         "recalled from earlier days": {
             d: f"{share(c['earlier days'], c['total'])}, 2+ days: {c['2+ days old']}"

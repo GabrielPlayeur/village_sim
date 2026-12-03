@@ -372,6 +372,7 @@ def test_memory_retention_counts_old_facts_still_shown():
             "npc": "mara",
             "tick": tick,
             "context": {"memories": shown},
+            "messages": [{"content": " ".join(m["content"] for m in shown)}],
         }
 
     run = analyse_run.Run(
@@ -387,3 +388,16 @@ def test_memory_retention_counts_old_facts_still_shown():
         3: "decide 0 (0%)",
     }
     assert report["recalled from earlier days"][2] == "1 (33%), 2+ days: 0"
+    finding = {
+        "id": "m3",
+        "tick": 1,
+        "seed_ids": [],
+        "content": ("Joss examined the fence: a rut heading north, fresh grease."),
+    }
+    retold = {
+        "id": "m4",
+        "tick": 40,
+        "seed_ids": [],
+        "content": ("Bram said the rut heading north had fresh grease on it."),
+    }
+    assert analyse_run._still_known(finding, call(41, [retold]), [retold])

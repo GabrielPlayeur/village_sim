@@ -31,7 +31,7 @@ class RetrievalSettings(Content):
     """Weights of the memory retrieval score."""
 
     top_k: int = Field(default=8, ge=1)
-    recency_decay: float = Field(default=0.99, gt=0, le=1)  # per tick of age
+    recency_decay: float = Field(default=0.98, gt=0, le=1)  # per tick of age
     recency_weight: float = 1.0
     importance_weight: float = 1.0
     relevance_weight: float = 1.0

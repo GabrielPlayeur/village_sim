@@ -310,23 +310,24 @@ tavern set off the next, and work fell to 11% of the hours.
 - **Memories** (`agents/memory.py`) are ranked by recency + importance + relevance
   (`agents/retrieval.py`). Relevance is keyword overlap, or embeddings with
   `--embeddings` (one vector per text, computed when the memory is written). The NPC's own
-  actions count half. Recency is 0.99 per tick of age (half after about 69 hours); at 0.98, day-1
-  memories were 1.5% of those recalled on day 3. Background memories (what an NPC knew before
-  the story) do not fade: without that, the scenario's secret was never recalled after day 1 and
-  the NPC who knew it wrote, on night 2, that the guard might be honest. An identical memory is
-  refreshed (recent again, highest importance, merged seeds) instead of repeated, and never
-  interrupts twice.
+  actions count half. Recency is 0.98 per tick of age (half after about 34 hours): 0.99 was
+  tried, and replayed on two pilots it kept older chatter that pushed the important memories
+  out. Background memories (what an NPC knew before the story) do not fade: without that, the
+  scenario's secret was never recalled after day 1 and the NPC who knew it wrote, on night 2,
+  that the guard might be honest. The query is the moment (place, people here, triggers; for
+  `speak`, the partner, topic and last line) plus the NPC's active intentions, so that memories
+  about what it is after come back days later. An identical memory is refreshed (recent again,
+  highest importance, merged seeds) instead of repeated, and never interrupts twice.
 - **Normalized scores** (`--normalize-memory`, off by default): each of the three parts is
   stretched to 0..1 over the candidates before weighting, so that equal weights mean equal say.
-  Raw keyword relevance is mostly below 0.15, so it hardly counts against recency and
-  importance.
+  Raw keyword relevance is mostly below 0.15, so it hardly counts. Replayed on two pilots, it did
+  not keep more knowledge, so it stays off until a run says otherwise.
 - **Does memory last?** `analyse_run.py --only memory` gives, per day, the share of recalled
   memories from earlier days, and how often an NPC who learnt a fact or a narrator's finding on
-  an earlier day still has it in its prompt. Replayed on two pilots, a finding or a day-1 line
-  carrying a fact was never recalled the next day, whatever the decay or normalization: the
-  query (place, people here, triggers) does not name the thing. What carries them is `reflect`,
-  which sees only the day's memories but rewrites opinions and intentions ("Walk the north rut"
-  came from a finding).
+  an earlier day still has it in its prompt, in any words: a finding usually comes back retold
+  by others in a newer memory that outranks the first one. `reflect` sees only the day's
+  memories; what it carries over are opinions and intentions ("Walk the north rut" came from a
+  finding).
 - **Importance** is a heuristic per kind, in `models/memory.py`. Overhearing a line with one's own
   name in it is worth keeping, not an interruption.
 - **Last seen**: at the end of each waking hour, everyone notes who is with them

@@ -2,10 +2,12 @@
 
 from conftest import events_of
 
+from village.agents.contexts import decide_context
 from village.agents.memory import MemoryStore
 from village.agents.retrieval import keyword_overlap, retrieve
 from village.models.content import RetrievalSettings
 from village.models.memory import DEFAULT_IMPORTANCE, NEWS_IMPORTANCE
+from village.models.social import Intention
 from village.sim.perception import remember
 
 SETTINGS = RetrievalSettings(top_k=2)
@@ -129,3 +131,20 @@ def test_normalizing_lets_relevance_count():
     assert _contents(retrieve(store.entries, query, 20, stretched)) == [
         "the stolen ring"
     ]
+
+
+def test_what_the_npc_is_after_brings_its_memories_back(sim):
+    """Hilda means to read the rut: yesterday's rut beats the hour's chatter."""
+    mara = sim.state.npcs["mara"]
+    mara.memories.add(20, "observation", "a rut by the fence heading north", "x", 5)
+    for n in range(8):
+        mara.memories.add(29, "observation", f"chatter number {n}", "x", 5)
+    sim.state.tick = 30
+
+    def recalled():
+        context = decide_context(sim.state, sim.settings, mara, [])
+        return [m.content for m in context.memories]
+
+    assert "a rut by the fence heading north" not in recalled()
+    mara.intentions = [Intention(id="i", npc="mara", text="Read the rut", day=1)]
+    assert "a rut by the fence heading north" in recalled()

@@ -37,6 +37,7 @@ def decide_context(
         [state.location_name(npc.location)]
         + [person.name for person in present]
         + [trigger.detail for trigger in triggers]
+        + _aims(npc)
     )
     here = next(loc for loc in state.world.locations if loc.id == npc.location)
     workplace = npc.role.workplace
@@ -79,7 +80,7 @@ def speak_context(
     last_line = transcript[-1].text if transcript else ""
     hearers = [] if partner else audience(state, npc)
     names = partner.name if partner else " ".join(o.name for o in hearers)
-    query = f"{names} {topic or ''} {last_line}"
+    query = " ".join([names, topic or "", last_line, *_aims(npc)])
     near = (npc.id, partner.id) if partner else (npc.id,)
     # The transcript already shows this conversation's lines: do not repeat them.
     earlier = [
@@ -194,6 +195,13 @@ def interview_context(
         plan=npc.plan,
         question=question,
     )
+
+
+def _aims(npc: NpcState) -> list[str]:
+    """What the NPC is after, so that memories about it come back days later: without
+    it, a finding ("a rut heading north") was never recalled the next day, because the
+    place and the names of a moment do not name the thing."""
+    return [intention.text for intention in npc.active_intentions]
 
 
 def _memories(
