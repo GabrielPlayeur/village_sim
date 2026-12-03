@@ -11,6 +11,8 @@ facts:
 - text: There will be a birthday party for Elspeth Underwood at the tavern on the evening of day 3.
   known_by:
   - maud
+schedule:
+- {day: 3, hour: 19, news: 'The birthday party for Elspeth Underwood has begun at the tavern.'}
 characters:
 - id: remy
   slot: guard

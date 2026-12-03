@@ -4,11 +4,14 @@ id: festival_2
 seed: 2
 split: train
 lore: festival
-days: 5
+days: 4
 brief: ''
 situation: 'The village festival begins on the evening of day 3: stalls go up, ale already flows, and
-  minstrels tune their lutes.'
+  minstrels tune their lutes. The minstrels are travelling players, only passing through: they play for everyone and talk to no one.'
 facts: []
+schedule:
+- {day: 3, hour: 18, news: 'The festival has begun at the tavern: the minstrels play, the stalls are open and the dancing starts.'}
+- {day: 4, hour: 6, news: 'The festival is over: the minstrels left at dawn and the stalls are coming down.'}
 characters:
 - id: eustace
   slot: guard

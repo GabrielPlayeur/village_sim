@@ -27,7 +27,7 @@ from village.sim.examining import examine_things
 from village.sim.night import run_night_tick
 from village.sim.perception import see_each_other
 from village.sim.simulation import Simulation
-from village.sim.situation import give_facts
+from village.sim.situation import announce, give_facts
 from village.sim.triggers import collect
 from village.world.state import WorldState, initial_state
 
@@ -129,6 +129,7 @@ async def run_tick(sim: Simulation) -> None:
             npc.today = DaySoFar()
     finish_due_activities(sim)
     _emit_tick_started(sim)
+    announce(sim)
     notice_neglected_duties(sim)
     if sim.clock.is_night(sim.tick):
         await run_night_tick(sim)

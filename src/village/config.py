@@ -54,6 +54,7 @@ def load_config(
             days=event.days,
             situation=event.situation,
             facts=event.facts,
+            schedule=event.schedule,
             settings=event.settings,
         ),
     )

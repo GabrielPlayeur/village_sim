@@ -23,6 +23,7 @@ EventType = Literal[
     "memory_added",
     "memory_refreshed",
     "fact_given",
+    "announced",
     "duty_neglected",
     "reflect",
     "examined",

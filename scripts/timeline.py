@@ -20,6 +20,7 @@ from typing import Any
 Event = dict[str, Any]
 READING = (
     "fact_given",
+    "announced",
     "duty_neglected",
     "conversation_started",
     "utterance",
@@ -52,6 +53,8 @@ class Story:
         if kind == "fact_given":
             known = ", ".join(map(self.who, actors))
             return f"FACT known by {known}: {p['text']}{seeds}"
+        if kind == "announced":
+            return f"NEWS for everybody: {p['news']}"
         if kind == "activity_started":
             activity = p["activity"]
             if activity["type"] == "go_to":

@@ -10,6 +10,8 @@ brief: Give two or three characters a reason to want the post, and the others a 
 situation: The village must choose its next headman at the assembly on the evening of day 4. Everyone
   may stand, and every vote matters.
 facts: []
+schedule:
+- {day: 4, hour: 18, news: 'The assembly has begun at the tavern: whoever stands speaks now, and each villager says aloud whom they choose.'}
 characters:
 - id: blanche
   slot: guard

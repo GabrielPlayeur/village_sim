@@ -46,6 +46,12 @@ class Clock:
             period
         ) * self.period_length
 
+    def tick_at(self, day: int, hour: int) -> int:
+        """The tick of a day and an hour of the day (6 to 23)."""
+        return (day - 1) * self.ticks_per_day + (
+            hour - 6
+        ) % 24 * self.ticks_per_day // 24
+
     def ticks_until_night(self, tick: int) -> int:
         """Ticks left before the night, or 0 at night."""
         return max(0, 3 * self.period_length - tick % self.ticks_per_day)

@@ -120,11 +120,22 @@ def initial_state(
         graph=LocationGraph(config.world),
         clock=Clock(config.scenario.settings.ticks_per_day),
         npcs=npcs,
-        situation=_with_roster(
-            config.scenario.situation, list(npcs.values()), config.world.locations
-        ),
+        situation=situation_at(config, list(npcs.values()), -1),
         relevance=relevance,
     )
+
+
+def situation_at(config: ResolvedConfig, npcs: list[NpcState], tick: int) -> str:
+    """What everybody knows at a tick: the situation, the news of the schedule so far
+    ("Day 3, evening: the festival has begun."), then who and what the village is."""
+    clock = Clock(config.scenario.settings.ticks_per_day)
+    news = [
+        f"Day {beat.day}, {clock.time_of_day(at)}: {beat.news}"
+        for beat in config.scenario.schedule
+        if (at := clock.tick_at(beat.day, beat.hour)) <= tick
+    ]
+    situation = " ".join([config.scenario.situation, *news])
+    return _with_roster(situation, npcs, config.world.locations)
 
 
 def _with_roster(situation: str, npcs: list[NpcState], places: list[Location]) -> str:
@@ -149,6 +160,7 @@ def restored_state(
     """What a snapshot says about people. Triggers are not restored."""
     state = initial_state(config, relevance)
     state.tick = saved.tick
+    state.situation = situation_at(config, list(state.npcs.values()), saved.tick)
     for npc_id, kept in saved.npcs.items():
         npc = state.npcs[npc_id]
         npc.location, npc.activity = kept.location, kept.activity

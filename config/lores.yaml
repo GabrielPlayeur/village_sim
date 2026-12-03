@@ -4,6 +4,8 @@
 #   facts:     what only some people know when the run starts (each becomes a memory).
 #   brief:     for the model that writes the backstories only, never shown to the NPCs.
 #   secrets:   slots whose character must have a secret (the brief says which one).
+#   schedule:  news everybody hears at a set day and hour (6 to 23), then part of the situation:
+#              the scheduled moment really happens, instead of being waited for forever.
 #   days:      length of the run (5 by default); drawn: false means only when asked by name.
 # Texts point at people by slot ({guard}, {villager_2}); use absolute dates ("day 2").
 # Lores of splits.yaml (held_out_lores) only go into test events.
@@ -14,6 +16,8 @@
 
 - id: election
   situation: "The village must choose its next headman at the assembly on the evening of day 4. Everyone may stand, and every vote matters."
+  schedule:
+    - {day: 4, hour: 18, news: "The assembly has begun at the tavern: whoever stands speaks now, and each villager says aloud whom they choose."}
   brief: "Give two or three characters a reason to want the post, and the others a reason to favor or fear one of them."
 
 - id: spy
@@ -31,7 +35,11 @@
   brief: "The secret of {villager_3} is why they keep the potion. Make the relationships around {villager_1} and {villager_3} matter."
 
 - id: festival
-  situation: "The village festival begins on the evening of day 3: stalls go up, ale already flows, and minstrels tune their lutes."
+  situation: "The village festival begins on the evening of day 3: stalls go up, ale already flows, and minstrels tune their lutes. The minstrels are travelling players, only passing through: they play for everyone and talk to no one."
+  days: 4
+  schedule:
+    - {day: 3, hour: 18, news: "The festival has begun at the tavern: the minstrels play, the stalls are open and the dancing starts."}
+    - {day: 4, hour: 6, news: "The festival is over: the minstrels left at dawn and the stalls are coming down."}
 
 - id: rumor
   situation: "Smugglers have been using the road at night for weeks, and nobody was ever caught."
@@ -46,6 +54,8 @@
   facts:
     - text: "There will be a birthday party for {villager_1} at the tavern on the evening of day 3."
       known_by: [tavern_keeper]
+  schedule:
+    - {day: 3, hour: 19, news: "The birthday party for {villager_1} has begun at the tavern."}
 
 - id: conflict
   situation: "{villager_1}'s door was smashed in the night before day 1, and nobody saw who did it."

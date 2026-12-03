@@ -83,6 +83,17 @@ class Fact(Content):
     seed_id: str = ""  # filled by Scenario
 
 
+class Beat(Content):
+    """Something that happens to the whole village at a set hour (the festival begins).
+
+    Written in the event before the run, like everything else: at that hour the news
+    joins the situation and everybody hears it."""
+
+    day: int = Field(ge=1)
+    hour: int = Field(ge=6, le=23)  # awake hours: the day starts at 6, night at 0
+    news: str
+
+
 class Scenario(Content):
     """The story part of an event, as the engine uses it.
 
@@ -95,12 +106,20 @@ class Scenario(Content):
     days: int = Field(default=5, ge=1)
     situation: str = ""  # what everybody knows; it is in every prompt
     facts: list[Fact] = []
+    schedule: list[Beat] = []
     settings: SimSettings = SimSettings()
 
     @model_validator(mode="after")
     def _number_the_seeds(self) -> "Scenario":
         for number, fact in enumerate(self.facts, start=1):
             fact.seed_id = f"seed_{number}"
+        return self
+
+    @model_validator(mode="after")
+    def _beats_within_the_run(self) -> "Scenario":
+        for beat in self.schedule:
+            if beat.day > self.days:
+                raise ValueError(f"scheduled on day {beat.day}, after the last day")
         return self
 
 

@@ -10,7 +10,7 @@ from typing import Any
 from pydantic import Field
 
 from village.models.base import Content
-from village.models.content import Fact, SimSettings
+from village.models.content import Beat, Fact, SimSettings
 from village.models.village import Character, Relationship, Split
 
 TODO = "TODO"
@@ -22,6 +22,7 @@ class Lore(Content):
     id: str
     situation: str = ""
     facts: list[Fact] = []
+    schedule: list[Beat] = []  # news may use {slot}
     secrets: list[str] = []  # slots whose character must have a secret
     brief: str = ""  # for the backstory writer only, never in a prompt
     days: int = Field(default=5, ge=1)
@@ -82,6 +83,7 @@ class EventFile(Content):
     brief: str = ""
     situation: str = ""
     facts: list[Fact] = []
+    schedule: list[Beat] = []
     characters: list[EventCharacter]
     relationships: dict[str, dict[str, Relationship]]  # who -> about whom
     written_by: str | None = None  # who replaced the TODOs

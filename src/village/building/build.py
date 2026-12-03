@@ -74,6 +74,10 @@ def _story(lore: Lore, characters: list[EventCharacter]) -> dict[str, Any]:
             )
             for fact in lore.facts
         ],
+        "schedule": [
+            beat.model_copy(update={"news": with_names(label, beat.news, names)})
+            for beat in lore.schedule
+        ],
     }
 
 

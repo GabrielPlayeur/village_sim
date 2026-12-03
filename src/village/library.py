@@ -114,7 +114,8 @@ def _check_generation(library: Library, roles: set[str], traits: set[str]) -> No
 
 def _check_lore(lore: Lore, slots: set[str]) -> None:
     label = f"lore {lore.id}"
-    texts = [lore.situation, lore.brief, *[fact.text for fact in lore.facts]]
+    texts = [lore.situation, lore.brief, *[f.text for f in lore.facts]]
+    texts += [beat.news for beat in lore.schedule]
     used = {
         field
         for text in texts

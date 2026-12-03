@@ -11,7 +11,12 @@ eight characters (card, slot, house), who likes whom, and the lore that starts t
 file reads on its own. `config.py` checks it against the config folder (world, roles, traits,
 splits) and builds the configuration of the run. From there on the engine only sees character ids.
 
-Everything is set before the first tick, and nothing comes from outside afterwards. `situation` is
+Everything is set before the first tick, and nothing comes from outside afterwards. The one exception
+is written in the event too: `schedule` lists news for everybody at a set day and hour (6 to 23),
+such as "The festival has begun at the tavern" on day 3 at 18. At that hour `sim/situation.py`
+adds it to the situation ("Day 3, evening: ...") and gives everyone a background memory of it, which
+does not fade and makes them decide at once. Without it, a festival or an assembly announced in the
+situation never happened: on the day after, the villagers still waited for "the first tune". `situation` is
 what everybody knows and is in every prompt. The engine adds the roster: "The villagers are
 Hilda (guard), Joss (farmer), ... Nobody else lives in the village." Without it, a name made up
 in a lie (Tom's "old Wick, the south gate man") was looked for during five days, and the
