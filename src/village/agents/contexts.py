@@ -263,10 +263,13 @@ def doing(state: WorldState, npc: NpcState) -> str | None:
 def _known_people(
     state: WorldState, npc: NpcState, exclude: list[str]
 ) -> list[PersonView]:
-    """People who are not here: those the NPC has an opinion about, or knows where
-    they were last seen."""
+    """People the NPC has an opinion about, or knows where they were last seen. Those
+    here are not given a "last seen": they are in front of the NPC."""
+    here = {o.id for o in state.at(npc.location)}
     people = [
-        _person(npc, o, last_seen=_last_seen(state, npc, o.id))
+        _person(
+            npc, o, last_seen=None if o.id in here else _last_seen(state, npc, o.id)
+        )
         for o in state.npcs.values()
         if o.id not in exclude
     ]

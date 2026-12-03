@@ -312,8 +312,8 @@ tavern set off the next, and work fell to 11% of the hours.
 - **Last seen**: at the end of each waking hour, everyone notes who is with them
   (`see_each_other` in `sim/perception.py`); seeing someone walk away records where they went.
   People elsewhere are shown with it: "Last seen at the bakery, 2h ago." or "Last seen leaving
-  for the farm, just now.". Without it, NPCs spent 40% of their hours walking, many of them
-  searching for someone.
+  for the farm, just now."; people here never are, since they stand in front of the NPC. Without
+  it, NPCs spent 40% of their hours walking, many of them searching for someone.
 - **Opinions** of everybody the NPC is not neutral about, and active **intentions**, are always in
   the prompts. Opinions, intentions and **plans** are changed only by `reflect`
   (`agents/reflection.py`). A person or place written by its display name ("Mara", "the Copper Kettle tavern") is taken for its id; other invalid ids are dropped and counted. The reflect prompt asks to drop

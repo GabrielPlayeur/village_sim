@@ -5,7 +5,7 @@ import asyncio
 
 from conftest import contents, events_of, run_ticks, say, talk
 
-from village.agents.contexts import decide_context
+from village.agents.contexts import decide_context, speak_context
 from village.agents.prompts import render
 from village.agents.provenance import still_mentioned
 from village.models.activity import Trigger
@@ -80,6 +80,24 @@ def test_absent_people_are_shown_where_they_were_last_seen(sim):
     assert tom.last_seen == "at the Copper Kettle tavern, 1h ago"
     user = render("decide", context, "full")[1].content
     assert "Last seen at the Copper Kettle tavern, 1h ago." in user
+
+
+def test_people_here_are_not_said_to_be_last_seen_elsewhere(sim):
+    """Speaking at the tavern, Mara sees Greta in front of her, not "last seen 1h ago"."""
+    _at_tavern(sim, "tom", "greta")
+    run_ticks(sim, 1)
+    sim.state.tick += 1
+    context = speak_context(
+        sim.state,
+        sim.settings,
+        sim.state.npcs["mara"],
+        sim.state.npcs["tom"],
+        [],
+        4,
+        None,
+    )
+    greta = [p for p in context.others if p.id == "greta"]
+    assert all(p.last_seen is None for p in greta)
 
 
 def test_walkers_seen_leaving_are_known_to_be_on_their_way(sim):
