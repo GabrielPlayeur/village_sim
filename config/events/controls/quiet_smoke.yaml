@@ -40,7 +40,7 @@ characters:
   - playful
   - generous
   - gossipy
-  speech_style: Loud and cheerful, jokes about everything.
+  speech_style: Loud and cheerful, quick to joke.
   goals:
   - Find someone to share the farm with
   - Hold the best harvest feast in memory
@@ -60,7 +60,7 @@ characters:
   - gossipy
   - curious
   - kind
-  speech_style: Chatty and familiar, calls everyone 'dear', trades news for news.
+  speech_style: Chatty and familiar, often calls people 'dear', trades news for news.
   goals:
   - Know everything that happens in the village
   - Keep the tavern full every evening
@@ -120,7 +120,7 @@ characters:
   - gossipy
   - jealous
   - pious
-  speech_style: Sighs a lot, begins with 'I should not say this, but'.
+  speech_style: Sighs a lot, and sometimes starts with 'I should not say this, but'.
   goals:
   - Be invited everywhere
   - See her old rivals humbled
@@ -160,7 +160,7 @@ characters:
   - ambitious
   - deceitful
   - proud
-  speech_style: Quick and flattering, turns every topic into a bargain.
+  speech_style: Quick and flattering, likes to turn a topic into a bargain.
   goals:
   - Sell every bolt of cloth before winter
   - Be owed money by everyone

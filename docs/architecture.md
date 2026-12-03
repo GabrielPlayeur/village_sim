@@ -192,7 +192,7 @@ who proposed it leading (`action` event with `reason: agreed`, `call_id: null` a
 the call id of the accepting line). A refusal lets the conversation go on. Night cancels an
 agreement.
 
-Conversations last at most 8 lines (`max_turns`), and the `speak` rules ask to end one once it has
+Conversations last at most 6 lines (`max_turns`), and the `speak` rules ask to end one once it has
 done its job: said what one came to say, agreed on something, or going round in circles.
 
 ## Tasks are independent but visible
@@ -280,7 +280,7 @@ tavern set off the next, and work fell to 11% of the hours.
   searching for someone.
 - **Opinions** of everybody the NPC is not neutral about, and active **intentions**, are always in
   the prompts. Opinions, intentions and **plans** are changed only by `reflect`
-  (`agents/reflection.py`). Invalid ids are dropped and counted. The reflect prompt asks to drop
+  (`agents/reflection.py`). A person or place written by its display name ("Mara", "the Copper Kettle tavern") is taken for its id; other invalid ids are dropped and counted. The reflect prompt asks to drop
   an intention that is done or no longer possible: otherwise a confession already made three
   times stayed an intention for five nights.
 

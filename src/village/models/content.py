@@ -46,7 +46,7 @@ class SimSettings(Content):
     # Prompts call a tick an hour, which is only literal with 24 ticks per day.
     ticks_per_day: int = Field(default=24, ge=4)
     snapshot_every: int = Field(default=6, ge=1)
-    max_turns: int = Field(default=8, ge=1)
+    max_turns: int = Field(default=6, ge=1)
     interrupt_importance: int = Field(default=7, ge=1, le=10)
     arrival_cooldown_ticks: int = Field(default=3, ge=0)
     arrival_min_affinity: int = Field(default=3, ge=0, le=5)

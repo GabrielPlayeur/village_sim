@@ -26,10 +26,10 @@ def talking(sim):
 def test_turn_limit(talking):
     talking.controller.lines = [say(f"line {i}") for i in range(10)]
     run_ticks(talking, 1)
-    assert len(events_of(talking, "utterance")) == talking.settings.max_turns == 8
+    assert len(events_of(talking, "utterance")) == talking.settings.max_turns == 6
     assert events_of(talking, "conversation_ended")[0].payload["why"] == "turn_limit"
     speakers = [e.actors[0] for e in events_of(talking, "utterance")]
-    assert speakers == ["mara", "tom"] * 4
+    assert speakers == ["mara", "tom"] * 3
 
 
 def test_early_end(talking):

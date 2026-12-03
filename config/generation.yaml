@@ -64,9 +64,9 @@ speech_quirks:
   - "Speaks very loudly."
   - "Uses old-fashioned oaths."
   - "Speaks in short blunt sentences."
-  - "Always whispers."
-  - "Never whispers."
-  - "Greets everyone with a joke."
+  - "Speaks softly."
+  - "Speaks loudly, even about private things."
+  - "Likes to open with a joke."
 
 # Share of characters who get a secret to write (TODO), unless the lore asks for one.
 secret_probability: 0.5

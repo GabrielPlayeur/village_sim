@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from village.agents.provenance import of_intention
-from village.models.contexts import ReflectContext
+from village.models.contexts import Named, ReflectContext
 from village.models.llm_io import PlanItem, ReflectOutput
 from village.models.provenance import Provenance
 from village.models.social import Intention, Opinion, PlanSlot
@@ -35,11 +35,29 @@ def apply_reflection(
 ) -> ReflectionResult:
     """Update the NPC's opinions, intentions and plan for the next day."""
     result = ReflectionResult()
+    people, places = ids_by_name(context.people), ids_by_name(context.locations)
+    for update in output.opinions:
+        update.npc = people.get(_key(update.npc), update.npc)
+    for item in output.plan:
+        item.location = places.get(_key(item.location), item.location)
+        if item.with_npc is not None:
+            item.with_npc = people.get(_key(item.with_npc), item.with_npc)
     _apply_opinions(npc, output, result)
     references = _apply_intentions(npc, context, output, result)
     locations = {location.id for location in context.locations}
     npc.plan = _build_plan(npc, output, locations, references, clock, context, result)
     return result
+
+
+def ids_by_name(things: list[Named]) -> dict[str, str]:
+    """Id of each thing, found by its id or by its display name: models often write
+    "the Copper Kettle tavern" or "Mara" where the id is tavern or mara."""
+    return {_key(text): t.id for t in things for text in (t.id, t.name)}
+
+
+def _key(text: str) -> str:
+    key = text.strip().lower().replace("_", " ")
+    return key.removeprefix("the ")
 
 
 def _apply_opinions(

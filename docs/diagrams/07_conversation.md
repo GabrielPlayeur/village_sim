@@ -19,7 +19,7 @@ sequenceDiagram
     end
     A->>C: talk_to(target, topic), legal and not busy
     C->>D: conversation_started (topic, seeds)
-    loop until end_conversation or an agreement, at most max_turns = 8
+    loop until end_conversation or an agreement, at most max_turns = 6
         Note over A,O: the initiator speaks first, then they alternate
         C->>L: SpeakContext (transcript, turns_left, topic on line 1, proposal to answer)
         L-->>C: utterance, emotion, whisper, because_memory_ids, end_conversation, propose, come_along

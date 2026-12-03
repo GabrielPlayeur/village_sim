@@ -94,7 +94,7 @@ characters:
   - kind
   - daydreamer
   - deceitful
-  speech_style: Greets everyone with a joke.
+  speech_style: Likes to open with a joke.
   backstory: TODO
   routine: TODO
   goals:
@@ -112,7 +112,7 @@ characters:
   - weather-obsessed
   - hot-tempered
   - clumsy
-  speech_style: Always whispers.
+  speech_style: Speaks softly.
   backstory: TODO
   routine: TODO
   goals:

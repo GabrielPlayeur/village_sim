@@ -37,7 +37,7 @@ A 9B model in Q4 is about 6 GB, so it fits on an 8–12 GB gaming GPU, without a
 ### Still true
 
 - The simulation runs without UI on the server and is replayed locally from its logs.
-- Conversations are capped at 8 lines (`max_turns`), and end earlier once they have done their job.
+- Conversations are capped at 6 lines (`max_turns`), and end earlier once they have done their job.
 - Data comes from distillation: the logs of a large teacher model.
 - We compare several sizes up to 9B, base and fine-tuned, with the teacher as the reference.
 - No player in scope. The `Controller` interface keeps the door open.

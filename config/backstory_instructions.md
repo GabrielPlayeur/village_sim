@@ -19,7 +19,8 @@ Rules:
    concerns this person, at least one goal answers it.
 5. `secret` (only where TODO): one sentence that others do not know and that would cause
    trouble if it came out. If the `brief` asks for a particular secret, write that one.
-6. `speech_style` (only where TODO): one sentence on how the person talks.
+6. `speech_style` (only where TODO): one sentence on how the person talks: a manner, not a
+   phrase to repeat in every line, and nothing about whispering (the person chooses when).
 7. Relationship notes written `TODO (hint: ...)`: one sentence, at most 20 words, in the first
    person, saying what the first person thinks of the second ("Bram took me in when nobody
    else would."). It must agree with the affinity (-5 hatred, 0 indifference, +5 love) and

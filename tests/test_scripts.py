@@ -25,6 +25,7 @@ def _load(name):
 
 rerender = _load("rerender")
 compare_runs = _load("compare_runs")
+analyse_run = _load("analyse_run")
 
 
 def _run(root, *options):
@@ -336,3 +337,20 @@ def test_validation_events_are_chosen_by_name():
     chosen = build_dataset.split_events(events, 0.1)
     assert len(chosen) == 2 and chosen == build_dataset.split_events(events[::-1], 0.1)
     assert build_dataset.split_events(["rumor_1"], 0.1) == set()
+
+
+def test_analyse_run_reads_every_section(tmp_path, capsys):
+    run_dir = _run(tmp_path)
+    run = analyse_run.Run.load(run_dir)
+    assert analyse_run.walks(run)["walk hours"] == sum(
+        e["payload"]["activity"]["type"] == "go_to"
+        for e in run.of_type("activity_started")
+    )
+    assert analyse_run.talks(run)["conversations"] == len(
+        run.of_type("conversation_started")
+    )
+    analyse_run.main([str(run_dir)])
+    analyse_run.main([str(run_dir), "--trace", "mara", "--days", "1"])
+    printed = capsys.readouterr().out
+    assert all(f"--- {name}" in printed for name in analyse_run.SECTIONS)
+    assert " DECIDE " in printed
