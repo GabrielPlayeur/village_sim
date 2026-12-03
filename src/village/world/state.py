@@ -120,9 +120,18 @@ def initial_state(
         graph=LocationGraph(config.world),
         clock=Clock(config.scenario.settings.ticks_per_day),
         npcs=npcs,
-        situation=config.scenario.situation,
+        situation=_with_roster(config.scenario.situation, list(npcs.values())),
         relevance=relevance,
     )
+
+
+def _with_roster(situation: str, npcs: list[NpcState]) -> str:
+    """The village is closed and everybody knows everybody: a made-up name (Tom's "old
+    Wick, the south gate man") can then be called a lie, instead of being looked for
+    during five days, and the narrator does not make it real."""
+    names = ", ".join(f"{npc.name} ({npc.role.name})" for npc in npcs)
+    roster = f"The villagers are {names}. Nobody else lives in the village."
+    return f"{situation} {roster}".strip()
 
 
 def restored_state(

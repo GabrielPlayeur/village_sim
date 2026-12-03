@@ -12,7 +12,10 @@ file reads on its own. `config.py` checks it against the config folder (world, r
 splits) and builds the configuration of the run. From there on the engine only sees character ids.
 
 Everything is set before the first tick, and nothing comes from outside afterwards. `situation` is
-what everybody knows and is in every prompt. `facts` are known by some people only:
+what everybody knows and is in every prompt. The engine adds the roster: "The villagers are
+Hilda (guard), Joss (farmer), ... Nobody else lives in the village." Without it, a name made up
+in a lie (Tom's "old Wick, the south gate man") was looked for during five days, and the
+narrator wrote it on a sack; with it, the lie can be called a lie. `facts` are known by some people only:
 `sim/situation.py` makes each one a memory of theirs, tagged with its seed. A fact triggers no
 decision by itself. Dates in these texts are absolute, because they are read again days later.
 
@@ -230,13 +233,16 @@ A `do_task` may name a thing in `examine` ("Tom's ledger"). The hour the task be
 concrete sentences what is found. It sees the situation, the true starting facts (secret ones
 included), the earlier findings and the summaries of recent conversations that name the thing;
 never anyone's memories or opinions, so that the truth does not follow the suspicions of the
-one who looks. The finding is then true for good:
+one who looks. Only the villagers of the roster exist: a name made up in talk is never written
+on a sack or a page. The finding is then true for good:
 
 - it is kept in `WorldState.findings`, by thing (`thing_key`: "The Ledger." and "the ledger"
   are the same); a second look shows the same, without a call;
 - the one who looks remembers "I examined Tom's ledger: ...", everyone awake there "Mara
-  examined Tom's ledger: ..." (importance 6: talked about, without the whole room turning at
-  once). The seeds of the facts it speaks of are kept, so a finding can spread a fact;
+  examined Tom's ledger: ..." (kind `finding`, importance 6: talked about, without the whole
+  room turning at once). A finding does not fade in memory, like a background memory: it is
+  what one saw, not gossip. Kept as an `own_action` (which counts half) and fading, the
+  examiner of a cart had the finding in none of its prompts the next day. The seeds of the facts it speaks of are kept, so a finding can spread a fact;
 - an empty answer (a failed call) means "nothing clear": nothing is kept, and the thing can be
   examined again.
 
@@ -312,7 +318,7 @@ tavern set off the next, and work fell to 11% of the hours.
   `--embeddings` (one vector per text, computed when the memory is written). The NPC's own
   actions count half. Recency is 0.98 per tick of age (half after about 34 hours): 0.99 was
   tried, and replayed on two pilots it kept older chatter that pushed the important memories
-  out. Background memories (what an NPC knew before the story) do not fade: without that, the
+  out. Background memories (what an NPC knew before the story) and findings do not fade: without that, the
   scenario's secret was never recalled after day 1 and the NPC who knew it wrote, on night 2,
   that the guard might be honest. The query is the moment (place, people here, triggers; for
   `speak`, the partner, topic and last line) plus the NPC's active intentions, so that memories

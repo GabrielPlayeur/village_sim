@@ -37,6 +37,8 @@ def test_what_is_found_is_known_by_all_present_and_stays_true(sim):
         "Mara examined Tom's ledger: In Tom's hand: stolen wool he sells at night."
     )
     assert greta.seed_ids == ["seed_1"]  # it speaks of the fact
+    # A truth seen with one's own eyes: it does not fade, and is not "own action" (half).
+    assert greta.kind == sim.state.npcs["mara"].memories.entries[-1].kind == "finding"
     assert greta.importance < sim.settings.interrupt_importance
     (event,) = events_of(sim, "examined")
     assert event.payload["call_id"] == "n1"
@@ -70,6 +72,7 @@ def test_nothing_clear_is_not_kept_and_not_told(sim):
         "I examined Tom's ledger: nothing clear."
     )
     assert not any("examined" in c for c in contents(sim.state.npcs["tom"]))
+    assert sim.state.npcs["mara"].memories.entries[-1].kind == "own_action"
 
 
 def test_the_narrator_sees_truths_not_memories(sim):

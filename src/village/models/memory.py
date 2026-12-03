@@ -16,6 +16,7 @@ MemoryKind = Literal[
     "conversation",
     "own_action",
     "background",
+    "finding",  # what a close look showed (sim/examining.py): a truth, it does not fade
 ]
 
 # Simple per-kind heuristic. Callers may override it for special cases.
@@ -27,6 +28,7 @@ DEFAULT_IMPORTANCE: dict[str, int] = {
     "heard": 5,
     "whispered": 6,
     "background": 8,
+    "finding": 6,
 }
 # Of a line that carries a starting fact the hearer did not know yet. Overhearing stays
 # below the default interruption level, so that one line does not wake up a whole tavern.

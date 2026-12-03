@@ -57,10 +57,11 @@ def witness(
     source: str,
     exclude: tuple[str, ...] = (),
     importance: int | None = None,
+    kind: MemoryKind = "observation",
     **links: Any,
 ) -> list[str]:
     """Everyone awake at a location remembers what they saw. Returns their ids."""
     witnesses = [npc for npc in sim.state.at(location, exclude) if not npc.is_asleep]
     for npc in witnesses:
-        remember(sim, npc, "observation", text, source, importance, **links)
+        remember(sim, npc, kind, text, source, importance, **links)
     return [npc.id for npc in witnesses]

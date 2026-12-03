@@ -148,3 +148,19 @@ def test_what_the_npc_is_after_brings_its_memories_back(sim):
     assert "a rut by the fence heading north" not in recalled()
     mara.intentions = [Intention(id="i", npc="mara", text="Read the rut", day=1)]
     assert "a rut by the fence heading north" in recalled()
+
+
+def test_a_finding_does_not_fade():
+    store = MemoryStore()
+    store.add(0, "finding", "a false bottom under the straw", "x", 6)
+    store.add(40, "overheard", "gossip about bread", "x", 6)
+    assert _contents(retrieve(store.entries, "", 60, SETTINGS))[0] == (
+        "a false bottom under the straw"
+    )
+
+
+def test_everybody_knows_who_lives_in_the_village(sim):
+    """So that a made-up name can be called a lie."""
+    situation = sim.state.situation
+    assert situation.endswith("Nobody else lives in the village.")
+    assert all(npc.name in situation for npc in sim.state.npcs.values())

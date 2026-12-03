@@ -76,9 +76,11 @@ def _parts(
 
 
 def _age(memory: MemoryEntry, tick: int) -> int:
-    """What a villager knew before the story began (background) does not fade: at 0.98
-    per tick it was never recalled after day 1, and the scenario's secret was lost."""
-    return 0 if memory.kind == "background" else tick - memory.tick
+    """What a villager knew before the story began (background) and what it saw with its
+    own eyes on a close look (finding) do not fade: they are truths, not gossip. Fading,
+    the scenario's secret was never recalled after day 1, and the one who found the
+    false bottom of a cart had it in no prompt the next day."""
+    return 0 if memory.kind in ("background", "finding") else tick - memory.tick
 
 
 def _stretch(column: list[float]) -> list[float]:

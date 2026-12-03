@@ -87,7 +87,7 @@ def _tell(
     remember(
         sim,
         npc,
-        "own_action",
+        "finding" if finding else "own_action",
         f"I examined {thing}: {shown}",
         npc.id,
         FINDING_IMPORTANCE,
@@ -102,6 +102,7 @@ def _tell(
             npc.id,
             (npc.id,),
             FINDING_IMPORTANCE,
+            kind="finding",
             seed_ids=seeds,
         )
     sim.events.emit(
