@@ -76,9 +76,11 @@ def render_speak(context: SpeakContext, style: PromptStyle) -> tuple[str, str]:
 def _to_everyone(context: SpeakContext) -> list[str]:
     """One line said aloud to all who are here: nobody answers in this hour."""
     hearers = ", ".join(person.name for person in context.audience)
+    said = [f"{line.speaker}: {line.text}" for line in context.transcript]
     return [
         f"You speak aloud to everyone here: {hearers}.",
         *_topic(context),
+        *(["Just said aloud here, before you:\n" + "\n".join(said)] if said else []),
         "Say it in one or two sentences. Everybody hears it: whisper, "
         "end_conversation, propose and come_along do not apply. They may answer you "
         "afterwards.",

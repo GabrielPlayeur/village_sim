@@ -22,7 +22,8 @@ _RULES_FULL = """\
 Choose what to do next. Stay in character: act on your goals, feelings and memories.
 Actions:
 - continue: keep doing your current task (only if you were interrupted)
-- go_to: walk to any place (set location); you are there within the hour
+- go_to: walk to any place (set location), or straight to someone who is not here (set \
+target): you find them where they are now. You are there within the hour
 - talk_to: start a conversation with someone here (set target, and topic: what you want \
 to talk about, in a few words). target "everyone": say one thing aloud to all who are here \
 at once (news, a confession, an accusation, a question to all)
@@ -37,8 +38,9 @@ intention_id: the intention this action serves, or null. Your plan is only a gui
 Use the ids in parentheses, and null for the fields you do not need."""
 
 _RULES_SHORT = """\
-Choose your next action: continue, go_to, talk_to (with a short topic; target "everyone" to
-speak to all here) or do_task (task starting with an -ing verb, task_kind work, craft, leisure, expression or rest, duration 1 to 8).
+Choose your next action: continue, go_to (a location, or a target: someone not here),
+talk_to (with a short topic; target "everyone" to speak to all here) or do_task (task
+starting with an -ing verb, task_kind work, craft, leisure, expression or rest, duration 1 to 8).
 For go_to and do_task, companions: people here you ask to do it with you ([] if alone).
 Use the ids in parentheses, null for unused fields."""
 
@@ -117,6 +119,9 @@ def _legal_actions(actions: list[Action]) -> str:
         if kind == "go_to":
             places = ", ".join(a.location for a in same if a.location)
             line = f"- go_to, location: {places}"
+            people = [a.target for a in same if a.target]
+            if people:
+                line += f"; or target: {', '.join(people)}"
             company = [c for a in same for c in a.companions]
             if company:
                 line += f"; companions: {', '.join(company)}"

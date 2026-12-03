@@ -31,6 +31,7 @@ from village.world.actions import (
     MAX_TOPIC_WORDS,
     check,
     check_companion,
+    destination,
     resting,
 )
 from village.world.state import NpcState
@@ -136,7 +137,10 @@ async def _decide_round(
     asked = {other: group for group in groups for other in group.asked}
     answers = await _decide(
         sim,
-        {other: [_invitation(sim, group.leader)] for other, group in asked.items()},
+        {
+            other: [_invitation(sim, group.leader, sim.state.npcs[other])]
+            for other, group in asked.items()
+        },
         attempt,
         invited=True,
     )
@@ -205,7 +209,7 @@ def _wants_company(job: _Job) -> bool:
     return job.decision.valid and job.illegal is None and _is_joint(job.decision.action)
 
 
-def _same_request(job: _Job, leader: _Job) -> bool:
+def _same_request(sim: Simulation, job: _Job, leader: _Job) -> bool:
     """Did `job` already choose what `leader` asks: the same walk, or a task, with
     the leader? Then there is nobody to ask."""
     mine, theirs = job.decision.action, leader.decision.action
@@ -213,7 +217,10 @@ def _same_request(job: _Job, leader: _Job) -> bool:
         _wants_company(job)
         and leader.npc.id in mine.companions
         and mine.type == theirs.type
-        and (mine.type == "do_task" or mine.location == theirs.location)
+        and (
+            mine.type == "do_task"
+            or destination(sim.state, mine) == destination(sim.state, theirs)
+        )
     )
 
 
@@ -242,7 +249,7 @@ def _groups(
                 continue  # taken by someone else: does not come
             claimed.add(other)
             mine = deciding.get(other)
-            if mine is not None and _same_request(mine, job):
+            if mine is not None and _same_request(sim, mine, job):
                 group.agreed.append(mine)
                 continue
             group.asked.append(other)
@@ -252,25 +259,39 @@ def _groups(
     return groups, superseded
 
 
-def _invitation(sim: Simulation, job: _Job) -> Trigger:
-    """What an invited one is told: what is asked, with whom, and why."""
+def _invitation(sim: Simulation, job: _Job, invitee: NpcState) -> Trigger:
+    """What an invited one is told: what is asked, with whom, why, and what saying yes
+    would make it give up. Without the cost, 151 of 155 invitations were accepted."""
     action, asker = job.decision.action, job.npc
     who = "you"
     if len(action.companions) > 1:
         who = f"{_names(sim, action.companions)} (you among them)"
     if action.type == "go_to":
-        place = sim.state.location_name(action.location or "")
+        place = sim.state.location_name(destination(sim.state, action) or "")
         asked = f"{asker.name} asks {who} to go to {place} together."
     else:
         asked = f"{asker.name} asks {who} to join in {action.task}."
     why = job.decision.reason.strip()
     if why:
         asked += f' {asker.name}\'s reason: "{why}"'
+    asked += _given_up(sim, invitee)
     asked += (
         f' To accept, answer {action.type} with "{asker.id}" in companions; '
-        "any other action is a no."
+        "any other action is a no. You are free to refuse."
     )
     return Trigger(type="invited", detail=asked, npc=asker.id)
+
+
+def _given_up(sim: Simulation, npc: NpcState) -> str:
+    """What going along would cost: the task under way, or else the plan of the hour."""
+    activity = npc.activity
+    if activity is not None and activity.is_visible and activity.remaining(sim.tick):
+        left = activity.remaining(sim.tick)
+        return f" Saying yes means leaving {activity.label} ({left}h left)."
+    slot = npc.plan_slot(sim.tick)
+    if slot is not None:
+        return f" Saying yes means putting off your plan: {slot.activity}."
+    return ""
 
 
 def _drop_unknown_intention(npc: NpcState, action: Action) -> dict[str, int]:
@@ -308,6 +329,15 @@ def _resolve(sim: Simulation, tick: _Tick, job: _Job) -> Trigger | None:
             conflict = "companion_declined" if job.declined else "companion_busy"
         if conflict is not None:
             outcome, reason, executed = "conflict", conflict, _resume(npc)
+    if (
+        outcome == "executed"
+        and executed
+        and executed.type == "go_to"
+        and executed.target
+    ):
+        # Logged and walked as a walk to the place where that person is now.
+        place = destination(sim.state, executed)
+        executed = executed.model_copy(update={"location": place})
     _log(sim, job, outcome, reason, executed)
     if outcome == "conflict":
         _remember_conflict(sim, npc, requested, reason)
@@ -341,10 +371,14 @@ def _resume(npc: NpcState) -> Action | None:
 
 def _missed(sim: Simulation, action: Action, reason: str | None) -> Trigger:
     """What an NPC who lost a race is told when it chooses again."""
+    if action.type == "go_to" and reason == "already_here" and action.target:
+        name = sim.state.npcs[action.target].name
+        detail = f"You meant to go to {name}, but {name} came here."
+        return Trigger(type="missed", detail=detail, npc=action.target)
     if action.type in ("go_to", "do_task") and action.companions:
         names = _names(sim, action.companions)
         wanted = (
-            f"go to {sim.state.location_name(action.location or '')}"
+            f"go to {sim.state.location_name(destination(sim.state, action) or '')}"
             if action.type == "go_to"
             else action.task
         )
@@ -393,7 +427,9 @@ def _remember_conflict(
 ) -> None:
     """Without this, an NPC would not know why its attempt led to nothing."""
     gone = reason in ("target_not_here", "companion_not_here")
-    if action.type in ("go_to", "do_task"):
+    if action.type == "go_to" and reason == "already_here" and action.target:
+        text = f"I meant to go to {sim.state.npcs[action.target].name}, who came here."
+    elif action.type in ("go_to", "do_task"):
         names = _names(sim, action.companions)
         if reason == "companion_declined":
             text = f"I asked {names} to come along, but no one wanted to."

@@ -142,7 +142,7 @@ legal targets. There is no third call: if the second choice also loses a race, t
 (`executed: null`) until the next tick; choosing someone shown as busy is `illegal`
 (`target_busy`).
 
-There are four actions: `continue`, `go_to` (any place), `talk_to` (with a topic, cut at 10
+There are four actions: `continue`, `go_to` (any place, or a person), `talk_to` (with a topic, cut at 10
 words: it is repeated in memories and day lines) and `do_task` (free text of at most 12 words, a
 kind, 1 to 8 ticks); `go_to` and `do_task` may ask `companions` along (see below). `talk_to`
 also takes the target `everyone` (see "Who hears what"). The engine does not judge whether a task makes sense: a judge can
@@ -154,7 +154,11 @@ and `-invited` for an answer to an invitation (`decide-<tick>-<npc>-invited`); a
 
 ## Walking, alone or together
 
-`go_to` names any place (`sim/walking.py`). The village is small: the walkers are there within
+`go_to` names any place (`sim/walking.py`), or a person who is not here (`target`): the walk
+then leads to where that person is when it is settled, even if they set off earlier in the same
+tick. Villagers know their village: in a 7-day pilot, 89% of the walks NPCs chose were to find or fetch someone, and 35% of all walks led back where they started
+(`destination` in `world/actions.py`; the logged
+`executed.location` is the place reached). The village is small: the walkers are there within
 the tick, whatever the distance, and decide again at the next one. Everybody sees them leave
 ("<name> left for <destination>."), pass by the places on the way ("<name> passed by on the
 way to <destination>.") and arrive ("<name> arrived from <place>."); people at the destination
@@ -170,7 +174,9 @@ request is never set aside for a talk, which would only start the same conversat
 1. requests are settled first in each round, in random order among themselves; nobody is in two
    requests;
 2. every companion is asked at once, in the same round, with the reason: "Mara asks you to go to
-   the farm together. Mara's reason: \"...\"" (trigger `invited`). This answer replaces any choice
+   the farm together. Mara's reason: \"...\"", then what saying yes would cost ("Saying yes means
+   leaving mending a coat (7h left)." or the plan of the hour) and "You are free to refuse."
+   (trigger `invited`): without the cost, 151 of 155 invitations were accepted. This answer replaces any choice
    it made in the same round (logged `interrupted`, `invited`). Only a companion that already
    chose the same with the asker (the same walk, or a task with them) is not asked;
 3. accepting is answering with a joint action with the asker: the asker leads, and everyone who
@@ -235,7 +241,9 @@ no partner but an `audience`, no answer in that hour, no whisper, no proposal. E
 here when it is said remembers it in full, as said to them: 'Mara said to everyone at the
 tavern: "..."' (kind `heard`, 5, or 6 if it brings them a fact: never an interruption, or the
 whole room would turn to the speaker at once and all but one lose the race); the speaker
-remembers 'I said to everyone at ...'. Each one reacts at its next decision, if it wants to. Those who walked away in the meantime do not hear it; with nobody left,
+remembers 'I said to everyone at ...'. Each one reacts at its next decision, if it wants to. When several speak to everyone at the same
+place in the same tick, they take turns: each sees the lines said before it ("Just said aloud
+here, before you:"), so a gathering is a scene, not seven monologues written at once. Those who walked away in the meantime do not hear it; with nobody left,
 nothing is said. The `utterance` event has `to_everyone: true` and `heard_by`. Nobody can start
 a conversation with the speaker in that hour ("Now: speaking to everyone here").
 

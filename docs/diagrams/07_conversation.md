@@ -41,7 +41,7 @@ sequenceDiagram
 A line may `propose` something to do together right after (a walk, or a task); the other one's next line answers with `come_along` (true only to go or do it together). Accepted, the conversation ends and, at the next tick, the engine carries it out without asking either of them. Refused, the conversation goes on.
 All conversations of a tick advance together, so one turn of all of them is a single LLM batch; so are their summaries. A conversation of one or two lines, or whose summary failed, is remembered word for word.
 Nobody else joins: bystanders only listen, and may react at the next tick.
-To speak to a whole room, `talk_to` takes the target `everyone` (at least two people here): one speak call, one line, no answer in that hour. Everyone still here remembers it in full, as heard ("Mara said to everyone at the tavern: ..."), at most importance 6: nobody is interrupted, each reacts at its next decision. A confession or an accusation can then be made before all.
+To speak to a whole room, `talk_to` takes the target `everyone` (at least two people here): one speak call, one line, no answer in that hour. Several speakers at one place take turns, each seeing the lines said before. Everyone still here remembers it in full, as heard ("Mara said to everyone at the tavern: ..."), at most importance 6: nobody is interrupted, each reacts at its next decision. A confession or an accusation can then be made before all.
 Topics are cut at 10 words: they are repeated in memories, day lines and summaries.
 
 Sources: `sim/conversation.py`, `sim/speech.py`, `sim/deciding.py`, `models/contexts.py`, `models/llm_io.py`, `models/activity.py`

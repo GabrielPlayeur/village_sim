@@ -3,6 +3,7 @@
 from conftest import events_of, run_ticks, say, talk, work
 
 from village.models.llm_io import Action
+from village.world.actions import check, legal_actions
 
 
 def go(place, *companions):
@@ -61,7 +62,9 @@ def test_the_one_asked_is_asked_in_the_same_tick_with_the_reason(sim):
     assert [t.type for t in asked.triggers] == ["invited"]
     assert asked.triggers[0].detail == (
         'Mara asks you to go to the farm together. Mara\'s reason: "test" '
-        'To accept, answer go_to with "mara" in companions; any other action is a no.'
+        "Saying yes means leaving mending a coat (7h left). "
+        'To accept, answer go_to with "mara" in companions; any other action is a no. '
+        "You are free to refuse."
     )
 
 
@@ -243,3 +246,28 @@ def test_nobody_can_be_asked_from_afar(sim):
 def test_letting_the_other_go_alone_is_not_coming_along(sim):
     _agree_in_talk(sim, answer_accepts=False)
     assert sim.state.npcs["tom"].agreement is None
+
+
+def test_go_to_a_person_walks_to_where_they_are_now(sim):
+    sim.state.npcs["tom"].location = "farm"
+    mara = sim.state.npcs["mara"]
+    to_tom = Action(type="go_to", target="tom")
+    assert to_tom in legal_actions(sim.state, mara)
+    sim.controller.actions["mara"] = [to_tom]
+    run_ticks(sim, 1)
+    assert mara.location == "farm"
+    (walk,) = [e for e in events_of(sim, "action") if e.actors[0] == "mara"]
+    assert walk.payload["executed"]["location"] == "farm"
+
+
+def test_go_to_a_person_checks_the_person(sim):
+    mara = sim.state.npcs["mara"]
+    tom = sim.state.npcs["tom"]
+    tom.location = mara.location
+    assert check(sim.state, mara, Action(type="go_to", target="tom")) == "already_here"
+    assert check(sim.state, mara, Action(type="go_to", target="king")) == (
+        "unknown_target"
+    )
+    assert check(sim.state, mara, Action(type="go_to", target="mara")) == (
+        "target_is_self"
+    )

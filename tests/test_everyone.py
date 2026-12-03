@@ -148,3 +148,24 @@ def test_a_line_said_to_everyone_interrupts_nobody(sim):
         assert heard.seed_ids == ["seed_1"]
         assert heard.importance < sim.settings.interrupt_importance
         assert not sim.state.npcs[npc].pending_triggers
+
+
+def test_speakers_at_one_place_take_turns(sim):
+    """The second hears the first before speaking: a scene, not monologues."""
+    _at_tavern(sim, "tom", "greta")
+    sim.controller.lines = [say("I watered the ale."), say("Then you owe me.")]
+    run_conversations_now(
+        sim,
+        [
+            Meeting("mara", "everyone", "my confession"),
+            Meeting("tom", "everyone", "the ale"),
+        ],
+    )
+    first, second = sim.controller.speak_calls
+    assert first.transcript == []
+    assert [(line.speaker, line.text) for line in second.transcript] == [
+        ("Mara", "I watered the ale.")
+    ]
+    user = render("speak", second, "full")[1].content
+    assert "Just said aloud here, before you:\nMara: I watered the ale." in user
+    assert len(events_of(sim, "utterance")) == 2

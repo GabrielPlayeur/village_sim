@@ -86,37 +86,46 @@ async def run_conversations(sim: Simulation, meetings: list[Meeting]) -> None:
 
 
 async def _speak_to_everyone(sim: Simulation, meetings: list[Meeting]) -> None:
-    """One line each, all in one batch: a public word, not a conversation. Those who
-    walked away in the meantime do not hear it; with nobody left, nothing is said."""
+    """One line each, a public word, not a conversation. At one place, the speakers
+    take turns and each hears the lines said before: seven people speaking at once
+    never answered each other. Places are batched together. Those who walked away in
+    the meantime do not hear it; with nobody left, nothing is said."""
     npcs = sim.state.npcs
     for meeting in [m for m in meetings if not audience(sim.state, npcs[m.initiator])]:
         meetings.remove(meeting)
         speaker = npcs[meeting.initiator]
         text = "I wanted to speak to everyone, but they had all gone."
         remember(sim, speaker, "own_action", text, speaker.id)
-    if not meetings:
-        return
-    contexts = [
-        speak_context(sim.state, sim.settings, npcs[m.initiator], None, [], 1, m.topic)
-        for m in meetings
-    ]
-    speeches = await sim.controller.speak(contexts)
+    by_place: dict[str, list[Meeting]] = {}
+    for meeting in meetings:
+        by_place.setdefault(npcs[meeting.initiator].location, []).append(meeting)
+    said: dict[str, list[Line]] = {place: [] for place in by_place}
     hour = sim.clock.hour(sim.tick)
-    for meeting, context, speech in zip(meetings, contexts, speeches):
-        speaker = npcs[meeting.initiator]
-        talk = Talk(with_name="everyone here", topic=meeting.topic, hour=hour)
-        speaker.today.talks.append(talk)
-        speak_to_everyone(
-            sim,
-            speaker,
-            context,
-            speech,
-            meeting.provenance.seed_ids,
-            conversation_id=None,
-            turn=1,
-            topic=meeting.topic,
-            intention_id=meeting.intention_id,
-        )
+    for turn in range(max(map(len, by_place.values()), default=0)):
+        batch = [(p, ms[turn]) for p, ms in by_place.items() if turn < len(ms)]
+        contexts = [
+            speak_context(
+                sim.state, sim.settings, npcs[m.initiator], None, said[p], 1, m.topic
+            )
+            for p, m in batch
+        ]
+        speeches = await sim.controller.speak(contexts)
+        for (place, meeting), context, speech in zip(batch, contexts, speeches):
+            speaker = npcs[meeting.initiator]
+            talk = Talk(with_name="everyone here", topic=meeting.topic, hour=hour)
+            speaker.today.talks.append(talk)
+            speak_to_everyone(
+                sim,
+                speaker,
+                context,
+                speech,
+                meeting.provenance.seed_ids,
+                conversation_id=None,
+                turn=1,
+                topic=meeting.topic,
+                intention_id=meeting.intention_id,
+            )
+            said[place].append(Line(speaker=speaker.name, text=speech.output.utterance))
 
 
 async def _summarize(

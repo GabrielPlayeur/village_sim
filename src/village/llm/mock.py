@@ -77,7 +77,8 @@ def _decide(context: DecideContext, rng: random.Random) -> str:
     details: dict[str, Any] = {}
     if kind == "talk_to":
         details["topic"] = rng.choice(_TOPICS)
-    if kind == "go_to" and action.location is None:  # bringing someone along
+    # A walk with company names no place yet.
+    if kind == "go_to" and action.location is None and action.target is None:
         places = [a.location for a in context.legal_actions if a.location]
         details["location"] = rng.choice(places)
     if kind == "do_task":

@@ -33,12 +33,24 @@ def _check_continue(state: WorldState, npc: NpcState, action: Action) -> str | N
     return None
 
 
+def destination(state: WorldState, action: Action) -> str | None:
+    """Where a go_to leads: where the person named in target is now, else the place."""
+    if action.target in state.npcs:
+        return state.npcs[action.target].location
+    return action.location
+
+
 def _check_go_to(state: WorldState, npc: NpcState, action: Action) -> str | None:
-    if action.location is None:
+    if action.target == npc.id:
+        return "target_is_self"
+    if action.target is not None and action.target not in state.npcs:
+        return "unknown_target"
+    place = destination(state, action)
+    if place is None:
         return "missing_location"
-    if action.location not in {loc.id for loc in state.world.locations}:
+    if place not in {loc.id for loc in state.world.locations}:
         return "unknown_location"
-    if action.location == npc.location:
+    if place == npc.location:
         return "already_here"
     return _check_companions(state, npc, action)
 
@@ -124,6 +136,9 @@ def legal_actions(state: WorldState, npc: NpcState) -> list[Action]:
     for place in state.world.locations:
         if place.id != npc.location:
             actions.append(Action(type="go_to", location=place.id))
+    for other in state.npcs.values():
+        if other.id != npc.id and other.location != npc.location:
+            actions.append(Action(type="go_to", target=other.id))
     for other in state.at(npc.location, exclude=(npc.id,)):
         if check_companion(state, npc, other.id) is None:
             actions.append(Action(type="go_to", companions=[other.id]))
