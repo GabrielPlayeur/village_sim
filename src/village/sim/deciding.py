@@ -317,6 +317,8 @@ def _resolve(sim: Simulation, tick: _Tick, job: _Job) -> Trigger | None:
         outcome, reason, executed = "fallback", "invalid_output", resting()
     elif job.illegal is not None:
         outcome, reason, executed = "illegal", job.illegal, resting()
+        if _walks_to_someone_here(job):
+            executed = _resume(npc)  # told why, it chooses again
     elif npc.id in sim.state.talking:
         outcome, reason = "interrupted", "drawn_into_conversation"
         executed = _resume(npc)
@@ -344,7 +346,7 @@ def _resolve(sim: Simulation, tick: _Tick, job: _Job) -> Trigger | None:
         _remember_conflict(sim, npc, requested, reason)
     if executed is None:
         # A lost race is not a reason to stand still: the NPC will choose again.
-        return _missed(sim, requested, reason) if outcome == "conflict" else None
+        return _missed(sim, requested, reason) if outcome != "executed" else None
     if executed.type == "continue":
         return None
     if outcome == "executed":
@@ -362,6 +364,18 @@ def _resolve(sim: Simulation, tick: _Tick, job: _Job) -> Trigger | None:
     return None
 
 
+def _walks_to_someone_here(job: _Job) -> bool:
+    """A go_to whose target is already here: the model meant "talk to them" or "take
+    them along". A first try gets a second one instead of an imposed rest."""
+    action = job.decision.action
+    return (
+        job.illegal == "already_here"
+        and action.type == "go_to"
+        and action.target is not None
+        and job.attempt < MAX_ATTEMPTS
+    )
+
+
 def _resume(npc: NpcState) -> Action | None:
     """Losing a race is not the NPC's fault: it keeps its activity if it has one,
     or stays free (None)."""
@@ -374,7 +388,10 @@ def _missed(sim: Simulation, action: Action, reason: str | None) -> Trigger:
     """What an NPC who lost a race is told when it chooses again."""
     if action.type == "go_to" and reason == "already_here" and action.target:
         name = sim.state.npcs[action.target].name
-        detail = f"You meant to go to {name}, but {name} came here."
+        detail = (
+            f"You meant to go to {name}, but {name} is here: talk_to {name}, or go_to "
+            f"a place with {name} among the companions."
+        )
         return Trigger(type="missed", detail=detail, npc=action.target)
     if action.type in ("go_to", "do_task") and action.companions:
         names = _names(sim, action.companions)

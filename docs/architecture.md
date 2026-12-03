@@ -127,7 +127,7 @@ A call with several triggers is counted once in the metrics, under the first typ
 | Outcome | Meaning | Effect |
 |---|---|---|
 | `executed` | valid | the action happens |
-| `illegal` | impossible from the start | rest for one tick |
+| `illegal` | impossible from the start | rest for one tick (one exception below) |
 | `fallback` | the model gave no usable output | rest for one tick |
 | `conflict` | lost a race | keep the current activity, or choose again at once |
 | `interrupted` | drawn into a conversation, taken along by someone, or replaced by the answer to an invitation (`invited`) | keep the current activity, or stay free |
@@ -142,6 +142,11 @@ then shows who is talking with whom ("Now: talking with Tom."), and such people 
 legal targets. There is no third call: if the second choice also loses a race, the NPC stays free
 (`executed: null`) until the next tick; choosing someone shown as busy is `illegal`
 (`target_busy`).
+
+One illegal choice also gets this second call: a `go_to` whose target is already here
+(`already_here`). The model means "talk to them" or "take them somewhere"; it is told "Mara is
+here: talk_to Mara, or go_to a place with Mara among the companions.". In one 3-day run this
+mistake made 14 imposed rests, three of them in a row for the same NPC.
 
 There are four actions: `continue`, `go_to` (any place, or a person), `talk_to` (with a topic, cut at 10
 words: it is repeated in memories and day lines) and `do_task` (free text of at most 12 words, a

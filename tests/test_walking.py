@@ -285,3 +285,25 @@ def test_accepting_with_the_asker_as_target_goes_to_the_place(sim):
     assert mara.location == tom.location == "farm"
     outcomes = {e.actors[0]: e.payload for e in _actions(sim, 1)}
     assert outcomes["tom"]["reason"] == "taken_along"
+
+
+def test_walking_to_someone_already_here_gets_a_second_try(sim):
+    """Tom wrote go_to target "mara" to get her alone: told she is here, he talks."""
+    mara, tom = sim.state.npcs["mara"], sim.state.npcs["tom"]
+    tom.location = mara.location
+    sim.controller.actions["tom"] = [
+        Action(type="go_to", target="mara"),
+        Action(type="talk_to", target="mara", topic="the wool"),
+    ]
+    run_ticks(sim, 1)
+    first, second = [
+        e.payload for e in events_of(sim, "action") if e.actors[0] == "tom"
+    ]
+    assert (first["outcome"], first["reason"], first["executed"]) == (
+        "illegal",
+        "already_here",
+        None,
+    )
+    assert second["outcome"] == "executed" and second["attempt"] == 2
+    retry = sim.controller.decide_calls[-1]
+    assert "Mara is here: talk_to Mara" in retry.triggers[-1].detail
