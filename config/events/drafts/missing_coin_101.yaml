@@ -18,30 +18,30 @@ characters:
   name: Beatrice Ashdown
   role: guard
   house: null
-  age: 36
-  sociability: 0.5
+  age: 47
+  sociability: 0.7
   traits:
-  - weather-obsessed
-  - hardworking
-  - clumsy
-  speech_style: TODO
+  - tight-fisted
+  - good listener
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: TODO
+  secret: null
   knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
 - id: mabel
   slot: farmer
   name: Mabel Appleby
   role: farmer
   house: null
-  age: 41
+  age: 26
   sociability: 0.7
   traits:
-  - jealous
+  - vigilant
+  - cautious
   - cowardly
-  speech_style: TODO
+  speech_style: Gives orders even when asking a favor.
   backstory: TODO
   routine: TODO
   goals:
@@ -54,13 +54,12 @@ characters:
   name: Elspeth Oakley
   role: tavern_keeper
   house: null
-  age: 37
-  sociability: 0.1
+  age: 54
+  sociability: 0.5
   traits:
-  - proud
-  - daydreamer
   - ambitious
-  speech_style: TODO
+  - pious
+  speech_style: Likes to open with a joke.
   backstory: TODO
   routine: TODO
   goals:
@@ -73,12 +72,12 @@ characters:
   name: Theobald Brookes
   role: baker
   house: null
-  age: 50
+  age: 36
   sociability: 0.5
   traits:
-  - ambitious
-  - cunning
-  speech_style: TODO
+  - pious
+  - curious
+  speech_style: Fast and breathless, jumps from one topic to the next.
   backstory: TODO
   routine: TODO
   goals:
@@ -95,7 +94,7 @@ characters:
   traits:
   - cheerful
   - cautious
-  speech_style: TODO
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -112,7 +111,7 @@ characters:
   traits:
   - tight-fisted
   - honest
-  speech_style: TODO
+  speech_style: Uses old-fashioned oaths.
   backstory: TODO
   routine: TODO
   goals:
@@ -130,7 +129,7 @@ characters:
   - stubborn
   - superstitious
   - deceitful
-  speech_style: TODO
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -147,7 +146,7 @@ characters:
   traits:
   - good listener
   - vigilant
-  speech_style: TODO
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -161,16 +160,16 @@ relationships:
       note: We only know each other by sight.
     elspeth:
       affinity: 3
-      note: Elspeth Oakley has been a true friend to me.
+      note: I would trust Elspeth Oakley with anything.
     theobald:
       affinity: 0
       note: We only know each other by sight.
     cecily:
-      affinity: 0
-      note: We only know each other by sight.
+      affinity: -3
+      note: I cannot stand Cecily Whitmore.
     fergus:
       affinity: 3
-      note: I would trust Fergus Dale with anything.
+      note: Fergus Dale has been a true friend to me.
     sigrid:
       affinity: -3
       note: I cannot forgive what Sigrid Montgomery once said to me.
@@ -182,17 +181,17 @@ relationships:
       affinity: 0
       note: We only know each other by sight.
     elspeth:
-      affinity: -5
-      note: 'TODO (hint: Elspeth Oakley always wants more, and takes what should be mine.)'
+      affinity: 2
+      note: I get along with Elspeth Oakley.
     theobald:
-      affinity: -5
-      note: 'TODO (hint: Theobald Brookes always wants more, and takes what should be mine.)'
-    cecily:
-      affinity: 0
-      note: I hardly know Cecily Whitmore.
-    fergus:
       affinity: -3
-      note: I cannot forgive what Fergus Dale once said to me.
+      note: I cannot forgive what Theobald Brookes once said to me.
+    cecily:
+      affinity: 3
+      note: Cecily Whitmore thinks before acting. I like that.
+    fergus:
+      affinity: 3
+      note: Fergus Dale is straight with people, so I can relax.
     sigrid:
       affinity: -3
       note: I cannot forgive what Sigrid Montgomery once said to me.
@@ -201,26 +200,26 @@ relationships:
       note: I hardly know Melisende Lockhart.
   elspeth:
     beatrice:
-      affinity: 2
-      note: I get along with Beatrice Ashdown.
-    mabel:
-      affinity: -1
-      note: I do not care much for Mabel Appleby.
-    theobald:
-      affinity: -3
-      note: Theobald Brookes wants what I want. There is room for one.
-    cecily:
       affinity: 1
-      note: Cecily Whitmore is pleasant enough.
+      note: Beatrice Ashdown is pleasant enough.
+    mabel:
+      affinity: 3
+      note: I would trust Mabel Appleby with anything.
+    theobald:
+      affinity: 3
+      note: Theobald Brookes prays as sincerely as I do.
+    cecily:
+      affinity: 3
+      note: Cecily Whitmore has been a true friend to me.
     fergus:
-      affinity: -1
-      note: Fergus Dale rubs me the wrong way.
+      affinity: -2
+      note: I do not care much for Fergus Dale.
     sigrid:
-      affinity: 2
+      affinity: 1
       note: I get along with Sigrid Montgomery.
     melisende:
       affinity: 1
-      note: Melisende Lockhart is pleasant enough.
+      note: I get along with Melisende Lockhart.
   theobald:
     beatrice:
       affinity: 0
@@ -229,30 +228,30 @@ relationships:
       affinity: -2
       note: I do not care much for Mabel Appleby.
     elspeth:
-      affinity: -5
-      note: 'TODO (hint: Elspeth Oakley wants what I want. There is room for one.)'
+      affinity: 1
+      note: Elspeth Oakley prays as sincerely as I do.
     cecily:
       affinity: -3
-      note: I cannot stand Cecily Whitmore.
+      note: I cannot forgive what Cecily Whitmore once said to me.
     fergus:
       affinity: 4
-      note: 'TODO (hint: Fergus Dale has been a true friend to me.)'
+      note: 'TODO (hint: I would trust Fergus Dale with anything.)'
     sigrid:
-      affinity: -1
-      note: I do not care much for Sigrid Montgomery.
+      affinity: -4
+      note: 'TODO (hint: Sigrid Montgomery will answer for those lies one day.)'
     melisende:
       affinity: 0
       note: I hardly know Melisende Lockhart.
   cecily:
     beatrice:
-      affinity: 0
-      note: We only know each other by sight.
+      affinity: -2
+      note: I do not care much for Beatrice Ashdown.
     mabel:
-      affinity: 0
-      note: I hardly know Mabel Appleby.
+      affinity: 1
+      note: Mabel Appleby thinks before acting. I like that.
     elspeth:
       affinity: 1
-      note: I get along with Elspeth Oakley.
+      note: Elspeth Oakley is pleasant enough.
     theobald:
       affinity: 3
       note: I would trust Theobald Brookes with anything.
@@ -264,20 +263,20 @@ relationships:
       note: I hardly know Sigrid Montgomery.
     melisende:
       affinity: 1
-      note: Melisende Lockhart is pleasant enough.
+      note: I get along with Melisende Lockhart.
   fergus:
     beatrice:
       affinity: 3
-      note: I would trust Beatrice Ashdown with anything.
+      note: Beatrice Ashdown has been a true friend to me.
     mabel:
       affinity: -3
-      note: I cannot forgive what Mabel Appleby once said to me.
+      note: I cannot stand Mabel Appleby.
     elspeth:
-      affinity: -2
+      affinity: -1
       note: I do not care much for Elspeth Oakley.
     theobald:
       affinity: 2
-      note: I get along with Theobald Brookes.
+      note: Theobald Brookes is pleasant enough.
     cecily:
       affinity: -3
       note: I cannot stand Cecily Whitmore.
@@ -286,20 +285,20 @@ relationships:
       note: 'TODO (hint: Sigrid Montgomery lies. I can smell it.)'
     melisende:
       affinity: -3
-      note: I cannot forgive what Melisende Lockhart once said to me.
+      note: I cannot stand Melisende Lockhart.
   sigrid:
     beatrice:
-      affinity: -2
+      affinity: -1
       note: I do not care much for Beatrice Ashdown.
     mabel:
       affinity: -2
       note: I do not care much for Mabel Appleby.
     elspeth:
       affinity: 3
-      note: Elspeth Oakley has been a true friend to me.
+      note: Elspeth Oakley keeps the bad luck away.
     theobald:
       affinity: -3
-      note: I cannot forgive what Theobald Brookes once said to me.
+      note: Theobald Brookes looks too closely at what I do.
     cecily:
       affinity: 0
       note: I hardly know Cecily Whitmore.
@@ -308,7 +307,7 @@ relationships:
       note: Fergus Dale asks too many plain questions.
     melisende:
       affinity: -3
-      note: I cannot stand Melisende Lockhart.
+      note: I cannot forgive what Melisende Lockhart once said to me.
   melisende:
     beatrice:
       affinity: 0
@@ -330,6 +329,6 @@ relationships:
       note: I would trust Fergus Dale with anything.
     sigrid:
       affinity: -1
-      note: Sigrid Montgomery rubs me the wrong way.
+      note: I do not care much for Sigrid Montgomery.
 written_by: null
 twin_of: null

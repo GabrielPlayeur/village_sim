@@ -14,12 +14,17 @@ Rules:
 3. `routine`: one or two sentences, at most 40 words: the person's usual day, from morning to
    evening, with rough times and places of the village. It follows from the role and above all
    from the traits: a lazy baker and a baker who works himself to death do not have the same
-   day. Leave room for rest and company, as people really live.
+   day. Leave room for rest and company, as people really live. Someone whose `house` is
+   `null` lives and sleeps where they work (the guard at the guard post, the farmer at the
+   farm, the tavern keeper at the tavern, the baker and the apprentice at the bakery): never
+   give them another home, in the routine or the backstory.
 4. `goals`: one or two goals, at most 10 words each, for the coming days. When the situation
    concerns this person, at least one goal answers it.
 5. `secret` (only where TODO): one sentence that others do not know and that would cause
    trouble if it came out. If the `brief` asks for a particular secret, write that one.
-6. `speech_style` (only where TODO): one sentence on how the person talks: a manner, not a
+6. `speech_style` is drawn: keep it, and let the backstory agree with it. `""` means the
+   person has no particular way of speaking: leave it empty. Where it is still TODO, write
+   one sentence on how the person talks, unlike anyone else in the file: a manner, not a
    phrase to repeat in every line, and nothing about whispering (the person chooses when).
 7. Relationship notes written `TODO (hint: ...)`: one sentence, at most 20 words, in the first
    person, saying what the first person thinks of the second ("Bram took me in when nobody

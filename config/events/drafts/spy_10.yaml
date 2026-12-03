@@ -15,13 +15,12 @@ characters:
   name: Mabel Thornfield
   role: guard
   house: null
-  age: 28
-  sociability: 0.7
+  age: 35
+  sociability: 0.9
   traits:
+  - superstitious
   - kind
-  - tight-fisted
-  - cowardly
-  speech_style: TODO
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -33,12 +32,12 @@ characters:
   name: Melisende Hayward
   role: farmer
   house: null
-  age: 28
+  age: 43
   sociability: 0.5
   traits:
-  - deceitful
   - cautious
-  speech_style: Uses old-fashioned oaths.
+  - playful
+  speech_style: Nervous, apologizes too often.
   backstory: TODO
   routine: TODO
   goals:
@@ -51,17 +50,18 @@ characters:
   name: Conrad Montgomery
   role: tavern_keeper
   house: null
-  age: 56
-  sociability: 0.3
+  age: 40
+  sociability: 0.7
   traits:
-  - kind
-  - absent-minded
-  speech_style: TODO
+  - jovial host
+  - weather-obsessed
+  - curious
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: null
+  secret: TODO
   knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
     modern or far away.'
 - id: berenice
@@ -69,13 +69,13 @@ characters:
   name: Berenice Shaw
   role: baker
   house: null
-  age: 41
-  sociability: 0.5
+  age: 43
+  sociability: 0.3
   traits:
-  - cheerful
-  - cautious
-  - proud
-  speech_style: TODO
+  - hot-tempered
+  - good listener
+  - jealous
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -87,47 +87,47 @@ characters:
   name: Matilda Oakley
   role: apprentice
   house: null
-  age: 18
-  sociability: 0.5
+  age: 17
+  sociability: 0.7
   traits:
-  - gossipy
-  - daydreamer
-  speech_style: TODO
+  - loyal
+  - cautious
+  - shy
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: TODO
+  secret: null
   knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
 - id: jocelin
   slot: villager_1
   name: Jocelin Fairchild
   role: villager
   house: house_1
-  age: 31
-  sociability: 0.9
+  age: 73
+  sociability: 0.3
   traits:
-  - lazy on duty
-  - weather-obsessed
-  - cowardly
-  speech_style: TODO
+  - authoritarian
+  - stubborn
+  speech_style: Speaks softly.
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: null
+  secret: TODO
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: theobald
   slot: villager_2
   name: Theobald Cobb
   role: villager
   house: house_2
-  age: 63
-  sociability: 0.3
+  age: 43
+  sociability: 0.5
   traits:
-  - gossipy
-  - curious
-  speech_style: TODO
+  - authoritarian
+  - hardworking
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -139,109 +139,87 @@ characters:
   name: Cooper Fenwick
   role: villager
   house: house_3
-  age: 20
-  sociability: 0.5
+  age: 62
+  sociability: 0.7
   traits:
+  - sarcastic
+  - tight-fisted
   - honest
-  - stubborn
-  - grumpy
-  speech_style: TODO
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: TODO
+  secret: null
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 relationships:
   mabel:
     melisende:
       affinity: 3
-      note: Melisende Hayward has been a true friend to me.
-    conrad:
-      affinity: -3
-      note: I cannot stand Conrad Montgomery.
-    berenice:
-      affinity: -3
-      note: I cannot stand Berenice Shaw.
-    matilda:
-      affinity: -3
-      note: I cannot forgive what Matilda Oakley once said to me.
-    jocelin:
-      affinity: 1
-      note: I get along with Jocelin Fairchild.
-    theobald:
-      affinity: 0
-      note: We only know each other by sight.
-    cooper:
-      affinity: 1
-      note: Cooper Fenwick is pleasant enough.
-  melisende:
-    mabel:
-      affinity: 2
-      note: Mabel Thornfield is pleasant enough.
+      note: I would trust Melisende Hayward with anything.
     conrad:
       affinity: -3
       note: I cannot forgive what Conrad Montgomery once said to me.
     berenice:
-      affinity: 3
-      note: Berenice Shaw thinks before acting. I like that.
+      affinity: -3
+      note: I cannot stand Berenice Shaw.
     matilda:
-      affinity: 0
-      note: I hardly know Matilda Oakley.
+      affinity: 3
+      note: I know I can count on Matilda Oakley.
     jocelin:
-      affinity: -2
-      note: I do not care much for Jocelin Fairchild.
+      affinity: 1
+      note: I get along with Jocelin Fairchild.
     theobald:
-      affinity: -4
-      note: 'TODO (hint: Theobald Cobb looks too closely at what I do.)'
+      affinity: -3
+      note: I cannot forgive what Theobald Cobb once said to me.
     cooper:
-      affinity: -1
-      note: Cooper Fenwick asks too many plain questions.
+      affinity: 2
+      note: I get along with Cooper Fenwick.
+  melisende:
+    mabel:
+      affinity: 1
+      note: Mabel Thornfield is pleasant enough.
+    conrad:
+      affinity: -2
+      note: I do not care much for Conrad Montgomery.
+    berenice:
+      affinity: 0
+      note: I hardly know Berenice Shaw.
+    matilda:
+      affinity: 3
+      note: Matilda Oakley thinks before acting. I like that.
+    jocelin:
+      affinity: 3
+      note: Jocelin Fairchild has been a true friend to me.
+    theobald:
+      affinity: 0
+      note: I hardly know Theobald Cobb.
+    cooper:
+      affinity: 3
+      note: Cooper Fenwick is straight with people, so I can relax.
   conrad:
     mabel:
       affinity: -3
       note: I cannot forgive what Mabel Thornfield once said to me.
     melisende:
-      affinity: -2
+      affinity: -1
       note: I do not care much for Melisende Hayward.
     berenice:
       affinity: 2
       note: Berenice Shaw is pleasant enough.
     matilda:
       affinity: -2
-      note: Matilda Oakley rubs me the wrong way.
+      note: I do not care much for Matilda Oakley.
     jocelin:
       affinity: 3
-      note: Jocelin Fairchild has been a true friend to me.
+      note: I would trust Jocelin Fairchild with anything.
     theobald:
-      affinity: 1
-      note: Theobald Cobb is pleasant enough.
+      affinity: 3
+      note: Theobald Cobb has been a true friend to me.
     cooper:
-      affinity: -1
-      note: Cooper Fenwick rubs me the wrong way.
+      affinity: 2
+      note: Cooper Fenwick is pleasant enough.
   berenice:
-    mabel:
-      affinity: -2
-      note: I do not care much for Mabel Thornfield.
-    melisende:
-      affinity: -3
-      note: I cannot stand Melisende Hayward.
-    conrad:
-      affinity: 1
-      note: Conrad Montgomery is pleasant enough.
-    matilda:
-      affinity: -3
-      note: Matilda Oakley talks about me behind my back.
-    jocelin:
-      affinity: 0
-      note: I hardly know Jocelin Fairchild.
-    theobald:
-      affinity: -4
-      note: 'TODO (hint: Theobald Cobb talks about me behind my back.)'
-    cooper:
-      affinity: -1
-      note: Cooper Fenwick frowns at every joke I make.
-  matilda:
     mabel:
       affinity: -1
       note: Mabel Thornfield rubs me the wrong way.
@@ -249,61 +227,83 @@ relationships:
       affinity: 0
       note: I hardly know Melisende Hayward.
     conrad:
-      affinity: -3
-      note: I cannot stand Conrad Montgomery.
-    berenice:
-      affinity: -3
-      note: I cannot stand Berenice Shaw.
-    jocelin:
       affinity: 2
-      note: Jocelin Fairchild is pleasant enough.
+      note: Conrad Montgomery is pleasant enough.
+    matilda:
+      affinity: 3
+      note: Matilda Oakley speaks little, so I listen closely.
+    jocelin:
+      affinity: -4
+      note: 'TODO (hint: Jocelin Fairchild never gives way, and it drives me mad.)'
     theobald:
       affinity: 1
-      note: Theobald Cobb listens to everything I say.
+      note: I get along with Theobald Cobb.
     cooper:
-      affinity: 3
-      note: I would trust Cooper Fenwick with anything.
+      affinity: 0
+      note: I hardly know Cooper Fenwick.
+  matilda:
+    mabel:
+      affinity: 5
+      note: 'TODO (hint: Mabel Thornfield has a good heart, and I would stand by it.)'
+    melisende:
+      affinity: 1
+      note: Melisende Hayward thinks before acting. I like that.
+    conrad:
+      affinity: -3
+      note: I cannot forgive what Conrad Montgomery once said to me.
+    berenice:
+      affinity: -3
+      note: Berenice Shaw frightens me when voices rise.
+    jocelin:
+      affinity: 0
+      note: I hardly know Jocelin Fairchild.
+    theobald:
+      affinity: 0
+      note: I hardly know Theobald Cobb.
+    cooper:
+      affinity: 4
+      note: 'TODO (hint: Cooper Fenwick is straight with people, so I can relax.)'
   jocelin:
     mabel:
       affinity: 3
       note: I would trust Mabel Thornfield with anything.
     melisende:
-      affinity: -3
-      note: I cannot forgive what Melisende Hayward once said to me.
+      affinity: 2
+      note: I get along with Melisende Hayward.
     conrad:
-      affinity: 3
-      note: Conrad Montgomery has been a true friend to me.
+      affinity: 1
+      note: I get along with Conrad Montgomery.
     berenice:
-      affinity: 0
-      note: I hardly know Berenice Shaw.
+      affinity: -1
+      note: I do not care much for Berenice Shaw.
     matilda:
-      affinity: 3
-      note: Matilda Oakley has been a true friend to me.
-    theobald:
       affinity: 0
-      note: I hardly know Theobald Cobb.
+      note: I hardly know Matilda Oakley.
+    theobald:
+      affinity: -2
+      note: Theobald Cobb gives orders as if they owned me.
     cooper:
       affinity: 3
       note: I would trust Cooper Fenwick with anything.
   theobald:
     mabel:
-      affinity: 0
-      note: We only know each other by sight.
+      affinity: -3
+      note: I cannot stand Mabel Thornfield.
     melisende:
-      affinity: -1
-      note: Melisende Hayward is hiding something, and I will find it.
+      affinity: 0
+      note: I hardly know Melisende Hayward.
     conrad:
       affinity: 1
-      note: I get along with Conrad Montgomery.
+      note: Conrad Montgomery is pleasant enough.
     berenice:
       affinity: 3
-      note: I would trust Berenice Shaw with anything.
+      note: Berenice Shaw has been a true friend to me.
     matilda:
-      affinity: 3
-      note: Matilda Oakley always has something new to tell.
-    jocelin:
       affinity: 0
-      note: I hardly know Jocelin Fairchild.
+      note: I hardly know Matilda Oakley.
+    jocelin:
+      affinity: -4
+      note: 'TODO (hint: Jocelin Fairchild will not do as told.)'
     cooper:
       affinity: 0
       note: I hardly know Cooper Fenwick.
@@ -312,20 +312,20 @@ relationships:
       affinity: 3
       note: Mabel Thornfield has been a true friend to me.
     melisende:
-      affinity: -5
-      note: 'TODO (hint: Melisende Hayward lies. I can smell it.)'
-    conrad:
-      affinity: 2
-      note: Conrad Montgomery is pleasant enough.
-    berenice:
       affinity: -3
-      note: Berenice Shaw is far too cheerful for my taste.
+      note: I cannot stand Melisende Hayward.
+    conrad:
+      affinity: 3
+      note: I would trust Conrad Montgomery with anything.
+    berenice:
+      affinity: 0
+      note: I hardly know Berenice Shaw.
     matilda:
       affinity: 2
       note: I get along with Matilda Oakley.
     jocelin:
-      affinity: 1
-      note: I get along with Jocelin Fairchild.
+      affinity: 3
+      note: Jocelin Fairchild has been a true friend to me.
     theobald:
       affinity: 0
       note: I hardly know Theobald Cobb.

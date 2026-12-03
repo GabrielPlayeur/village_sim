@@ -56,18 +56,34 @@ incompatible_traits:
 role_traits:
   jovial host: [tavern_keeper]
 
-# A character either gets one of these quirks as its speech style, or a TODO for the model.
-speech_quirk_probability: 0.1
+# A character gets one of these manners as speech style, never the same as another of the
+# village, or "" (no particular way of speaking). A manner, not a phrase to repeat.
+speech_quirk_probability: 0.25
 speech_quirks:
   - "Speaks in proverbs."
-  - "Mumbles."
+  - "Mumbles, and has to be asked to repeat."
   - "Speaks very loudly."
   - "Uses old-fashioned oaths."
   - "Speaks in short blunt sentences."
   - "Speaks softly."
   - "Speaks loudly, even about private things."
   - "Likes to open with a joke."
-
+  - "Often answers a question with another question."
+  - "Gives orders even when asking a favor."
+  - "Chatty and familiar, often calls people 'dear'."
+  - "Fast and breathless, jumps from one topic to the next."
+  - "Slow and careful, weighs every word."
+  - "Plain and earnest, turns bitter when hurt."
+  - "Quick and flattering, likes to turn a topic into a bargain."
+  - "Dry and sarcastic, rarely says things outright."
+  - "Polite and formal, even with old friends."
+  - "Often complains about the weather, the prices or an aching back."
+  - "Likes to tell stories from the old days."
+  - "Uses the words of the trade for everything."
+  - "Sighs a lot, and sometimes starts with 'I should not say this, but'."
+  - "Gruff and few-worded, warms up slowly."
+  - "Pious, often calls on the saints."
+  - "Nervous, apologizes too often."
 # Share of characters who get a secret to write (TODO), unless the lore asks for one.
 secret_probability: 0.5
 

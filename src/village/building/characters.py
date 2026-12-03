@@ -14,9 +14,13 @@ def draw_characters(library: Library, seed: int, lore: Lore) -> list[EventCharac
     slots = library.slots
     first_names = rng.sample(_distinct_first_names(options.first_names), len(slots))
     last_names = rng.sample(options.last_names, len(slots))
+    # Without replacement: no two people of a village talk the same particular way.
+    quirks = rng.sample(options.speech_quirks, len(slots))
     houses = [loc.id for loc in library.world.locations if loc.is_house]
     characters = []
-    for (slot, role), first, last in zip(slots.items(), first_names, last_names):
+    for (slot, role), first, last, quirk in zip(
+        slots.items(), first_names, last_names, quirks, strict=True
+    ):
         house = houses.pop(0) if role.sleeps_at == "own_house" else None
         generation = options.roles[role.id]
         # Always draw, so that the same seed gives the same cast with any lore.
@@ -32,7 +36,7 @@ def draw_characters(library: Library, seed: int, lore: Lore) -> list[EventCharac
                     options.sociability.levels, options.sociability.weights
                 )[0],
                 traits=draw_traits(library, rng, role.id),
-                speech_style=rng.choice(options.speech_quirks) if has_quirk else TODO,
+                speech_style=quirk if has_quirk else "",
                 goals=[TODO],
                 secret=TODO if has_secret else None,
                 backstory=TODO,

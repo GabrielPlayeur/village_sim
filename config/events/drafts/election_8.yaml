@@ -16,12 +16,13 @@ characters:
   name: Blanche Shaw
   role: guard
   house: null
-  age: 49
-  sociability: 0.9
+  age: 33
+  sociability: 0.5
   traits:
-  - deceitful
-  - sarcastic
-  speech_style: TODO
+  - loyal
+  - cautious
+  - honorable
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -33,17 +34,18 @@ characters:
   name: Conrad Northwood
   role: farmer
   house: null
-  age: 40
+  age: 62
   sociability: 0.5
   traits:
-  - absent-minded
-  - cunning
-  speech_style: TODO
+  - daydreamer
+  - lazy on duty
+  - deceitful
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: TODO
+  secret: null
   knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
     modern.'
 - id: ermengarde
@@ -51,17 +53,18 @@ characters:
   name: Ermengarde Caldwell
   role: tavern_keeper
   house: null
-  age: 54
+  age: 38
   sociability: 0.3
   traits:
-  - hardworking
-  - cunning
-  speech_style: TODO
+  - proud
+  - generous
+  - clumsy
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: TODO
+  secret: null
   knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
     modern or far away.'
 - id: enzo
@@ -69,30 +72,30 @@ characters:
   name: Enzo Montgomery
   role: baker
   house: null
-  age: 35
-  sociability: 0.3
+  age: 52
+  sociability: 0.1
   traits:
-  - authoritarian
-  - cheerful
-  - pious
-  speech_style: TODO
+  - clumsy
+  - honorable
+  - sarcastic
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: null
+  secret: TODO
   knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
 - id: raph
   slot: apprentice
   name: Raph Brookes
   role: apprentice
   house: null
-  age: 14
+  age: 18
   sociability: 0.5
   traits:
-  - honest
-  - eager to please
-  speech_style: TODO
+  - perfectionist
+  - ambitious
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -110,7 +113,7 @@ characters:
   - cowardly
   - deceitful
   - eager to please
-  speech_style: TODO
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -128,7 +131,7 @@ characters:
   - superstitious
   - cunning
   - eager to please
-  speech_style: TODO
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -146,7 +149,7 @@ characters:
   - absent-minded
   - daydreamer
   - deceitful
-  speech_style: TODO
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -156,45 +159,45 @@ characters:
 relationships:
   blanche:
     conrad:
-      affinity: 3
-      note: Conrad Northwood has been a true friend to me.
+      affinity: -5
+      note: 'TODO (hint: Conrad Northwood has no honor. I will not pretend otherwise.)'
     ermengarde:
-      affinity: 4
-      note: 'TODO (hint: Ermengarde Caldwell has been a true friend to me.)'
+      affinity: 1
+      note: I get along with Ermengarde Caldwell.
     enzo:
       affinity: 0
       note: We only know each other by sight.
     raph:
-      affinity: -3
-      note: Raph Brookes asks too many plain questions.
-    leofric:
       affinity: 0
       note: We only know each other by sight.
+    leofric:
+      affinity: -5
+      note: 'TODO (hint: Leofric Redfern has no honor. I will not pretend otherwise.)'
     morgan:
-      affinity: 3
-      note: I would trust Morgan Dunstan with anything.
+      affinity: 0
+      note: We only know each other by sight.
     adrian:
-      affinity: -3
-      note: I cannot stand Adrian Cobb.
+      affinity: -5
+      note: 'TODO (hint: Adrian Cobb has no honor. I will not pretend otherwise.)'
   conrad:
     blanche:
       affinity: 3
       note: Blanche Shaw has been a true friend to me.
     ermengarde:
-      affinity: -3
-      note: I cannot stand Ermengarde Caldwell.
+      affinity: 1
+      note: Ermengarde Caldwell is easy to please, and easier to use.
     enzo:
       affinity: 0
       note: I hardly know Enzo Montgomery.
     raph:
-      affinity: 3
-      note: Raph Brookes will do anything I ask, if I ask nicely.
-    leofric:
       affinity: 1
-      note: Leofric Redfern will do anything I ask, if I ask nicely.
+      note: I get along with Raph Brookes.
+    leofric:
+      affinity: -3
+      note: I cannot forgive what Leofric Redfern once said to me.
     morgan:
-      affinity: 0
-      note: I hardly know Morgan Dunstan.
+      affinity: -3
+      note: I cannot forgive what Morgan Dunstan once said to me.
     adrian:
       affinity: 0
       note: I hardly know Adrian Cobb.
@@ -203,23 +206,23 @@ relationships:
       affinity: 1
       note: Blanche Shaw is pleasant enough.
     conrad:
-      affinity: -1
-      note: I do not care much for Conrad Northwood.
-    enzo:
-      affinity: 1
-      note: Enzo Montgomery is pleasant enough.
-    raph:
-      affinity: 2
-      note: Raph Brookes will do anything I ask, if I ask nicely.
-    leofric:
       affinity: 3
-      note: Leofric Redfern will do anything I ask, if I ask nicely.
-    morgan:
-      affinity: 5
-      note: 'TODO (hint: Morgan Dunstan will do anything I ask, if I ask nicely.)'
-    adrian:
+      note: I would trust Conrad Northwood with anything.
+    enzo:
       affinity: -2
-      note: Adrian Cobb rubs me the wrong way.
+      note: Enzo Montgomery mocks me behind a smile.
+    raph:
+      affinity: -2
+      note: I do not care much for Raph Brookes.
+    leofric:
+      affinity: 1
+      note: Leofric Redfern is pleasant enough.
+    morgan:
+      affinity: 3
+      note: I would trust Morgan Dunstan with anything.
+    adrian:
+      affinity: 2
+      note: Adrian Cobb is pleasant enough.
   enzo:
     blanche:
       affinity: 0
@@ -228,43 +231,21 @@ relationships:
       affinity: 0
       note: I hardly know Conrad Northwood.
     ermengarde:
-      affinity: 2
-      note: Ermengarde Caldwell is pleasant enough.
+      affinity: -2
+      note: Ermengarde Caldwell takes themselves far too seriously.
     raph:
       affinity: 3
-      note: Raph Brookes knows how to follow orders.
+      note: I would trust Raph Brookes with anything.
     leofric:
-      affinity: 0
-      note: I hardly know Leofric Redfern.
-    morgan:
-      affinity: 3
-      note: Morgan Dunstan knows how to follow orders.
-    adrian:
-      affinity: 0
-      note: I hardly know Adrian Cobb.
-  raph:
-    blanche:
       affinity: -1
-      note: Blanche Shaw lies. I can smell it.
-    conrad:
-      affinity: 2
-      note: Conrad Northwood is pleasant enough.
-    ermengarde:
-      affinity: -1
-      note: Ermengarde Caldwell rubs me the wrong way.
-    enzo:
-      affinity: 3
-      note: I try hard to satisfy Enzo Montgomery.
-    leofric:
-      affinity: -5
-      note: 'TODO (hint: Leofric Redfern lies. I can smell it.)'
+      note: Leofric Redfern has no honor. I will not pretend otherwise.
     morgan:
       affinity: 0
       note: I hardly know Morgan Dunstan.
     adrian:
-      affinity: -4
-      note: 'TODO (hint: Adrian Cobb lies. I can smell it.)'
-  leofric:
+      affinity: 0
+      note: I hardly know Adrian Cobb.
+  raph:
     blanche:
       affinity: 0
       note: We only know each other by sight.
@@ -272,36 +253,58 @@ relationships:
       affinity: 3
       note: Conrad Northwood has been a true friend to me.
     ermengarde:
+      affinity: -4
+      note: 'TODO (hint: Ermengarde Caldwell will not step aside for me.)'
+    enzo:
+      affinity: -3
+      note: Enzo Montgomery ruins everything they touch.
+    leofric:
+      affinity: -1
+      note: Leofric Redfern rubs me the wrong way.
+    morgan:
+      affinity: -1
+      note: Morgan Dunstan rubs me the wrong way.
+    adrian:
+      affinity: 0
+      note: I hardly know Adrian Cobb.
+  leofric:
+    blanche:
+      affinity: -2
+      note: I do not care much for Blanche Shaw.
+    conrad:
       affinity: 3
-      note: I would trust Ermengarde Caldwell with anything.
+      note: I would trust Conrad Northwood with anything.
+    ermengarde:
+      affinity: 3
+      note: Ermengarde Caldwell is easy to please, and easier to use.
+    enzo:
+      affinity: -3
+      note: I cannot stand Enzo Montgomery.
+    raph:
+      affinity: -3
+      note: I cannot forgive what Raph Brookes once said to me.
+    morgan:
+      affinity: 1
+      note: Morgan Dunstan is pleasant enough.
+    adrian:
+      affinity: 0
+      note: I hardly know Adrian Cobb.
+  morgan:
+    blanche:
+      affinity: 0
+      note: We only know each other by sight.
+    conrad:
+      affinity: -1
+      note: I do not care much for Conrad Northwood.
+    ermengarde:
+      affinity: 3
+      note: Ermengarde Caldwell has been a true friend to me.
     enzo:
       affinity: 0
       note: I hardly know Enzo Montgomery.
     raph:
       affinity: -3
-      note: Raph Brookes asks too many plain questions.
-    morgan:
-      affinity: 3
-      note: Morgan Dunstan has been a true friend to me.
-    adrian:
-      affinity: -1
-      note: Adrian Cobb rubs me the wrong way.
-  morgan:
-    blanche:
-      affinity: 2
-      note: I get along with Blanche Shaw.
-    conrad:
-      affinity: 0
-      note: I hardly know Conrad Northwood.
-    ermengarde:
-      affinity: 3
-      note: Ermengarde Caldwell has been a true friend to me.
-    enzo:
-      affinity: 3
-      note: I try hard to satisfy Enzo Montgomery.
-    raph:
-      affinity: 0
-      note: I hardly know Raph Brookes.
+      note: I cannot forgive what Raph Brookes once said to me.
     leofric:
       affinity: 3
       note: Leofric Redfern will do anything I ask, if I ask nicely.
@@ -310,23 +313,23 @@ relationships:
       note: I hardly know Adrian Cobb.
   adrian:
     blanche:
-      affinity: -1
-      note: Blanche Shaw rubs me the wrong way.
+      affinity: -2
+      note: I do not care much for Blanche Shaw.
     conrad:
       affinity: 0
       note: I hardly know Conrad Northwood.
     ermengarde:
-      affinity: -1
-      note: Ermengarde Caldwell rubs me the wrong way.
+      affinity: 3
+      note: Ermengarde Caldwell is easy to please, and easier to use.
     enzo:
       affinity: 0
       note: I hardly know Enzo Montgomery.
     raph:
-      affinity: -2
-      note: Raph Brookes asks too many plain questions.
+      affinity: 0
+      note: I hardly know Raph Brookes.
     leofric:
-      affinity: -3
-      note: I cannot forgive what Leofric Redfern once said to me.
+      affinity: 0
+      note: I hardly know Leofric Redfern.
     morgan:
       affinity: 0
       note: I hardly know Morgan Dunstan.

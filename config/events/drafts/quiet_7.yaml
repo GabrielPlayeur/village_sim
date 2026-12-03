@@ -14,36 +14,35 @@ characters:
   name: Ivo Dale
   role: guard
   house: null
-  age: 27
-  sociability: 0.1
+  age: 52
+  sociability: 0.5
   traits:
-  - absent-minded
-  - cheerful
-  - good listener
-  speech_style: TODO
+  - clumsy
+  - patient
+  - eager to please
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: null
+  secret: TODO
   knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
 - id: rohese
   slot: farmer
   name: Rohese Appleby
   role: farmer
   house: null
-  age: 43
-  sociability: 0.3
+  age: 50
+  sociability: 0.7
   traits:
-  - clumsy
-  - hardworking
-  - ambitious
-  speech_style: TODO
+  - kind
+  - vigilant
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: null
+  secret: TODO
   knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
     modern.'
 - id: clemence
@@ -51,13 +50,12 @@ characters:
   name: Clemence Whitmore
   role: tavern_keeper
   house: null
-  age: 64
-  sociability: 0.7
+  age: 34
+  sociability: 0.5
   traits:
-  - deceitful
-  - weather-obsessed
-  - proud
-  speech_style: TODO
+  - jovial host
+  - hot-tempered
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -70,12 +68,13 @@ characters:
   name: Francis Northwood
   role: baker
   house: null
-  age: 49
-  sociability: 0.3
+  age: 59
+  sociability: 0.5
   traits:
-  - honest
-  - superstitious
-  speech_style: TODO
+  - loyal
+  - patient
+  - eager to please
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -87,13 +86,12 @@ characters:
   name: Candis Dunstan
   role: apprentice
   house: null
-  age: 17
-  sociability: 0.5
+  age: 19
+  sociability: 0.9
   traits:
-  - cowardly
-  - patient
-  - hardworking
-  speech_style: TODO
+  - deceitful
+  - lazy on duty
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -105,12 +103,13 @@ characters:
   name: Leofric Pennick
   role: villager
   house: house_1
-  age: 70
-  sociability: 0.3
+  age: 47
+  sociability: 0.1
   traits:
-  - jealous
-  - patient
-  speech_style: TODO
+  - gossipy
+  - kind
+  - honest
+  speech_style: Often answers a question with another question.
   backstory: TODO
   routine: TODO
   goals:
@@ -122,13 +121,12 @@ characters:
   name: Arthur Mercer
   role: villager
   house: house_2
-  age: 32
-  sociability: 0.5
+  age: 45
+  sociability: 0.7
   traits:
-  - cunning
   - loyal
-  - sarcastic
-  speech_style: TODO
+  - absent-minded
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -140,29 +138,29 @@ characters:
   name: Elspeth Stone
   role: villager
   house: house_3
-  age: 54
-  sociability: 0.1
+  age: 70
+  sociability: 0.3
   traits:
-  - daydreamer
-  - absent-minded
-  speech_style: TODO
+  - grumpy
+  - superstitious
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: null
+  secret: TODO
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 relationships:
   ivo:
     rohese:
-      affinity: 0
-      note: We only know each other by sight.
+      affinity: -3
+      note: I cannot forgive what Rohese Appleby once said to me.
     clemence:
-      affinity: 1
-      note: Clemence Whitmore is pleasant enough.
-    francis:
       affinity: 3
-      note: I would trust Francis Northwood with anything.
+      note: Clemence Whitmore has been a true friend to me.
+    francis:
+      affinity: 5
+      note: 'TODO (hint: Francis Northwood never scolds me for my blunders.)'
     candis:
       affinity: 0
       note: We only know each other by sight.
@@ -170,74 +168,74 @@ relationships:
       affinity: 0
       note: We only know each other by sight.
     arthur:
-      affinity: -2
+      affinity: -1
       note: Arthur Mercer rubs me the wrong way.
     elspeth:
       affinity: 0
       note: We only know each other by sight.
   rohese:
     ivo:
-      affinity: 0
-      note: We only know each other by sight.
+      affinity: -2
+      note: Ivo Dale rubs me the wrong way.
     clemence:
-      affinity: -1
-      note: Clemence Whitmore will not step aside for me.
+      affinity: -2
+      note: Clemence Whitmore rubs me the wrong way.
     francis:
-      affinity: 0
-      note: I hardly know Francis Northwood.
+      affinity: 3
+      note: I know I can count on Francis Northwood.
     candis:
-      affinity: 4
-      note: 'TODO (hint: Candis Dunstan never shirks. I respect that.)'
+      affinity: -3
+      note: Candis Dunstan sleeps while others keep watch.
     leofric:
-      affinity: 5
-      note: 'TODO (hint: Leofric Pennick never scolds me for my blunders.)'
+      affinity: 3
+      note: Leofric Pennick has been a true friend to me.
     arthur:
-      affinity: 0
-      note: I hardly know Arthur Mercer.
+      affinity: 3
+      note: I know I can count on Arthur Mercer.
     elspeth:
-      affinity: 0
-      note: I hardly know Elspeth Stone.
+      affinity: -1
+      note: Elspeth Stone rubs me the wrong way.
   clemence:
     ivo:
-      affinity: -2
-      note: I do not care much for Ivo Dale.
+      affinity: 1
+      note: I get along with Ivo Dale.
     rohese:
       affinity: -3
-      note: I cannot stand Rohese Appleby.
+      note: I cannot forgive what Rohese Appleby once said to me.
     francis:
-      affinity: -3
-      note: Francis Northwood asks too many plain questions.
+      affinity: -1
+      note: Francis Northwood rubs me the wrong way.
     candis:
       affinity: -3
-      note: I cannot forgive what Candis Dunstan once said to me.
+      note: I cannot stand Candis Dunstan.
     leofric:
-      affinity: -2
-      note: I do not care much for Leofric Pennick.
+      affinity: -3
+      note: I cannot forgive what Leofric Pennick once said to me.
     arthur:
       affinity: -2
-      note: Arthur Mercer mocks me behind a smile.
+      note: Arthur Mercer rubs me the wrong way.
     elspeth:
-      affinity: 1
+      affinity: 2
       note: Elspeth Stone is pleasant enough.
   francis:
     ivo:
       affinity: 2
-      note: I get along with Ivo Dale.
+      note: Ivo Dale means well, even when things break.
     rohese:
-      affinity: 0
-      note: I hardly know Rohese Appleby.
-    clemence:
-      affinity: -3
-      note: Clemence Whitmore lies. I can smell it.
-    candis:
       affinity: 3
-      note: Candis Dunstan has been a true friend to me.
+      note: Rohese Appleby has a good heart, and I would stand by it.
+    clemence:
+      affinity: 2
+      note: Clemence Whitmore is pleasant enough.
+    candis:
+      affinity: -3
+      note: I would never turn my back on Candis Dunstan.
     leofric:
-      affinity: 0
-      note: I hardly know Leofric Pennick.
+      affinity: 4
+      note: 'TODO (hint: Leofric Pennick has a good heart, and I would stand by it.)'
     arthur:
-      affinity: 0
-      note: I hardly know Arthur Mercer.
+      affinity: 2
+      note: Arthur Mercer keeps faith, as I do.
     elspeth:
       affinity: 0
       note: I hardly know Elspeth Stone.
@@ -246,20 +244,20 @@ relationships:
       affinity: 0
       note: We only know each other by sight.
     rohese:
-      affinity: 5
-      note: 'TODO (hint: Rohese Appleby never shirks. I respect that.)'
+      affinity: 3
+      note: Rohese Appleby has been a true friend to me.
     clemence:
-      affinity: -1
-      note: Clemence Whitmore rubs me the wrong way.
+      affinity: 3
+      note: I would trust Clemence Whitmore with anything.
     francis:
       affinity: -3
       note: I cannot forgive what Francis Northwood once said to me.
     leofric:
-      affinity: 0
-      note: I hardly know Leofric Pennick.
+      affinity: -3
+      note: Leofric Pennick asks too many plain questions.
     arthur:
-      affinity: 0
-      note: I hardly know Arthur Mercer.
+      affinity: -2
+      note: Arthur Mercer rubs me the wrong way.
     elspeth:
       affinity: 3
       note: Elspeth Stone has been a true friend to me.
@@ -268,20 +266,20 @@ relationships:
       affinity: 0
       note: We only know each other by sight.
     rohese:
-      affinity: -3
-      note: Rohese Appleby always wants more, and takes what should be mine.
+      affinity: 1
+      note: Rohese Appleby is pleasant enough.
     clemence:
-      affinity: -3
-      note: Clemence Whitmore struts about as if better than me.
+      affinity: -2
+      note: Clemence Whitmore rubs me the wrong way.
     francis:
-      affinity: 0
-      note: I hardly know Francis Northwood.
+      affinity: 1
+      note: I know I can count on Francis Northwood.
     candis:
-      affinity: 0
-      note: I hardly know Candis Dunstan.
-    arthur:
       affinity: -1
-      note: Arthur Mercer rubs me the wrong way.
+      note: Candis Dunstan lies. I can smell it.
+    arthur:
+      affinity: 5
+      note: 'TODO (hint: I know I can count on Arthur Mercer.)'
     elspeth:
       affinity: 0
       note: I hardly know Elspeth Stone.
@@ -290,20 +288,20 @@ relationships:
       affinity: -3
       note: I cannot forgive what Ivo Dale once said to me.
     rohese:
-      affinity: 0
-      note: I hardly know Rohese Appleby.
+      affinity: 3
+      note: Rohese Appleby has a good heart, and I would stand by it.
     clemence:
-      affinity: -3
-      note: I would never turn my back on Clemence Whitmore.
+      affinity: 1
+      note: Clemence Whitmore is pleasant enough.
     francis:
-      affinity: 0
-      note: I hardly know Francis Northwood.
+      affinity: 3
+      note: Francis Northwood keeps faith, as I do.
     candis:
-      affinity: 0
-      note: I hardly know Candis Dunstan.
+      affinity: -4
+      note: 'TODO (hint: I would never turn my back on Candis Dunstan.)'
     leofric:
-      affinity: -3
-      note: I cannot forgive what Leofric Pennick once said to me.
+      affinity: 1
+      note: Leofric Pennick has a good heart, and I would stand by it.
     elspeth:
       affinity: 0
       note: I hardly know Elspeth Stone.
@@ -312,10 +310,10 @@ relationships:
       affinity: 0
       note: We only know each other by sight.
     rohese:
-      affinity: 0
-      note: I hardly know Rohese Appleby.
+      affinity: -3
+      note: I cannot forgive what Rohese Appleby once said to me.
     clemence:
-      affinity: 2
+      affinity: 1
       note: Clemence Whitmore is pleasant enough.
     francis:
       affinity: 0

@@ -77,7 +77,9 @@ def test_what_only_a_writer_can_invent_is_left_todo(library):
     for character in event.characters:
         assert character.backstory == TODO and character.goals == [TODO]
         assert character.knowledge_limits != TODO
-        assert character.speech_style == TODO or not character.speech_style.count(TODO)
+        assert TODO not in character.speech_style
+    styles = [c.speech_style for c in event.characters if c.speech_style]
+    assert len(set(styles)) == len(styles)  # no particular manner twice
     spy = next(c for c in event.characters if c.slot == "villager_2")
     assert spy.secret == TODO  # the lore asks for it
     assert spy.name.split()[0] in event.brief

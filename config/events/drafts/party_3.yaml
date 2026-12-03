@@ -17,29 +17,30 @@ characters:
   name: Remy Ravenscroft
   role: guard
   house: null
-  age: 27
-  sociability: 0.5
+  age: 38
+  sociability: 0.3
   traits:
-  - cautious
-  - honest
-  speech_style: TODO
+  - grumpy
+  - hot-tempered
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: null
+  secret: TODO
   knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
 - id: matilda
   slot: farmer
   name: Matilda Ashdown
   role: farmer
   house: null
-  age: 55
-  sociability: 0.5
+  age: 51
+  sociability: 0.1
   traits:
   - proud
-  - generous
-  speech_style: TODO
+  - authoritarian
+  - cautious
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -52,13 +53,13 @@ characters:
   name: Maud Thatcher
   role: tavern_keeper
   house: null
-  age: 45
-  sociability: 0.7
+  age: 37
+  sociability: 0.5
   traits:
-  - cunning
+  - patient
   - vigilant
-  - cautious
-  speech_style: TODO
+  - authoritarian
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -71,13 +72,12 @@ characters:
   name: Ivo Brookes
   role: baker
   house: null
-  age: 46
-  sociability: 0.3
+  age: 39
+  sociability: 0.5
   traits:
-  - superstitious
-  - vigilant
-  - weather-obsessed
-  speech_style: TODO
+  - cunning
+  - hardworking
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -89,12 +89,13 @@ characters:
   name: Alys Holt
   role: apprentice
   house: null
-  age: 16
-  sociability: 0.5
+  age: 15
+  sociability: 0.1
   traits:
-  - stubborn
-  - perfectionist
-  speech_style: Mumbles.
+  - loyal
+  - curious
+  - authoritarian
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -106,13 +107,12 @@ characters:
   name: Elspeth Underwood
   role: villager
   house: house_1
-  age: 72
-  sociability: 0.5
+  age: 24
+  sociability: 0.3
   traits:
-  - tight-fisted
-  - curious
-  - jealous
-  speech_style: TODO
+  - lazy on duty
+  - cautious
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -124,30 +124,31 @@ characters:
   name: Hamon Wade
   role: villager
   house: house_2
-  age: 34
-  sociability: 0.7
+  age: 48
+  sociability: 0.3
   traits:
-  - kind
   - suspicious
-  speech_style: TODO
+  - ambitious
+  - grumpy
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: TODO
+  secret: null
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: turstan
   slot: villager_3
   name: Turstan Stone
   role: villager
   house: house_3
-  age: 61
+  age: 71
   sociability: 0.5
   traits:
-  - cowardly
-  - pious
-  - lazy on duty
-  speech_style: TODO
+  - honest
+  - stubborn
+  - hot-tempered
+  speech_style: Speaks loudly, even about private things.
   backstory: TODO
   routine: TODO
   goals:
@@ -160,67 +161,67 @@ relationships:
       affinity: 0
       note: We only know each other by sight.
     maud:
-      affinity: 3
-      note: Maud Thatcher thinks before acting. I like that.
+      affinity: 1
+      note: I get along with Maud Thatcher.
     ivo:
       affinity: -3
-      note: I cannot stand Ivo Brookes.
+      note: I cannot forgive what Ivo Brookes once said to me.
     alys:
       affinity: 0
       note: We only know each other by sight.
     elspeth:
-      affinity: 3
-      note: Elspeth Underwood has been a true friend to me.
+      affinity: 0
+      note: We only know each other by sight.
     hamon:
       affinity: 0
       note: We only know each other by sight.
     turstan:
-      affinity: 0
-      note: We only know each other by sight.
+      affinity: -5
+      note: 'TODO (hint: Turstan Stone never gives way, and it drives me mad.)'
   matilda:
     remy:
       affinity: 0
       note: We only know each other by sight.
     maud:
-      affinity: -1
-      note: I do not care much for Maud Thatcher.
+      affinity: -2
+      note: Maud Thatcher rubs me the wrong way.
     ivo:
       affinity: 0
       note: I hardly know Ivo Brookes.
     alys:
-      affinity: 2
-      note: Alys Holt is pleasant enough.
+      affinity: 0
+      note: I hardly know Alys Holt.
     elspeth:
-      affinity: -4
-      note: 'TODO (hint: I cannot stand Elspeth Underwood.)'
-    hamon:
-      affinity: 3
-      note: Hamon Wade gives without counting. We understand each other.
-    turstan:
-      affinity: -3
-      note: I cannot forgive what Turstan Stone once said to me.
-  maud:
-    remy:
-      affinity: 5
-      note: 'TODO (hint: Remy Ravenscroft is straight with people, so I can relax.)'
-    matilda:
-      affinity: -1
-      note: I do not care much for Matilda Ashdown.
-    ivo:
-      affinity: -3
-      note: Ivo Brookes sees too much for my liking.
-    alys:
-      affinity: -1
-      note: Alys Holt rubs me the wrong way.
-    elspeth:
-      affinity: 2
-      note: Elspeth Underwood is pleasant enough.
+      affinity: 0
+      note: I hardly know Elspeth Underwood.
     hamon:
       affinity: -2
-      note: Hamon Wade rubs me the wrong way.
+      note: I do not care much for Hamon Wade.
+    turstan:
+      affinity: -5
+      note: 'TODO (hint: Turstan Stone will not do as told.)'
+  maud:
+    remy:
+      affinity: 2
+      note: I get along with Remy Ravenscroft.
+    matilda:
+      affinity: -1
+      note: Matilda Ashdown rubs me the wrong way.
+    ivo:
+      affinity: -2
+      note: Ivo Brookes rubs me the wrong way.
+    alys:
+      affinity: -2
+      note: I do not care much for Alys Holt.
+    elspeth:
+      affinity: -3
+      note: Elspeth Underwood sleeps while others keep watch.
+    hamon:
+      affinity: -3
+      note: I cannot forgive what Hamon Wade once said to me.
     turstan:
       affinity: -3
-      note: Turstan Stone sleeps while others keep watch.
+      note: Turstan Stone will not do as told.
   ivo:
     remy:
       affinity: -3
@@ -229,14 +230,14 @@ relationships:
       affinity: 0
       note: I hardly know Matilda Ashdown.
     maud:
-      affinity: -2
-      note: Maud Thatcher rubs me the wrong way.
+      affinity: -1
+      note: Maud Thatcher sees too much for my liking.
     alys:
       affinity: 3
-      note: I would trust Alys Holt with anything.
+      note: Alys Holt has been a true friend to me.
     elspeth:
-      affinity: 0
-      note: I hardly know Elspeth Underwood.
+      affinity: -5
+      note: 'TODO (hint: Elspeth Underwood lets others do the work.)'
     hamon:
       affinity: -1
       note: Hamon Wade rubs me the wrong way.
@@ -248,88 +249,88 @@ relationships:
       affinity: 0
       note: We only know each other by sight.
     matilda:
-      affinity: 3
-      note: Matilda Ashdown has been a true friend to me.
+      affinity: 0
+      note: I hardly know Matilda Ashdown.
     maud:
-      affinity: 1
+      affinity: 2
       note: Maud Thatcher is pleasant enough.
     ivo:
       affinity: -3
       note: I cannot forgive what Ivo Brookes once said to me.
     elspeth:
-      affinity: 1
-      note: Elspeth Underwood is pleasant enough.
+      affinity: 2
+      note: I get along with Elspeth Underwood.
     hamon:
       affinity: 0
       note: I hardly know Hamon Wade.
     turstan:
-      affinity: -3
-      note: I cannot stand Turstan Stone.
+      affinity: -1
+      note: Turstan Stone will not do as told.
   elspeth:
     remy:
-      affinity: 2
-      note: Remy Ravenscroft is pleasant enough.
-    matilda:
-      affinity: -4
-      note: 'TODO (hint: Matilda Ashdown struts about as if better than me.)'
-    maud:
-      affinity: 2
-      note: Maud Thatcher is pleasant enough.
-    ivo:
       affinity: 0
-      note: I hardly know Ivo Brookes.
+      note: We only know each other by sight.
+    matilda:
+      affinity: 0
+      note: I hardly know Matilda Ashdown.
+    maud:
+      affinity: -2
+      note: I do not care much for Maud Thatcher.
+    ivo:
+      affinity: -2
+      note: Ivo Brookes rubs me the wrong way.
     alys:
       affinity: 3
       note: I would trust Alys Holt with anything.
     hamon:
-      affinity: -1
-      note: I do not care much for Hamon Wade.
+      affinity: 0
+      note: I hardly know Hamon Wade.
     turstan:
       affinity: -4
-      note: 'TODO (hint: I cannot stand Turstan Stone.)'
+      note: 'TODO (hint: Turstan Stone will cause trouble for all of us.)'
   hamon:
     remy:
       affinity: 0
       note: We only know each other by sight.
     matilda:
-      affinity: 1
-      note: I get along with Matilda Ashdown.
+      affinity: -3
+      note: Matilda Ashdown will not step aside for me.
     maud:
-      affinity: -3
-      note: Maud Thatcher is always plotting something.
+      affinity: -2
+      note: I do not care much for Maud Thatcher.
     ivo:
-      affinity: -3
-      note: I cannot forgive what Ivo Brookes once said to me.
+      affinity: -5
+      note: 'TODO (hint: Ivo Brookes is always plotting something.)'
     alys:
       affinity: 0
       note: I hardly know Alys Holt.
     elspeth:
-      affinity: -3
-      note: I cannot forgive what Elspeth Underwood once said to me.
+      affinity: 0
+      note: I hardly know Elspeth Underwood.
     turstan:
-      affinity: 3
-      note: I would trust Turstan Stone with anything.
+      affinity: 0
+      note: I hardly know Turstan Stone.
   turstan:
     remy:
-      affinity: 0
-      note: We only know each other by sight.
-    matilda:
       affinity: -1
-      note: Matilda Ashdown rubs me the wrong way.
+      note: Remy Ravenscroft and I always end up shouting.
+    matilda:
+      affinity: -2
+      note: Matilda Ashdown gives orders as if they owned me.
     maud:
       affinity: -3
-      note: I cannot stand Maud Thatcher.
+      note: Maud Thatcher gives orders as if they owned me.
     ivo:
       affinity: 0
       note: I hardly know Ivo Brookes.
     alys:
-      affinity: -2
-      note: I do not care much for Alys Holt.
+      affinity: -3
+      note: Alys Holt gives orders as if they owned me.
     elspeth:
       affinity: -3
-      note: I cannot stand Elspeth Underwood.
+      note: I cannot forgive what Elspeth Underwood once said to me.
     hamon:
-      affinity: 3
-      note: Hamon Wade lives as one should.
+      affinity: 0
+      note: I hardly know Hamon Wade.
 written_by: null
 twin_of: null

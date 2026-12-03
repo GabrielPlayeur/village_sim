@@ -18,13 +18,12 @@ characters:
   name: Morgan Montgomery
   role: guard
   house: null
-  age: 27
-  sociability: 0.3
+  age: 43
+  sociability: 0.7
   traits:
-  - playful
-  - grumpy
-  - curious
-  speech_style: TODO
+  - ambitious
+  - loyal
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -36,18 +35,17 @@ characters:
   name: Helewise Thornfield
   role: farmer
   house: null
-  age: 52
-  sociability: 0.3
+  age: 46
+  sociability: 0.9
   traits:
-  - hot-tempered
-  - suspicious
+  - cheerful
   - absent-minded
-  speech_style: TODO
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: TODO
+  secret: null
   knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
     modern.'
 - id: juliana
@@ -55,13 +53,12 @@ characters:
   name: Juliana Thatcher
   role: tavern_keeper
   house: null
-  age: 49
-  sociability: 0.5
+  age: 46
+  sociability: 0.7
   traits:
   - kind
-  - cheerful
-  - playful
-  speech_style: TODO
+  - honest
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -74,12 +71,12 @@ characters:
   name: Ida Millward
   role: baker
   house: null
-  age: 39
-  sociability: 0.5
+  age: 59
+  sociability: 0.9
   traits:
-  - kind
   - perfectionist
-  speech_style: TODO
+  - authoritarian
+  speech_style: Uses old-fashioned oaths.
   backstory: TODO
   routine: TODO
   goals:
@@ -91,18 +88,17 @@ characters:
   name: Simon Dunstan
   role: apprentice
   house: null
-  age: 17
-  sociability: 0.3
+  age: 18
+  sociability: 0.1
   traits:
-  - hardworking
-  - loyal
   - jealous
-  speech_style: TODO
+  - good listener
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: null
+  secret: TODO
   knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
 - id: bertram
   slot: villager_1
@@ -114,7 +110,7 @@ characters:
   traits:
   - curious
   - stubborn
-  speech_style: TODO
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -131,7 +127,7 @@ characters:
   traits:
   - grumpy
   - lazy on duty
-  speech_style: TODO
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -148,7 +144,7 @@ characters:
   traits:
   - authoritarian
   - vigilant
-  speech_style: TODO
+  speech_style: Often answers a question with another question.
   backstory: TODO
   routine: TODO
   goals:
@@ -159,25 +155,25 @@ relationships:
   morgan:
     helewise:
       affinity: -1
-      note: Helewise Thornfield rubs me the wrong way.
+      note: I do not care much for Helewise Thornfield.
     juliana:
-      affinity: 1
-      note: Nobody makes me laugh like Juliana Thatcher.
+      affinity: 5
+      note: 'TODO (hint: Juliana Thatcher has a good heart, and I would stand by it.)'
     ida:
       affinity: 3
-      note: I would trust Ida Millward with anything.
+      note: Ida Millward has been a true friend to me.
     simon:
       affinity: 0
       note: We only know each other by sight.
     bertram:
-      affinity: 3
-      note: Bertram Hawthorne is always up for some mischief.
-    aldric:
-      affinity: -1
-      note: I do not care much for Aldric Redfern.
-    rohese:
       affinity: 0
       note: We only know each other by sight.
+    aldric:
+      affinity: -3
+      note: I cannot stand Aldric Redfern.
+    rohese:
+      affinity: 3
+      note: I would trust Rohese Mercer with anything.
   helewise:
     morgan:
       affinity: -3
@@ -186,39 +182,39 @@ relationships:
       affinity: 3
       note: Juliana Thatcher has been a true friend to me.
     ida:
-      affinity: -2
-      note: I do not care much for Ida Millward.
+      affinity: -1
+      note: Ida Millward rubs me the wrong way.
     simon:
-      affinity: 0
-      note: I hardly know Simon Dunstan.
+      affinity: -3
+      note: I cannot stand Simon Dunstan.
     bertram:
-      affinity: 0
-      note: I hardly know Bertram Hawthorne.
+      affinity: 4
+      note: 'TODO (hint: Bertram Hawthorne has been a true friend to me.)'
     aldric:
-      affinity: 0
-      note: I hardly know Aldric Redfern.
+      affinity: -3
+      note: Aldric Redfern frowns at every joke I make.
     rohese:
       affinity: 0
       note: I hardly know Rohese Mercer.
   juliana:
     morgan:
       affinity: 3
-      note: Nobody makes me laugh like Morgan Montgomery.
+      note: I know I can count on Morgan Montgomery.
     helewise:
-      affinity: 1
-      note: Helewise Thornfield is pleasant enough.
-    ida:
-      affinity: -1
-      note: Ida Millward rubs me the wrong way.
-    simon:
       affinity: 2
-      note: I know I can count on Simon Dunstan.
+      note: I get along with Helewise Thornfield.
+    ida:
+      affinity: -2
+      note: I do not care much for Ida Millward.
+    simon:
+      affinity: -3
+      note: I cannot forgive what Simon Dunstan once said to me.
     bertram:
-      affinity: 3
-      note: Bertram Hawthorne is always up for some mischief.
+      affinity: 2
+      note: Bertram Hawthorne is pleasant enough.
     aldric:
-      affinity: -5
-      note: 'TODO (hint: Aldric Redfern frowns at every joke I make.)'
+      affinity: -4
+      note: 'TODO (hint: I cannot stand Aldric Redfern.)'
     rohese:
       affinity: 2
       note: I get along with Rohese Mercer.
@@ -233,52 +229,52 @@ relationships:
       affinity: -2
       note: Juliana Thatcher rubs me the wrong way.
     simon:
-      affinity: 3
-      note: I know I can count on Simon Dunstan.
+      affinity: -3
+      note: I cannot stand Simon Dunstan.
     bertram:
+      affinity: -4
+      note: 'TODO (hint: Bertram Hawthorne will not do as told.)'
+    aldric:
       affinity: 0
-      note: I hardly know Bertram Hawthorne.
+      note: I hardly know Aldric Redfern.
+    rohese:
+      affinity: -3
+      note: I cannot forgive what Rohese Mercer once said to me.
+  simon:
+    morgan:
+      affinity: 0
+      note: We only know each other by sight.
+    helewise:
+      affinity: -2
+      note: Helewise Thornfield rubs me the wrong way.
+    juliana:
+      affinity: -2
+      note: I do not care much for Juliana Thatcher.
+    ida:
+      affinity: 3
+      note: I would trust Ida Millward with anything.
+    bertram:
+      affinity: -2
+      note: Bertram Hawthorne rubs me the wrong way.
     aldric:
       affinity: 0
       note: I hardly know Aldric Redfern.
     rohese:
       affinity: 0
       note: I hardly know Rohese Mercer.
-  simon:
+  bertram:
     morgan:
       affinity: 0
       note: We only know each other by sight.
     helewise:
-      affinity: 0
-      note: I hardly know Helewise Thornfield.
+      affinity: 2
+      note: Helewise Thornfield is pleasant enough.
     juliana:
       affinity: 2
-      note: Juliana Thatcher has a good heart, and I would stand by it.
+      note: Juliana Thatcher is pleasant enough.
     ida:
-      affinity: 3
-      note: Ida Millward has a good heart, and I would stand by it.
-    bertram:
       affinity: -2
-      note: Bertram Hawthorne rubs me the wrong way.
-    aldric:
-      affinity: -5
-      note: 'TODO (hint: Aldric Redfern lets others do the work.)'
-    rohese:
-      affinity: 0
-      note: I hardly know Rohese Mercer.
-  bertram:
-    morgan:
-      affinity: 2
-      note: Morgan Montgomery is pleasant enough.
-    helewise:
-      affinity: 0
-      note: I hardly know Helewise Thornfield.
-    juliana:
-      affinity: 2
-      note: I get along with Juliana Thatcher.
-    ida:
-      affinity: 0
-      note: I hardly know Ida Millward.
+      note: Ida Millward gives orders as if they owned me.
     simon:
       affinity: -3
       note: I cannot forgive what Simon Dunstan once said to me.
@@ -290,39 +286,39 @@ relationships:
       note: Rohese Mercer gives orders as if they owned me.
   aldric:
     morgan:
-      affinity: -3
-      note: Morgan Montgomery never stops fooling around.
+      affinity: -2
+      note: Morgan Montgomery rubs me the wrong way.
     helewise:
-      affinity: 0
-      note: I hardly know Helewise Thornfield.
+      affinity: -2
+      note: Helewise Thornfield is far too cheerful for my taste.
     juliana:
-      affinity: -1
-      note: Juliana Thatcher is far too cheerful for my taste.
+      affinity: 3
+      note: I would trust Juliana Thatcher with anything.
     ida:
       affinity: 0
       note: I hardly know Ida Millward.
     simon:
-      affinity: -1
-      note: Simon Dunstan rubs me the wrong way.
+      affinity: 0
+      note: I hardly know Simon Dunstan.
     bertram:
       affinity: 0
       note: I hardly know Bertram Hawthorne.
     rohese:
       affinity: -1
-      note: Rohese Mercer rubs me the wrong way.
+      note: I do not care much for Rohese Mercer.
   rohese:
     morgan:
-      affinity: 0
-      note: We only know each other by sight.
+      affinity: 2
+      note: I get along with Morgan Montgomery.
     helewise:
       affinity: 0
       note: I hardly know Helewise Thornfield.
     juliana:
       affinity: -2
-      note: I do not care much for Juliana Thatcher.
+      note: Juliana Thatcher rubs me the wrong way.
     ida:
-      affinity: 0
-      note: I hardly know Ida Millward.
+      affinity: -1
+      note: I do not care much for Ida Millward.
     simon:
       affinity: 0
       note: I hardly know Simon Dunstan.

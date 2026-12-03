@@ -40,7 +40,8 @@ def card_section(card: Character, role: Role, style: PromptStyle) -> str:
         f"{role.description}",
         f"Your story: {card.backstory}",
         f"Your usual day: {card.routine}" if card.routine else "",
-        f"Personality: {traits}. How you speak: {card.speech_style}",
+        f"Personality: {traits}."
+        + (f" How you speak: {card.speech_style}" if card.speech_style else ""),
         f"Your goals: {'; '.join(card.goals)}.",
         secret,
         f"What you cannot know: {card.knowledge_limits}",

@@ -18,12 +18,13 @@ characters:
   name: Eustace Stone
   role: guard
   house: null
-  age: 34
-  sociability: 0.7
+  age: 37
+  sociability: 0.5
   traits:
-  - hot-tempered
-  - sarcastic
-  speech_style: TODO
+  - proud
+  - absent-minded
+  - cheerful
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -35,17 +36,18 @@ characters:
   name: Cuthbert Lockhart
   role: farmer
   house: null
-  age: 60
+  age: 53
   sociability: 0.5
   traits:
-  - jealous
-  - kind
-  speech_style: TODO
+  - honest
+  - stubborn
+  - generous
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
   - TODO
-  secret: TODO
+  secret: null
   knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
     modern.'
 - id: agnes
@@ -53,13 +55,13 @@ characters:
   name: Agnes Ashdown
   role: tavern_keeper
   house: null
-  age: 40
-  sociability: 0.5
+  age: 37
+  sociability: 0.3
   traits:
-  - playful
-  - jovial host
   - generous
-  speech_style: TODO
+  - sarcastic
+  - loyal
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -78,7 +80,7 @@ characters:
   - ambitious
   - grumpy
   - absent-minded
-  speech_style: TODO
+  speech_style: Speaks very loudly.
   backstory: TODO
   routine: TODO
   goals:
@@ -96,7 +98,7 @@ characters:
   - authoritarian
   - clumsy
   - honorable
-  speech_style: TODO
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -114,7 +116,7 @@ characters:
   - lazy on duty
   - generous
   - clumsy
-  speech_style: TODO
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -132,7 +134,7 @@ characters:
   - cautious
   - honorable
   - cheerful
-  speech_style: TODO
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -150,7 +152,7 @@ characters:
   - authoritarian
   - daydreamer
   - clumsy
-  speech_style: TODO
+  speech_style: ''
   backstory: TODO
   routine: TODO
   goals:
@@ -163,11 +165,11 @@ relationships:
       affinity: 3
       note: Cuthbert Lockhart has been a true friend to me.
     agnes:
-      affinity: 3
-      note: I would trust Agnes Ashdown with anything.
+      affinity: -1
+      note: Agnes Ashdown mocks me behind a smile.
     remy:
       affinity: -3
-      note: I cannot forgive what Remy Shaw once said to me.
+      note: Remy Shaw frowns at every joke I make.
     elspeth:
       affinity: -3
       note: I cannot stand Elspeth Dale.
@@ -175,46 +177,46 @@ relationships:
       affinity: 0
       note: We only know each other by sight.
     hippolyte:
-      affinity: 0
-      note: We only know each other by sight.
+      affinity: 1
+      note: I get along with Hippolyte Dunstan.
     leofric:
       affinity: 0
       note: We only know each other by sight.
   cuthbert:
     eustace:
       affinity: 3
-      note: I would trust Eustace Stone with anything.
+      note: Eustace Stone has been a true friend to me.
     agnes:
-      affinity: -3
-      note: Everybody praises Agnes Ashdown. I am tired of hearing it.
-    remy:
-      affinity: -3
-      note: Remy Shaw always wants more, and takes what should be mine.
-    elspeth:
       affinity: -1
-      note: I do not care much for Elspeth Dale.
+      note: Agnes Ashdown rubs me the wrong way.
+    remy:
+      affinity: 0
+      note: I hardly know Remy Shaw.
+    elspeth:
+      affinity: -3
+      note: Elspeth Dale gives orders as if they owned me.
     lettice:
       affinity: 1
       note: I get along with Lettice Hayward.
     hippolyte:
-      affinity: -1
-      note: Hippolyte Dunstan rubs me the wrong way.
+      affinity: 3
+      note: I would trust Hippolyte Dunstan with anything.
     leofric:
-      affinity: -1
-      note: Leofric Marsh rubs me the wrong way.
+      affinity: -2
+      note: Leofric Marsh gives orders as if they owned me.
   agnes:
     eustace:
-      affinity: 2
-      note: I get along with Eustace Stone.
-    cuthbert:
-      affinity: 3
-      note: Cuthbert Lockhart gives without counting. We understand each other.
-    remy:
-      affinity: 2
-      note: I get along with Remy Shaw.
-    elspeth:
       affinity: -3
-      note: I cannot stand Elspeth Dale.
+      note: Eustace Stone takes themselves far too seriously.
+    cuthbert:
+      affinity: 2
+      note: I get along with Cuthbert Lockhart.
+    remy:
+      affinity: 3
+      note: I would trust Remy Shaw with anything.
+    elspeth:
+      affinity: -2
+      note: Elspeth Dale rubs me the wrong way.
     lettice:
       affinity: -2
       note: Lettice Hayward rubs me the wrong way.
@@ -222,18 +224,18 @@ relationships:
       affinity: -2
       note: I do not care much for Hippolyte Dunstan.
     leofric:
-      affinity: 3
-      note: Leofric Marsh has been a true friend to me.
+      affinity: 2
+      note: Leofric Marsh is pleasant enough.
   remy:
     eustace:
-      affinity: -2
-      note: Eustace Stone rubs me the wrong way.
-    cuthbert:
-      affinity: -2
-      note: Cuthbert Lockhart rubs me the wrong way.
-    agnes:
       affinity: -1
-      note: Agnes Ashdown never stops fooling around.
+      note: Eustace Stone will not step aside for me.
+    cuthbert:
+      affinity: 0
+      note: I hardly know Cuthbert Lockhart.
+    agnes:
+      affinity: 1
+      note: Agnes Ashdown is open-handed, which may prove useful.
     elspeth:
       affinity: -3
       note: I cannot stand Elspeth Dale.
@@ -241,29 +243,29 @@ relationships:
       affinity: 4
       note: 'TODO (hint: Lettice Hayward is open-handed, which may prove useful.)'
     hippolyte:
-      affinity: -2
+      affinity: -1
       note: Hippolyte Dunstan is far too cheerful for my taste.
     leofric:
       affinity: 1
-      note: Leofric Marsh is pleasant enough.
+      note: I get along with Leofric Marsh.
   elspeth:
     eustace:
-      affinity: -1
-      note: I do not care much for Eustace Stone.
+      affinity: -2
+      note: Eustace Stone rubs me the wrong way.
     cuthbert:
-      affinity: -3
-      note: I cannot forgive what Cuthbert Lockhart once said to me.
+      affinity: -5
+      note: 'TODO (hint: Cuthbert Lockhart will not do as told.)'
     agnes:
-      affinity: -1
-      note: I do not care much for Agnes Ashdown.
+      affinity: 2
+      note: Agnes Ashdown is pleasant enough.
     remy:
       affinity: 3
-      note: I would trust Remy Shaw with anything.
+      note: Remy Shaw has been a true friend to me.
     lettice:
       affinity: 2
       note: Lettice Hayward is pleasant enough.
     hippolyte:
-      affinity: 2
+      affinity: 1
       note: Hippolyte Dunstan keeps their word, always.
     leofric:
       affinity: 0
@@ -274,7 +276,7 @@ relationships:
       note: We only know each other by sight.
     cuthbert:
       affinity: 3
-      note: Cuthbert Lockhart gives without counting. We understand each other.
+      note: Cuthbert Lockhart has been a true friend to me.
     agnes:
       affinity: -3
       note: I cannot stand Agnes Ashdown.
@@ -283,23 +285,23 @@ relationships:
       note: I cannot forgive what Remy Shaw once said to me.
     elspeth:
       affinity: 3
-      note: Elspeth Dale has been a true friend to me.
+      note: I would trust Elspeth Dale with anything.
     hippolyte:
       affinity: -3
       note: I cannot forgive what Hippolyte Dunstan once said to me.
     leofric:
-      affinity: -2
+      affinity: -1
       note: I do not care much for Leofric Marsh.
   hippolyte:
     eustace:
-      affinity: 0
-      note: We only know each other by sight.
+      affinity: 3
+      note: Eustace Stone has been a true friend to me.
     cuthbert:
-      affinity: -4
-      note: 'TODO (hint: I cannot stand Cuthbert Lockhart.)'
-    agnes:
       affinity: -3
-      note: I cannot stand Agnes Ashdown.
+      note: I cannot forgive what Cuthbert Lockhart once said to me.
+    agnes:
+      affinity: -2
+      note: Agnes Ashdown rubs me the wrong way.
     remy:
       affinity: -3
       note: Remy Shaw frowns at every joke I make.
@@ -310,27 +312,27 @@ relationships:
       affinity: -3
       note: I cannot stand Lettice Hayward.
     leofric:
-      affinity: 1
+      affinity: 2
       note: I get along with Leofric Marsh.
   leofric:
     eustace:
       affinity: 0
       note: We only know each other by sight.
     cuthbert:
-      affinity: -3
-      note: I cannot stand Cuthbert Lockhart.
+      affinity: -4
+      note: 'TODO (hint: Cuthbert Lockhart will not do as told.)'
     agnes:
       affinity: 3
       note: I would trust Agnes Ashdown with anything.
     remy:
       affinity: 3
-      note: Remy Shaw has been a true friend to me.
+      note: I would trust Remy Shaw with anything.
     elspeth:
       affinity: 0
       note: I hardly know Elspeth Dale.
     lettice:
       affinity: -3
-      note: I cannot forgive what Lettice Hayward once said to me.
+      note: I cannot stand Lettice Hayward.
     hippolyte:
       affinity: 3
       note: Hippolyte Dunstan has been a true friend to me.
