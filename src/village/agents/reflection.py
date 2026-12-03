@@ -4,6 +4,7 @@ Invalid references are dropped and counted rather than failing the whole output:
 one wrong id should not cost an NPC its entire night of thinking.
 """
 
+import re
 from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
@@ -56,7 +57,9 @@ def ids_by_name(things: list[Named]) -> dict[str, str]:
 
 
 def _key(text: str) -> str:
-    key = text.strip().lower().replace("_", " ")
+    # "Pip (pip)", as the prompt lists people: the id in brackets is the reference.
+    bracketed = re.fullmatch(r".*\(([^()]+)\)\s*", text)
+    key = (bracketed[1] if bracketed else text).strip().lower().replace("_", " ")
     return key.removeprefix("the ")
 
 

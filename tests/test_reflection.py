@@ -269,15 +269,19 @@ def test_reflect_parsing_uses_the_with_key(key):
 def test_display_names_are_taken_for_ids(sim):
     """Models often write the name shown in the prompt instead of the id."""
     output = _reflect(
-        opinions=[OpinionUpdate(npc="Tom", note="A thief.", affinity=-2)],
+        opinions=[
+            OpinionUpdate(npc="Tom", note="A thief.", affinity=-2),
+            OpinionUpdate(npc="Greta (greta)", note="Kind.", affinity=1),
+        ],
         plan=[
-            _slot("morning", location="the Copper Kettle tavern", with_npc="Tom"),
+            _slot("morning", location="the Copper Kettle tavern", with_npc="Tom (tom)"),
             _slot("afternoon", location="Copper_Kettle_tavern"),
             _slot("evening", location="Guard post"),
         ],
     )
     mara = _night(sim, output)
     assert mara.opinions["tom"].note == "A thief."
+    assert mara.opinions["greta"].note == "Kind."
     assert [(s.location, s.with_npc) for s in mara.plan] == [
         ("tavern", "tom"),
         ("tavern", None),
