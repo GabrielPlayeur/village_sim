@@ -219,7 +219,7 @@ with the distance between their words.
 # How NPCs spend their days, several runs side by side (before/after a change)
 python scripts/behaviour_report.py runs/pilot/<run A> runs/pilot/<run B>
 
-# Why: cost, plans followed, walks, joint actions and invitations, conversations
+# Why: cost, plans followed, walks, joint actions and invitations, conversations, memory
 python scripts/analyse_run.py runs/pilot/<run> [--only cost walks] [--days 4 5]
 # One NPC hour by hour: decisions, thoughts, plans, lines said to everyone
 python scripts/analyse_run.py runs/pilot/<run> --trace hilda --days 4

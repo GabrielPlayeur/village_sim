@@ -49,6 +49,9 @@ class Run:
     events: list[dict[str, Any]]
     calls: list[dict[str, Any]]
     config: dict[str, Any]
+    # (npc, memory id) -> last version of the memory (a refresh makes it recent again
+    # and merges seeds), from the whole run: --days must not hide old memories.
+    memories: dict[tuple[str, str], dict[str, Any]]
 
     @classmethod
     def load(cls, run_dir: Path, days: list[int] | None = None) -> "Run":
@@ -61,7 +64,18 @@ class Run:
         calls = [json.loads(line) for line in (run_dir / "calls.jsonl").open()]
         config = json.loads((run_dir / "config.json").read_text())
         name = run_dir.name
-        return cls(name, list(filter(keep, events)), list(filter(keep, calls)), config)
+        memories = {
+            (e["actors"][0], e["payload"]["memory"]["id"]): e["payload"]["memory"]
+            for e in events
+            if e["type"] in ("memory_added", "memory_refreshed")
+        }
+        return cls(
+            name,
+            list(filter(keep, events)),
+            list(filter(keep, calls)),
+            config,
+            memories,
+        )
 
     def of_type(self, kind: str) -> list[dict[str, Any]]:
         return [e for e in self.events if e["type"] == kind]
@@ -381,6 +395,51 @@ def talks(run: Run) -> dict[str, Any]:
     }
 
 
+def _is_key(memory: dict[str, Any]) -> bool:
+    """Knowledge the story needs kept: a scenario fact, or a narrator's finding."""
+    return bool(memory["seed_ids"]) or " examined " in f" {memory['content']}"
+
+
+def memory(run: Run) -> dict[str, Any]:
+    """Does memory last? For each day, how old the recalled memories are, and how often
+    an NPC who learnt a fact or a finding on an earlier day still has it in its prompt."""
+    recalled: dict[int, Counter[str]] = defaultdict(Counter)
+    kept: dict[int, Counter[str]] = defaultdict(Counter)
+    for call in run.calls:
+        shown = call["context"].get("memories") or []
+        if call["task"] not in ("decide", "speak", "reflect") or not shown:
+            continue
+        day, npc = day_of(call["tick"]), call["npc"]
+        for m in shown:
+            age = day - day_of(m["tick"])
+            recalled[day]["total"] += 1
+            recalled[day]["earlier days"] += age > 0
+            recalled[day]["2+ days old"] += age > 1
+        old_keys = {
+            mid
+            for (who, mid), m in run.memories.items()
+            if who == npc and _is_key(m) and day_of(m["tick"]) < day
+        }
+        if old_keys:
+            task = call["task"]
+            kept[day][f"{task} calls"] += 1
+            kept[day][f"{task} kept"] += bool(old_keys & {m["id"] for m in shown})
+    return {
+        "recalled from earlier days": {
+            d: f"{share(c['earlier days'], c['total'])}, 2+ days: {c['2+ days old']}"
+            for d, c in sorted(recalled.items())
+        },
+        "old fact or finding still in the prompt": {
+            d: ", ".join(
+                f"{task} {share(c[f'{task} kept'], c[f'{task} calls'])}"
+                for task in ("decide", "speak", "reflect")
+                if c[f"{task} calls"]
+            )
+            for d, c in sorted(kept.items())
+        },
+    }
+
+
 def trace(run: Run, npc: str) -> list[str]:
     """What one NPC decided, said aloud and started, hour by hour."""
     out = []
@@ -428,6 +487,7 @@ SECTIONS = {
     "walks": walks,
     "groups": groups,
     "talks": talks,
+    "memory": memory,
 }
 
 

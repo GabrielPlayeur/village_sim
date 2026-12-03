@@ -38,6 +38,9 @@ class RetrievalSettings(Content):
     relevance: Literal["keyword", "embedding"] = "keyword"
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     own_action_weight: float = 0.5  # multiplies the whole score
+    normalize: bool = (
+        False  # min-max each part over the candidates (agents/retrieval.py)
+    )
 
 
 class SimSettings(Content):

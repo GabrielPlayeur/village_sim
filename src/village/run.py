@@ -60,6 +60,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--embeddings", action="store_true", help="retrieve memories by meaning"
     )
+    parser.add_argument(
+        "--normalize-memory",
+        action="store_true",
+        help="stretch recency, importance and relevance to 0..1 before weighting",
+    )
     parser.add_argument("--runs-dir", type=Path, default=Path("runs"))
     parser.add_argument("--quiet", action="store_true", help="no progress bar")
     parser.add_argument("--backend", choices=BACKENDS, default="mock")
@@ -140,6 +145,8 @@ def apply_overrides(config: ResolvedConfig, args: argparse.Namespace) -> None:
         config.scenario.settings.prompt_style = args.prompt_style
     if args.embeddings:
         config.scenario.settings.retrieval.relevance = "embedding"
+    if args.normalize_memory:
+        config.scenario.settings.retrieval.normalize = True
 
 
 def start(

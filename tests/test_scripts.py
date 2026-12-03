@@ -360,3 +360,30 @@ def test_analyse_run_reads_every_section(tmp_path, capsys):
     printed = capsys.readouterr().out
     assert all(f"--- {name}" in printed for name in analyse_run.SECTIONS)
     assert " DECIDE " in printed
+
+
+def test_memory_retention_counts_old_facts_still_shown():
+    fact = {"id": "m1", "tick": 2, "content": "Hilda takes silver.", "seed_ids": ["s"]}
+    chat = {"id": "m2", "tick": 30, "content": "Bread is dear.", "seed_ids": []}
+
+    def call(tick, shown):
+        return {
+            "task": "decide",
+            "npc": "mara",
+            "tick": tick,
+            "context": {"memories": shown},
+        }
+
+    run = analyse_run.Run(
+        "r",
+        [],
+        [call(30, [fact, chat]), call(31, [chat]), call(50, [chat])],
+        {},
+        {("mara", "m1"): fact, ("mara", "m2"): chat},
+    )
+    report = analyse_run.memory(run)
+    assert report["old fact or finding still in the prompt"] == {
+        2: "decide 1 (50%)",
+        3: "decide 0 (0%)",
+    }
+    assert report["recalled from earlier days"][2] == "1 (33%), 2+ days: 0"

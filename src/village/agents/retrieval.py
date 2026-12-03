@@ -60,27 +60,31 @@ def keyword_overlap(query: str, text: str) -> float:
     return len(wanted & keywords(text)) / len(wanted) if wanted else 0.0
 
 
-def score(
+def _parts(
     memory: MemoryEntry,
     query: str,
     tick: int,
     settings: RetrievalSettings,
-    relevance: RelevanceFn = keyword_overlap,
-) -> float:
-    """Weighted sum of recency, importance and relevance, each between 0 and 1."""
-    total = (
-        settings.recency_weight * settings.recency_decay ** _age(memory, tick)
-        + settings.importance_weight * memory.importance / 10
-        + settings.relevance_weight * relevance(query, memory.content)
+    relevance: RelevanceFn,
+) -> tuple[float, float, float]:
+    """Recency, importance and relevance, each between 0 and 1."""
+    return (
+        settings.recency_decay ** _age(memory, tick),
+        memory.importance / 10,
+        relevance(query, memory.content),
     )
-    # What an NPC did itself is plentiful, and rarely worth telling.
-    return total * (settings.own_action_weight if memory.kind == "own_action" else 1)
 
 
 def _age(memory: MemoryEntry, tick: int) -> int:
     """What a villager knew before the story began (background) does not fade: at 0.98
     per tick it was never recalled after day 1, and the scenario's secret was lost."""
     return 0 if memory.kind == "background" else tick - memory.tick
+
+
+def _stretch(column: list[float]) -> list[float]:
+    """Min-max over the candidates: the best is 1, the worst 0, all equal is 0."""
+    low, high = min(column), max(column)
+    return [(x - low) / (high - low) if high > low else 0.0 for x in column]
 
 
 def retrieve(
@@ -90,15 +94,34 @@ def retrieve(
     settings: RetrievalSettings,
     relevance: RelevanceFn = keyword_overlap,
 ) -> list[MemoryEntry]:
-    """Top-k memories, best first. Pass another `relevance` to use embeddings."""
+    """Top-k memories by the weighted sum of recency, importance and relevance. Pass
+    another `relevance` to use embeddings.
+
+    With `normalize`, each part is stretched to 0..1 over the candidates first, so that
+    the weights mean what they say: raw keyword relevance is mostly below 0.15 while
+    recency and importance span most of 0..1, so relevance hardly counted."""
     # Sorting keeps the order of ties (even with reverse=True), so reversing first
     # makes the most recent memory win.
-    ranked = sorted(
-        reversed(memories),
-        key=lambda memory: score(memory, query, tick, settings, relevance),
-        reverse=True,
+    pool = list(reversed(memories))
+    if not pool:
+        return []
+    parts = [_parts(m, query, tick, settings, relevance) for m in pool]
+    columns = [list(column) for column in zip(*parts)]
+    if settings.normalize:
+        columns = [_stretch(column) for column in columns]
+    weights = (
+        settings.recency_weight,
+        settings.importance_weight,
+        settings.relevance_weight,
     )
-    return ranked[: settings.top_k]
+    scores = [
+        sum(w * column[i] for w, column in zip(weights, columns))
+        # What an NPC did itself is plentiful, and rarely worth telling.
+        * (settings.own_action_weight if memory.kind == "own_action" else 1)
+        for i, memory in enumerate(pool)
+    ]
+    order = sorted(range(len(pool)), key=lambda i: scores[i], reverse=True)
+    return [pool[i] for i in order[: settings.top_k]]
 
 
 def keywords(text: str) -> set[str]:

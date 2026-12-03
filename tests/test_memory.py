@@ -113,3 +113,19 @@ def test_what_was_known_before_the_story_does_not_fade():
     assert _contents(retrieve(store.entries, "", 60, SETTINGS))[0] == (
         "the guard takes silver"
     )
+
+
+def test_normalizing_lets_relevance_count():
+    """Raw keyword relevance is small (0.1 here) and loses to a bit of recency; stretched
+    to 0..1 over the candidates, it weighs as much as recency."""
+    store = MemoryStore()
+    store.add(5, "observation", "the stolen ring", "x", 5)
+    store.add(0, "observation", "a quiet morning", "x", 5)
+    store.add(20, "observation", "the weather", "x", 5)
+    query = "ring cart horse mill road ford purse wool lantern fence"
+    one = RetrievalSettings(top_k=1)
+    assert _contents(retrieve(store.entries, query, 20, one)) == ["the weather"]
+    stretched = RetrievalSettings(top_k=1, normalize=True)
+    assert _contents(retrieve(store.entries, query, 20, stretched)) == [
+        "the stolen ring"
+    ]
