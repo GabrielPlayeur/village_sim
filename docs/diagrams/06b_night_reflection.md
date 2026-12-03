@@ -26,7 +26,7 @@ flowchart LR
 ```
 
 Opinions, intentions and plans only change here: nobody has an intention or a plan before the first night.
-Intentions that are not continued stop. A plan slot may name a place, a person and an intention; slots of one period share its ticks evenly.
+Intentions that are not continued stop; the prompt asks to drop those done or no longer possible (without it, a confession made three times stayed an intention for five nights). A plan slot may name a place, a person and an intention; slots of one period share its ticks evenly.
 If the call fails twice, opinions and intentions stay, tomorrow has no plan, and the memories wait for the next night.
 
 Sources: `sim/reflecting.py`, `agents/reflection.py`, `agents/contexts.py`, `models/llm_io.py`, `models/social.py`

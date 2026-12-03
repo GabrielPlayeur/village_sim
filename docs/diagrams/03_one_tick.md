@@ -37,7 +37,9 @@ sequenceDiagram
     E->>V: check again (conflict?)
     E->>D: action event with its outcome
     E->>M: _apply: walk (the whole way, in the tick), task or talk, alone or together
+    Note over E: talk_to "everyone": one line said aloud to all here, no conversation
     Note over E: a free NPC who lost a race decides once more (second round)
+    E->>L: lines said to everyone, one batch: all present remember them as heard
     loop up to max_turns = 8, all conversations together
         E->>R: speak_context (with a proposal to answer, if any)
         R->>P: context
@@ -48,6 +50,7 @@ sequenceDiagram
     E->>L: summarize each conversation of 3 lines or more, one batch
     E->>M: remember_conversation: a summary per participant, bystanders only news
     E->>M: count the day: hours per task kind, work per period
+    E->>M: see_each_other: who was with whom, shown later as "last seen"
     E->>D: snapshot every snapshot_every = 6 ticks
 ```
 

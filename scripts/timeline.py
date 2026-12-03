@@ -75,6 +75,11 @@ class Story:
             return f"{a} starts talking to {b} about {p['topic']!r}{seeds}"
         if kind == "conversation_ended" and p.get("summary"):
             return f"  (remembered as: {p['summary']})"
+        if kind == "utterance" and p.get("to_everyone"):
+            heard = ", ".join(map(self.who, p["heard_by"]))
+            return (
+                f'  {self.who(actors[0])} to everyone ({heard}): "{p["text"]}"{seeds}'
+            )
         if kind == "utterance":
             a, b = map(self.who, actors)
             how = "whispers to" if p["whisper"] else "to"
@@ -163,9 +168,11 @@ def timeline(run_dir: Path, args: argparse.Namespace) -> list[str]:
 
 
 def _hears(event: Event, npc: str) -> bool:
-    """A line overheard, or a whisper noticed, by this NPC."""
+    """A line overheard, a whisper noticed, or a line said to everyone, by this NPC."""
+    if event["type"] != "utterance":
+        return False
     p = event["payload"]
-    return event["type"] == "utterance" and npc in p["overheard_by"] + p["noticed_by"]
+    return npc in p["overheard_by"] + p["noticed_by"] + p.get("heard_by", [])
 
 
 def main(argv: list[str] | None = None) -> None:

@@ -120,6 +120,8 @@ def conversation_section(run: Run) -> str:
     """One whole conversation, with a whisper if there is one."""
     spoken: dict[str, list[Event]] = {}
     for line in run.of_type("utterance"):
+        if line.payload["conversation_id"] is None:
+            continue  # said to everyone, not part of a conversation
         spoken.setdefault(line.payload["conversation_id"], []).append(line)
     if not spoken:
         return ""

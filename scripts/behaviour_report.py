@@ -156,6 +156,8 @@ def measure(run_dir: Path, day: int | None = None) -> dict[str, Any]:
         "duties neglected": sum(e["type"] == "duty_neglected" for e in events),
         "memories added": sum(e["type"] == "memory_added" for e in events),
         "whispered lines": f"{sum(line['whisper'] for line in lines)}/{len(lines)}",
+        "said to everyone": sum(bool(line.get("to_everyone")) for line in lines),
+        "lines with a fact": sum(bool(line["seed_ids"]) for line in lines),
         "facts reach": ", ".join(f"{k} {v['reached']}" for k, v in facts.items())
         or "-",
         "calls": sum(summary.get("llm_calls", {}).values()),
@@ -174,7 +176,7 @@ def main(argv: list[str] | None = None) -> None:
     # Run folders start with their date and time: enough to tell them apart.
     print(f"{'':20s}" + "".join(f"{run.name[:15]:>{width}}" for run in args.runs))
     for key in columns[0]:
-        print(f"{key:20s}" + "".join(f"{str(c[key]):>{width}}" for c in columns))
+        print(f"{key:20s}" + "".join(f"{c[key]!s:>{width}}" for c in columns))
 
 
 if __name__ == "__main__":

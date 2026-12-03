@@ -92,12 +92,14 @@ def _decide(context: DecideContext, rng: random.Random) -> str:
 
 def _speak(context: SpeakContext, rng: random.Random) -> str:
     # Sometimes pass on what a fact-bearing memory says, so that facts spread in mock
-    # runs too. The words stay short: retelling whole memories would nest them.
+    # runs too. The words stay short: retelling whole memories would nest them. They
+    # must still speak of the fact, or it is not passed on.
     seeded = [memory for memory in context.memories if memory.seed_ids]
     memory = rng.choice([None, None, *seeded])
-    line = rng.choice(_LINES).format(partner=context.partner.name)
+    who = context.partner.name if context.partner else "everyone"
+    line = rng.choice(_LINES).format(partner=who)
     return SpeakOutput(
-        utterance="Have you heard the news?" if memory else line,
+        utterance=f"Have you heard? {_gist(memory.content)}" if memory else line,
         emotion=rng.choice(_EMOTIONS),
         whisper=rng.random() < _WHISPER,
         because_memory_ids=[memory.id] if memory else [],
@@ -105,6 +107,11 @@ def _speak(context: SpeakContext, rng: random.Random) -> str:
         propose=_propose(context, rng),
         come_along=rng.random() < 0.5 if context.proposal else None,
     ).model_dump_json()
+
+
+def _gist(text: str, words: int = 12) -> str:
+    """The first words of a memory, without its quotes."""
+    return " ".join(text.replace('"', "").split()[:words])
 
 
 def _propose(context: SpeakContext, rng: random.Random) -> Proposal | None:

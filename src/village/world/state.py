@@ -34,6 +34,8 @@ class NpcState:
     last_arrival_trigger: int | None = None  # tick, for the cooldown
     # A joint action agreed in a conversation, carried out at the next tick without a call.
     agreement: Agreement | None = None
+    # Where the NPC last saw each other one: (place, tick, seen leaving for that place).
+    last_seen: dict[str, tuple[str, int, bool]] = field(default_factory=dict)
 
     @property
     def id(self) -> str:
@@ -76,7 +78,8 @@ class WorldState:
     tick: int = 0
     situation: str = ""  # what everybody knows
     relevance: RelevanceFn = keyword_overlap  # how memories are matched to a moment
-    # Who talks with whom this tick: set by the decide step, read by later decisions.
+    # Who talks with whom this tick (or to "everyone"): set by the decide step, read by
+    # later decisions.
     talking: dict[str, str] = field(default_factory=dict)
 
     def at(self, location: str, exclude: tuple[str, ...] = ()) -> list[NpcState]:
@@ -86,6 +89,15 @@ class WorldState:
             for npc in self.npcs.values()
             if npc.location == location and npc.id not in exclude
         ]
+
+    def talking_label(self, npc_id: str) -> str | None:
+        """What someone in a conversation this tick is seen doing, else None."""
+        partner = self.talking.get(npc_id)
+        if partner is None:
+            return None
+        if partner not in self.npcs:  # "everyone": a line said aloud to all here
+            return "speaking to everyone here"
+        return f"talking with {self.npcs[partner].name}"
 
     def location_name(self, location: str) -> str:
         """Display name of a location."""

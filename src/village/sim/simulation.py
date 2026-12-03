@@ -28,6 +28,11 @@ class Simulation:
         return self.config.scenario.settings
 
     @property
+    def facts(self) -> dict[str, str]:
+        """The text of each starting fact, by seed."""
+        return {fact.seed_id: fact.text for fact in self.config.scenario.facts}
+
+    @property
     def clock(self) -> Clock:
         """Shortcut to the clock."""
         return self.state.clock

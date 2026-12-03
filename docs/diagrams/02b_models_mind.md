@@ -26,8 +26,9 @@ classDiagram
         legal_actions, today
     }
     class SpeakContext:::llm {
-        situation, partner, bystanders
-        transcript, turns_left, topic
+        situation, partner or audience
+        bystanders, transcript
+        turns_left, topic
         memories, intentions
         places, proposal
     }

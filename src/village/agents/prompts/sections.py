@@ -108,7 +108,11 @@ def person_line(person: PersonView, with_id: bool = True) -> str:
     """One other NPC, with the speaker's opinion of them, and what they are doing."""
     who = named(person) if with_id else person.name
     line = f"{who}, {person.role}: affinity {person.affinity:+d}. {person.note}"
-    return f"{line} Now: {person.doing}." if person.doing else line
+    if person.doing:
+        line += f" Now: {person.doing}."
+    if person.last_seen:
+        line += f" Last seen {person.last_seen}."
+    return line
 
 
 def people_section(people: list[PersonView]) -> str:

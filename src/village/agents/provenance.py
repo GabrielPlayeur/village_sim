@@ -1,5 +1,14 @@
-"""Trace decisions and intentions back to the starting facts (seeds)."""
+"""Trace decisions and intentions back to the starting facts (seeds).
 
+A memory or a line only carries a seed if its words still speak of the fact (see
+`still_mentioned`). Without that check, a summary or a walk seen in passing would carry
+every seed behind it, citing it would pass them all on again, and after two days every
+line of the village carried the first fact, whatever it said.
+"""
+
+import math
+
+from village.agents.retrieval import keywords
 from village.models.contexts import DecideContext, InterviewContext, ReflectContext
 from village.models.llm_io import Action
 from village.models.provenance import Provenance, merge, provenance
@@ -7,6 +16,31 @@ from village.models.social import Intention
 from village.world.state import NpcState
 
 ROUTINE_ACTIONS = ("go_to", "do_task")
+MENTION_SHARE = 0.3  # of the fact's keywords, found again in the text
+MIN_MENTIONS = 2
+STEM = 5  # letters compared: "smugglers" matches "smuggling"
+MIN_WORD = 4  # shorter words say too little
+
+
+def still_mentioned(seeds: list[str], text: str, facts: dict[str, str]) -> list[str]:
+    """The seeds whose fact the text still speaks of: enough of its keywords are found
+    again, compared by their first letters. Unknown seeds are kept (tests, old logs)."""
+    words = _stems(text)
+    kept = []
+    for seed in seeds:
+        fact = facts.get(seed)
+        if fact is None:
+            kept.append(seed)
+            continue
+        wanted = _stems(fact)
+        needed = max(MIN_MENTIONS, math.ceil(MENTION_SHARE * len(wanted)))
+        if len(wanted & words) >= min(needed, len(wanted)):
+            kept.append(seed)
+    return kept
+
+
+def _stems(text: str) -> set[str]:
+    return {word[:STEM] for word in keywords(text) if len(word) >= MIN_WORD}
 
 
 def of_decision(npc: NpcState, context: DecideContext, action: Action) -> Provenance:

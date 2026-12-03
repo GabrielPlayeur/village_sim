@@ -72,7 +72,8 @@ The engine is complete and tested with a mock model. Pilot runs of 1 to 2 days u
 | Serving the teacher (Qwen3.6-35B-A3B FP8, vLLM, thinking off) and its pre-flight check | scripts ready, never run on the server |
 | Interviews of the NPCs: questions, answers, report | done |
 | Judging the answers | to do |
-| Replay viewer, training, evaluation | to do |
+| Dataset building (filters, split, stats) and LoRA training script | done, to run on the server |
+| Replay viewer, evaluation | to do |
 
 ## Task list
 
@@ -91,7 +92,9 @@ The engine is complete and tested with a mock model. Pilot runs of 1 to 2 days u
 - [x] Event log, call log, snapshots, resume.
 - [x] God interventions removed, replaced by the starting situation.
 - [x] Behaviour after the first pilots: tasks paused by a talk, facts about the day in the prompt, a usual day per character, one memory per conversation, a second decision after a lost race, neglected duties, walks anywhere in one tick, joint walks and tasks with consent, actions agreed in a talk (`come_along`), conversations remembered as a short summary, bystanders keeping at most two lines.
-- [ ] Check on the teacher that the village now does more than talk (`behaviour_report.py`), then the 7-day rumor pilot.
+- [x] 7-day rumor pilot (0.40 $): the story stalled from day 3 (the same public scene planned every night), work fell to 11% of the hours, 40% of the hours were walks, and 413 of 415 interruptions came from overhearing one's own name.
+- [x] Fixes: one's own name overheard no longer interrupts, `talk_to` "everyone" (a line said aloud to the whole room, interrupting nobody), absent people shown where they were last seen, topics cut at 10 words, the reflection drops intentions that are done, seeds kept only where the words still speak of the fact.
+- [ ] Run the same 7-day pilot again and compare (`behaviour_report.py`: cost, hours of work and walking, lines to everyone, lines with a fact).
 
 ### 3. Event generation
 - [x] Merge of Esteban's random villagers and lores, and of the relationship rules of `npc-generation`.
@@ -129,13 +132,15 @@ Decided: we interview at the start and at the end; the model that played the vil
 ### 7. Data (distillation)
 - [ ] Teacher runs on many events.
 - [x] Extract and re-render `decide`, `speak`, `reflect` and `summarize` calls; invalid calls skipped; test villages refused.
-- [ ] Filters: illegal actions, loops, repetitions, out of character, duplicates. Manual review of a sample.
+- [x] `scripts/build_dataset.py`: student style, filters (invalid, illegal actions, empty answers, repeated lines, duplicates, too long), split train/val by event, stats per task.
+- [ ] Filters still to do: loops, out of character. Manual review of a sample.
 - [ ] Hard cases: absurd facts, facts that contradict what the NPC knows.
-- [ ] Split into train, validation and test.
+- [x] Split into train and validation by event (test events are held out at generation).
 - **Done when**: a few thousand clean examples, split between the tasks.
 
 ### 8. Training (server)
-- [ ] Unsloth LoRA script (chat template, prompt masked in the loss), tested on a tiny model first.
+- [x] LoRA script `scripts/train_student.py` (transformers + peft, the student's chat template, prompt masked in the loss, too long examples dropped, loss curves saved), tested on SmolLM2-135M on CPU.
+- [ ] Check on the server, for each student, that its template renders our prompts as expected (Qwen3 adds an empty think block to answers).
 - [ ] One batched session: all sizes up to 9B, with loss curves saved.
 - [ ] One round of data fixes after the first evaluation, then retrain.
 - [ ] Bonus only: DPO on typical failures.

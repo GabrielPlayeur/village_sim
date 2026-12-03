@@ -12,6 +12,9 @@ from village.world.state import NpcState, WorldState
 MIN_DURATION = 1
 MAX_DURATION = 8
 MAX_TASK_WORDS = 12
+MAX_TOPIC_WORDS = 10  # longer topics are cut: they are repeated in memories and prompts
+EVERYONE = "everyone"  # talk_to target: say one line aloud to all who are here
+MIN_AUDIENCE = 2  # to speak to one person, talk to that person
 
 
 def resting() -> Action:
@@ -64,9 +67,18 @@ def check_companion(state: WorldState, npc: NpcState, other: str) -> str | None:
     return None
 
 
+def audience(state: WorldState, npc: NpcState) -> list[NpcState]:
+    """Who hears a line said to everyone: all who are here and awake."""
+    return [o for o in state.at(npc.location, (npc.id,)) if not o.is_asleep]
+
+
 def _check_talk_to(state: WorldState, npc: NpcState, action: Action) -> str | None:
     if action.target is None:
         return "missing_target"
+    if action.target == EVERYONE:
+        if len(audience(state, npc)) < MIN_AUDIENCE:
+            return "too_few_listeners"
+        return None if (action.topic or "").strip() else "missing_topic"
     if action.target == npc.id:
         return "target_is_self"
     if action.target not in state.npcs:
@@ -121,6 +133,9 @@ def legal_actions(state: WorldState, npc: NpcState) -> list[Action]:
             is None
         ):
             actions.append(Action(type="talk_to", target=other.id))
+    to_all = Action(type="talk_to", target=EVERYONE, topic="-")
+    if check(state, npc, to_all) is None:
+        actions.append(Action(type="talk_to", target=EVERYONE))
     actions.append(Action(type="do_task"))
     for other in state.at(npc.location, exclude=(npc.id,)):
         if check_companion(state, npc, other.id) is None:

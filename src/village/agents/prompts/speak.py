@@ -51,24 +51,38 @@ def render_speak(context: SpeakContext, style: PromptStyle) -> tuple[str, str]:
         card_section(context.card, context.role, style),
     )
     places = ", ".join(named(place) for place in context.places)
-    user = "\n\n".join(
-        [
-            intentions_section(context.intentions),
-            *opinions_section("What you think of others:", context.others),
-            memories_section(context.memories, context.clock, with_ids=True),
-            (
-                f"{clock_line(context.clock)} You are at {named(context.location)}. "
-                f"Other places: {places}."
-            ),
-            f"You are talking with {person_line(context.partner, with_id=False)}",
-            f"Also here: {', '.join(b.name for b in context.bystanders) or 'nobody'}",
-            *_topic(context),
-            _transcript(context),
-            *([context.proposal] if context.proposal else []),
-            f"Lines left in this conversation, including yours: {context.turns_left}",
-        ]
-    )
-    return system, user
+    shared = [
+        intentions_section(context.intentions),
+        *opinions_section("What you think of others:", context.others),
+        memories_section(context.memories, context.clock, with_ids=True),
+        (
+            f"{clock_line(context.clock)} You are at {named(context.location)}. "
+            f"Other places: {places}."
+        ),
+    ]
+    if context.partner is None:
+        return system, "\n\n".join([*shared, *_to_everyone(context)])
+    talk = [
+        f"You are talking with {person_line(context.partner, with_id=False)}",
+        f"Also here: {', '.join(b.name for b in context.bystanders) or 'nobody'}",
+        *_topic(context),
+        _transcript(context),
+        *([context.proposal] if context.proposal else []),
+        f"Lines left in this conversation, including yours: {context.turns_left}",
+    ]
+    return system, "\n\n".join([*shared, *talk])
+
+
+def _to_everyone(context: SpeakContext) -> list[str]:
+    """One line said aloud to all who are here: nobody answers in this hour."""
+    hearers = ", ".join(person.name for person in context.audience)
+    return [
+        f"You speak aloud to everyone here: {hearers}.",
+        *_topic(context),
+        "Say it in one or two sentences. Everybody hears it: whisper, "
+        "end_conversation, propose and come_along do not apply. They may answer you "
+        "afterwards.",
+    ]
 
 
 def _topic(context: SpeakContext) -> list[str]:

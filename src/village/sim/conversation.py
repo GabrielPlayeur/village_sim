@@ -8,9 +8,15 @@ from village.models.activity import Agreement, Talk
 from village.models.contexts import Line, SaidLine, SpeakContext
 from village.models.llm_io import Action, Proposal
 from village.models.provenance import Provenance
+from village.sim.perception import remember
 from village.sim.simulation import Simulation
-from village.sim.speech import Said, remember_conversation, spread_words
-from village.world.actions import check
+from village.sim.speech import (
+    Said,
+    remember_conversation,
+    speak_to_everyone,
+    spread_words,
+)
+from village.world.actions import EVERYONE, audience, check
 
 MAX_SUMMARY_WORDS = 60  # asked for 50; beyond 60, cut after the last full sentence
 
@@ -54,10 +60,14 @@ class _Conversation:
 
 
 async def run_conversations(sim: Simulation, meetings: list[Meeting]) -> None:
-    """Run all conversations of the tick until each one ends."""
+    """Run all conversations of the tick until each one ends, and the lines said to
+    everyone."""
+    await _speak_to_everyone(sim, [m for m in meetings if m.target == EVERYONE])
     conversations = [
         _Conversation(f"conv_{sim.tick}_{n}", meeting)
-        for n, meeting in enumerate(meetings, start=1)
+        for n, meeting in enumerate(
+            [m for m in meetings if m.target != EVERYONE], start=1
+        )
     ]
     for conversation in conversations:
         _start(sim, conversation)
@@ -73,6 +83,40 @@ async def run_conversations(sim: Simulation, meetings: list[Meeting]) -> None:
     summaries = await _summarize(sim, conversations)
     for conversation in conversations:
         _end(sim, conversation, *summaries.get(conversation.id, (None, None)))
+
+
+async def _speak_to_everyone(sim: Simulation, meetings: list[Meeting]) -> None:
+    """One line each, all in one batch: a public word, not a conversation. Those who
+    walked away in the meantime do not hear it; with nobody left, nothing is said."""
+    npcs = sim.state.npcs
+    for meeting in [m for m in meetings if not audience(sim.state, npcs[m.initiator])]:
+        meetings.remove(meeting)
+        speaker = npcs[meeting.initiator]
+        text = "I wanted to speak to everyone, but they had all gone."
+        remember(sim, speaker, "own_action", text, speaker.id)
+    if not meetings:
+        return
+    contexts = [
+        speak_context(sim.state, sim.settings, npcs[m.initiator], None, [], 1, m.topic)
+        for m in meetings
+    ]
+    speeches = await sim.controller.speak(contexts)
+    hour = sim.clock.hour(sim.tick)
+    for meeting, context, speech in zip(meetings, contexts, speeches):
+        speaker = npcs[meeting.initiator]
+        talk = Talk(with_name="everyone here", topic=meeting.topic, hour=hour)
+        speaker.today.talks.append(talk)
+        speak_to_everyone(
+            sim,
+            speaker,
+            context,
+            speech,
+            meeting.provenance.seed_ids,
+            conversation_id=None,
+            turn=1,
+            topic=meeting.topic,
+            intention_id=meeting.intention_id,
+        )
 
 
 async def _summarize(

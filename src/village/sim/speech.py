@@ -16,8 +16,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from village.agents.controller import Speech
+from village.agents.provenance import still_mentioned
 from village.models.contexts import SpeakContext
-from village.models.memory import NEWS_IMPORTANCE, MemoryKind
+from village.models.memory import NEWS_IMPORTANCE, MemoryEntry, MemoryKind
 from village.models.provenance import merge
 from village.sim.perception import remember
 from village.sim.simulation import Simulation
@@ -25,7 +26,13 @@ from village.world.state import NpcState
 
 NOTICED_WHISPER_IMPORTANCE = 4
 MAX_OVERHEARD_LINES = 2  # a bystander keeps the lines that matter most to it
-OWN_NAME_IMPORTANCE = 8  # overhearing people talk about oneself
+# Overhearing people talk about oneself: worth keeping, not worth an interruption (the
+# default interrupt_importance is 7). At 8, one talk at the tavern set off the next.
+OWN_NAME_IMPORTANCE = 6
+# A line said to everyone: below the interruption threshold too, even when it brings a
+# fact. Otherwise the whole room is interrupted at once, everyone turns to the speaker,
+# and all but one lose the race: a cascade of talk_to and second tries.
+PUBLIC_IMPORTANCE = 6
 
 
 @dataclass
@@ -49,11 +56,7 @@ def spread_words(
 ) -> Said:
     """Log the line, and return what people will remember of it."""
     said = speech.output
-    # Speakers can only draw on what their prompt showed them.
-    shown = {memory.id: memory for memory in context.memories}
-    cited = [shown[i] for i in said.because_memory_ids if i in shown]
-    unknown = len(set(said.because_memory_ids) - set(shown))
-    seeds = merge(reason_seeds, *[memory.seed_ids for memory in cited])
+    cited, unknown, seeds = _sources(sim, context, speech, reason_seeds)
     around = [npc.id for npc in _bystanders(sim, speaker, listener)]
     sim.events.emit(
         sim.tick,
@@ -72,6 +75,74 @@ def spread_words(
         **event_fields,
     )
     return Said(speaker.id, said.utterance, said.whisper, seeds)
+
+
+def speak_to_everyone(
+    sim: Simulation,
+    speaker: NpcState,
+    context: SpeakContext,
+    speech: Speech,
+    reason_seeds: list[str],
+    **event_fields: Any,
+) -> None:
+    """One line said aloud to all who are here: everyone hears it in full, as said to
+    them, and remembers it at once. Nobody answers in this hour."""
+    said = speech.output
+    cited, unknown, seeds = _sources(sim, context, speech, reason_seeds)
+    hearers = [sim.state.npcs[person.id] for person in context.audience]
+    sim.events.emit(
+        sim.tick,
+        "utterance",
+        [speaker.id, *[npc.id for npc in hearers]],
+        text=said.utterance,
+        emotion=said.emotion,
+        whisper=False,
+        to_everyone=True,
+        location=speaker.location,
+        heard_by=[npc.id for npc in hearers],
+        overheard_by=[],
+        noticed_by=[],
+        because_memory_ids=[memory.id for memory in cited],
+        seed_ids=seeds,
+        call_id=speech.call_id,
+        dropped={"unknown_memory": unknown} if unknown else {},
+        **event_fields,
+    )
+    place = sim.state.location_name(speaker.location)
+    words = f'"{said.utterance}"'
+    remember(
+        sim,
+        speaker,
+        "conversation",
+        f"I said to everyone at {place}: {words}",
+        speaker.id,
+        seed_ids=seeds,
+    )
+    for npc in hearers:
+        news = bool(set(seeds) - _known_seeds(npc))
+        remember(
+            sim,
+            npc,
+            "heard",
+            f"{speaker.name} said to everyone at {place}: {words}",
+            speaker.id,
+            PUBLIC_IMPORTANCE if news else None,
+            seed_ids=seeds,
+        )
+
+
+def _sources(
+    sim: Simulation, context: SpeakContext, speech: Speech, reason_seeds: list[str]
+) -> tuple[list[MemoryEntry], int, list[str]]:
+    """The memories a line says it passes on, how many of its ids were unknown, and the
+    seeds it carries: those of its sources whose fact its words still speak of.
+    Speakers can only draw on what their prompt showed them."""
+    shown = {memory.id: memory for memory in context.memories}
+    asked = speech.output.because_memory_ids
+    cited = [shown[i] for i in asked if i in shown]
+    seeds = merge(reason_seeds, *[memory.seed_ids for memory in cited])
+    seeds = still_mentioned(seeds, speech.output.utterance, sim.facts)
+    return cited, len(set(asked) - set(shown)), seeds
 
 
 def remember_conversation(

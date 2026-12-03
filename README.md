@@ -228,12 +228,20 @@ python scripts/timeline.py runs/<run folder> [--day 2] [--npc mara] [--talk] [--
 # Runs of test events are refused, unless you pass --allow-test. Pilot runs always are.
 python scripts/rerender.py runs/* --style short --out data/short.jsonl
 
+# The fine-tuning dataset: student style, filters, train/val split by event, stats.json
+python scripts/build_dataset.py runs/2026* --out data/v1
+
+# Train one student with LoRA (on the server: pip install -e ".[train]")
+python scripts/train_student.py --model <hf id> --data data/v1 --out models/<name>
+
 # How much do several runs of one event diverge?
 python scripts/compare_runs.py runs/*_rumor_*
 ```
 
 ```
 # Visual documentation: export all diagrams and rebuild docs/engine_overview.html.
+# Run it after any change to a prompt or a diagram: the page shows the prompts as the
+# code has them, and the examples of the last showcase run.
 # Needs Node and a Chrome (npx puppeteer browsers install chrome-headless-shell).
 python scripts/make_diagrams.py
 

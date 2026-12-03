@@ -24,7 +24,8 @@ Actions:
 - continue: keep doing your current task (only if you were interrupted)
 - go_to: walk to any place (set location); you are there within the hour
 - talk_to: start a conversation with someone here (set target, and topic: what you want \
-to talk about)
+to talk about, in a few words). target "everyone": say one thing aloud to all who are here \
+at once (news, a confession, an accusation, a question to all)
 - do_task: do something for a while, anywhere (set task, task_kind and duration)
   task: at most 12 words, starting with an -ing verb: "baking a honey cake"
   task_kind: work (your job), craft (making or repairing), leisure, expression (singing, \
@@ -36,8 +37,8 @@ intention_id: the intention this action serves, or null. Your plan is only a gui
 Use the ids in parentheses, and null for the fields you do not need."""
 
 _RULES_SHORT = """\
-Choose your next action: continue, go_to, talk_to (with a topic) or do_task (task starting
-with an -ing verb, task_kind work, craft, leisure, expression or rest, duration 1 to 8).
+Choose your next action: continue, go_to, talk_to (with a short topic; target "everyone" to
+speak to all here) or do_task (task starting with an -ing verb, task_kind work, craft, leisure, expression or rest, duration 1 to 8).
 For go_to and do_task, companions: people here you ask to do it with you ([] if alone).
 Use the ids in parentheses, null for unused fields."""
 
@@ -83,7 +84,8 @@ def _now(context: DecideContext, style: PromptStyle) -> str:
         lines.append(day_line(context.today))
     # The full style lists the legal moves, places included.
     if style == "short":
-        lines.append(f"You can go to: {named_list(context.neighbors)}")
+        others = [p for p in context.places if p.id != context.location.id]
+        lines.append(f"You can go to: {named_list(others)}")
     return "\n".join(lines)
 
 

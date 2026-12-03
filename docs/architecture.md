@@ -142,9 +142,10 @@ legal targets. There is no third call: if the second choice also loses a race, t
 (`executed: null`) until the next tick; choosing someone shown as busy is `illegal`
 (`target_busy`).
 
-There are four actions: `continue`, `go_to` (any place), `talk_to` (with a topic) and `do_task`
-(free text of at most 12 words, a kind, 1 to 8 ticks); `go_to` and `do_task` may ask
-`companions` along (see below). The engine does not judge whether a task makes sense: a judge can
+There are four actions: `continue`, `go_to` (any place), `talk_to` (with a topic, cut at 10
+words: it is repeated in memories and day lines) and `do_task` (free text of at most 12 words, a
+kind, 1 to 8 ticks); `go_to` and `do_task` may ask `companions` along (see below). `talk_to`
+also takes the target `everyone` (see "Who hears what"). The engine does not judge whether a task makes sense: a judge can
 do it later from the log.
 
 Call ids say which call it was: `decide-<tick>-<npc>` for the first round, `-2` for the second,
@@ -226,6 +227,18 @@ everybody's memory with talk, so that talk would be all their prompts show.
 | everybody else here | at most 2 lines, those that carried a fact new to them first, then those that named them: 'I overheard X and Y: X: "..."'; nothing if there are none |
 | | a whisper is never overheard, only noticed: "X whispered something to Y." |
 
+**Speaking to everyone.** A conversation is always between two people, so a confession or an
+accusation "before all" was impossible: in a 7-day pilot, the same public reading stayed planned
+for five nights. `talk_to` with the target `everyone` (legal with at least two people here,
+`MIN_AUDIENCE`) is one line said aloud to all who are here: one `speak` call whose context has
+no partner but an `audience`, no answer in that hour, no whisper, no proposal. Everyone still
+here when it is said remembers it in full, as said to them: 'Mara said to everyone at the
+tavern: "..."' (kind `heard`, 5, or 6 if it brings them a fact: never an interruption, or the
+whole room would turn to the speaker at once and all but one lose the race); the speaker
+remembers 'I said to everyone at ...'. Each one reacts at its next decision, if it wants to. Those who walked away in the meantime do not hear it; with nobody left,
+nothing is said. The `utterance` event has `to_everyone: true` and `heard_by`. Nobody can start
+a conversation with the speaker in that hour ("Now: speaking to everyone here").
+
 The summary comes from one `summarize` call per conversation of at least `summary_min_lines`
 lines (3), all the conversations of a tick in one batch. Its prompt has no character card and
 no memory: only the place, the two names, the topic and the lines, whispers marked. It asks for 2
@@ -243,10 +256,13 @@ tokens in every later prompt that shows the memory.
 
 There are no rumors as such: what someone hears is a memory like any other. A line carries the
 seeds of the memories its speaker cites (`because_memory_ids` of `speak`, only among those its
-prompt showed) and of the reason the conversation was started for. Seeds follow the same paths as
-the words, and also the noticed whisper: leaving a bystander's memory untagged would make what it
-causes look emergent. A memory that brings a fact one did not know yet is more important
-(overheard 6, heard 8, whispered 9) than ordinary words; overhearing one's own name, 8.
+prompt showed) and of the reason the conversation was started for, but only those whose fact its
+words still speak of (see Provenance). Seeds follow the same paths as the words, and also the
+noticed whisper: leaving a bystander's memory untagged would make what it causes look emergent.
+A memory that brings a fact one did not know yet is more important (overheard 6, heard 8,
+whispered 9) than ordinary words. Overhearing one's own name counts 6, below the interruption
+threshold (7): at 8, in a 7-day pilot, 413 of 415 interruptions came from it, one talk at the
+tavern set off the next, and work fell to 11% of the hours.
 
 ## Memory and social life
 
@@ -256,10 +272,17 @@ causes look emergent. A memory that brings a fact one did not know yet is more i
   actions count half. An identical memory is refreshed (recent again, highest importance, merged
   seeds) instead of repeated, and never interrupts twice.
 - **Importance** is a heuristic per kind, in `models/memory.py`. Overhearing a line with one's own
-  name in it is important enough to react at once.
+  name in it is worth keeping, not an interruption.
+- **Last seen**: at the end of each waking hour, everyone notes who is with them
+  (`see_each_other` in `sim/perception.py`); seeing someone walk away records where they went.
+  People elsewhere are shown with it: "Last seen at the bakery, 2h ago." or "Last seen leaving
+  for the farm, just now.". Without it, NPCs spent 40% of their hours walking, many of them
+  searching for someone.
 - **Opinions** of everybody the NPC is not neutral about, and active **intentions**, are always in
   the prompts. Opinions, intentions and **plans** are changed only by `reflect`
-  (`agents/reflection.py`). Invalid ids are dropped and counted.
+  (`agents/reflection.py`). Invalid ids are dropped and counted. The reflect prompt asks to drop
+  an intention that is done or no longer possible: otherwise a confession already made three
+  times stayed an intention for five nights.
 
 ## Provenance: seeded, exposed or emergent
 
@@ -274,6 +297,14 @@ classified in three buckets (`models/provenance.py`):
 Seeds travel through memories: lines that cite a seeded memory, the initiator's lines in a
 seeded conversation, and what people see. Routine actions (`go_to`, `do_task`) pass a seed on only
 when they serve a seeded intention.
+
+A memory or a line keeps a seed only if its words still speak of the fact (`still_mentioned` in
+`agents/provenance.py`): at least 30% of the fact's keywords, and 2 at least, compared by their
+first 5 letters ("smugglers" matches "smuggling"). The check is in `remember`, so it holds for
+every memory, and for the seeds of each line. Without it, a summary or a walk seen in passing
+carried every seed behind it, citing it passed them all on again, and in a 7-day pilot 1,491 of
+1,550 lines carried the first fact, whatever they said. A fact retold in other words is missed:
+the planned LLM judge is the check for that.
 
 Limits to state in the report: influence through opinion notes, or through lines where the model
 did not cite the memory it passes on, is not traced. Exposure also grows over time. An event of
@@ -395,7 +426,7 @@ wall-clock value. `call_id` links to `calls.jsonl`.
 | `activity_interrupted` | activity, remaining, triggers, continued |
 | `action` | triggers, was_interrupted, requested, executed (null: stayed free), outcome, reason, thought, call_id (null when agreed in a conversation), agreed_in, intention_id, attempt, dropped, seed_ids, exposed_seed_ids |
 | `conversation_started` | conversation_id, location, topic, intention_id, seed_ids, exposed_seed_ids |
-| `utterance` | conversation_id, turn, text, emotion, whisper, location, overheard_by, noticed_by, because_memory_ids, seed_ids, dropped, call_id, propose, come_along |
+| `utterance` | conversation_id, turn, text, emotion, whisper, location, overheard_by, noticed_by, because_memory_ids, seed_ids, dropped, call_id, propose, come_along; a line said to everyone has conversation_id null, to_everyone true, heard_by, topic, intention_id |
 | `conversation_ended` | conversation_id, turns, why (`agreed`, `ended_by_speaker` or `turn_limit`), ended_by, summary, summary_call_id (null when kept word for word) |
 | `memory_added`, `memory_refreshed` | memory (the full entry) |
 | `reflect` | call_id, valid, opinion_changes, intentions, plan, dropped |

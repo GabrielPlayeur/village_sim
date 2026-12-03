@@ -296,3 +296,43 @@ def test_openrouter_preset_pins_the_provider_and_turns_reasoning_off(
     )
     with pytest.raises(ValueError, match="price"):
         build_options(args)
+
+
+build_dataset = _load("build_dataset")
+
+
+def test_the_dataset_keeps_clean_calls_and_counts_the_others(tmp_path):
+    (tmp_path / "runs").mkdir()
+    run_dir = _run(tmp_path / "runs")
+    calls = _calls(run_dir)
+    report = build_dataset.build([run_dir], tmp_path / "data", "short", 0.1, 4096)
+    kept = (tmp_path / "data" / "train.jsonl").read_text().splitlines()
+    assert len(kept) + sum(report["dropped"].values()) == len(calls)
+    assert (tmp_path / "data" / "val.jsonl").read_text() == ""  # one event only
+    assert report["events"] == {"train": ["smoke"], "val": []}
+    example = json.loads(kept[0])
+    assert (
+        example["event"] == "smoke" and example["messages"][-1]["role"] == "assistant"
+    )
+
+
+def test_the_dataset_drops_illegal_actions_and_repeated_lines():
+    decide = CallRecord.model_construct(task="decide", valid=True, parsed_output={})
+    assert build_dataset.rejection(decide, "illegal") == "illegal"
+    assert build_dataset.rejection(decide, "conflict") is None
+    speak = CallRecord.model_construct(
+        task="speak",
+        valid=True,
+        parsed_output={"utterance": "Good day."},
+        context={"transcript": [{"speaker": "Tom", "text": "Good day."}]},
+    )
+    assert build_dataset.rejection(speak, None) == "repeated_line"
+    broken = CallRecord.model_construct(task="speak", valid=False)
+    assert build_dataset.rejection(broken, None) == "invalid"
+
+
+def test_validation_events_are_chosen_by_name():
+    events = [f"rumor_{n}" for n in range(20)]
+    chosen = build_dataset.split_events(events, 0.1)
+    assert len(chosen) == 2 and chosen == build_dataset.split_events(events[::-1], 0.1)
+    assert build_dataset.split_events(["rumor_1"], 0.1) == set()

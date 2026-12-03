@@ -2,6 +2,7 @@
 
 import base64
 import html
+import importlib
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -11,6 +12,10 @@ DIAGRAMS = ROOT / "docs" / "diagrams"
 EXPORT = DIAGRAMS / "export"
 PAGE = ROOT / "docs" / "engine_overview.html"
 SHOWCASE = EXPORT / "showcase.html"  # written by make_showcase.py
+
+# The rules each task's system prompt starts with, read from the code when the page is
+# built, so that the page never shows an outdated prompt.
+PROMPT_TASKS = ("decide", "speak", "summarize", "reflect", "interview")
 
 LEGEND = [
     ("llm", "LLM calls, and what goes into them"),
@@ -51,6 +56,7 @@ def write_page() -> Path:
     diagrams = load_diagrams()
     showcase = SHOWCASE.read_text(encoding="utf-8") if SHOWCASE.exists() else ""
     links = [(d.name, f"{_number(d)} {d.title}") for d in diagrams]
+    links.append(("prompts", "The prompts today"))
     links += re.findall(r'<section id="([^"]+)"><h2>([^<]+)</h2>', showcase)
     if (EXPORT / "imports.svg").exists():
         links.append(("imports", "Appendix: import graph"))
@@ -68,6 +74,7 @@ def write_page() -> Path:
         "Click a diagram to enlarge it.</p>",
         _legend(),
         *[_section(diagram) for diagram in diagrams],
+        _prompts(),
         showcase,
         _imports(),
         "</main><script>",
@@ -105,6 +112,31 @@ def _section(diagram: Diagram) -> str:
         f'<section id="{diagram.name}"><h2>{_number(diagram)} {diagram.title}</h2>'
         f"<figure>{svg}</figure><ul>{lines}</ul>"
         f'<p class="sources">Based on {inline(diagram.sources)}</p></section>'
+    )
+
+
+def _prompts() -> str:
+    """The fixed part of every prompt, as the code has it now."""
+    blocks = []
+    for task in PROMPT_TASKS:
+        module = importlib.import_module(f"village.agents.prompts.{task}")
+        parts = [module._RULES_FULL, module._FORMAT]
+        text = html.escape("\n\n".join(parts), quote=False)
+        short = getattr(module, "_RULES_SHORT", None)
+        extra = (
+            f"<details><summary>short style (students)</summary><pre>"
+            f"{html.escape(short, quote=False)}</pre></details>"
+            if short
+            else ""
+        )
+        blocks.append(f"<h3>{task}</h3><pre>{text}</pre>{extra}")
+    return (
+        '<section id="prompts"><h2>The prompts today</h2>'
+        "<p>The rules and answer format that start each system prompt, read from "
+        "<code>agents/prompts/</code> when this page was built. The rest of the system "
+        "prompt (places, situation, the NPC's card) and the user message come from the "
+        "context of each call: see the examples below.</p>"
+        f"{''.join(blocks)}</section>"
     )
 
 

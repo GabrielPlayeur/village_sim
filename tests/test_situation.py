@@ -92,19 +92,25 @@ def test_the_situation_is_in_every_prompt(sim):
 def test_a_fact_spreads_in_the_words_that_were_said(sim):
     _fact(sim)
     (known,) = sim.state.npcs["mara"].memories.entries
-    _talk(
-        sim, say("Someone foul did the well!", end=True, because_memory_ids=[known.id])
-    )
+    line = "Someone foul poisoned the well!"
+    _talk(sim, say(line, end=True, because_memory_ids=[known.id]))
     run_ticks(sim, 1)
     memory = sim.state.npcs["tom"].memories.entries[-1]
-    assert memory.content == (
-        'Mara came to talk with me. Mara: "Someone foul did the well!"'
-    )
+    assert memory.content == f'Mara came to talk with me. Mara: "{line}"'
     assert (memory.kind, memory.source, memory.seed_ids) == (
         "heard",
         "mara",
         ["seed_1"],
     )
+
+
+def test_words_that_no_longer_speak_of_a_fact_do_not_carry_it(sim):
+    """Citing a memory is not enough: the line must still say something of the fact."""
+    _fact(sim)
+    (known,) = sim.state.npcs["mara"].memories.entries
+    _talk(sim, say("Lovely weather today.", end=True, because_memory_ids=[known.id]))
+    run_ticks(sim, 1)
+    assert sim.state.npcs["tom"].memories.entries[-1].seed_ids == []
 
 
 def test_the_speak_prompt_shows_memory_ids(sim):

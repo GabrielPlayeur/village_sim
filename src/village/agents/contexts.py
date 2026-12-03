@@ -16,7 +16,7 @@ from village.models.contexts import (
     SummarizeContext,
 )
 from village.models.memory import MemoryEntry
-from village.world.actions import legal_actions
+from village.world.actions import audience, legal_actions
 from village.world.state import NpcState, WorldState
 
 INTERVIEW_MEMORIES = 15
@@ -28,7 +28,7 @@ def decide_context(
 ) -> DecideContext:
     """Everything an NPC knows when it must choose an action."""
     present = [
-        _person(npc, other, doing=_doing(state, other))
+        _person(npc, other, doing=doing(state, other))
         for other in state.at(npc.location, (npc.id,))
     ]
     query = " ".join(
@@ -37,8 +37,6 @@ def decide_context(
         + [trigger.detail for trigger in triggers]
     )
     here = next(loc for loc in state.world.locations if loc.id == npc.location)
-    # Every other place: go_to walks there step by step.
-    neighbors = [loc.id for loc in state.world.locations if loc.id != npc.location]
     workplace = npc.role.workplace
     return DecideContext(
         clock=_clock_view(state),
@@ -47,7 +45,6 @@ def decide_context(
         role=npc.role,
         location=_location(state, npc.location),
         location_description=here.description,
-        neighbors=[_location(state, loc) for loc in neighbors],
         workplace=workplace and _location(state, workplace),
         home=_location(state, npc.home),
         center=_location(state, state.world.center),
@@ -69,15 +66,19 @@ def speak_context(
     state: WorldState,
     settings: SimSettings,
     npc: NpcState,
-    partner: NpcState,
+    partner: NpcState | None,
     transcript: list[Line],
     turns_left: int,
     topic: str | None,
     proposal: str | None = None,
 ) -> SpeakContext:
-    """Everything an NPC knows when it must say one line."""
+    """Everything an NPC knows when it must say one line. Without a partner, the line
+    is said aloud to everyone here."""
     last_line = transcript[-1].text if transcript else ""
-    query = f"{partner.name} {topic or ''} {last_line}"
+    hearers = [] if partner else audience(state, npc)
+    names = partner.name if partner else " ".join(o.name for o in hearers)
+    query = f"{names} {topic or ''} {last_line}"
+    near = (npc.id, partner.id) if partner else (npc.id,)
     # The transcript already shows this conversation's lines: do not repeat them.
     earlier = [
         m for m in npc.memories.entries if m.tick < state.tick or m.kind not in _SPOKEN
@@ -88,12 +89,9 @@ def speak_context(
         card=npc.card,
         role=npc.role,
         location=_location(state, npc.location),
-        partner=_person(npc, partner),
-        bystanders=[
-            Named(id=o.id, name=o.name)
-            for o in state.at(npc.location, (npc.id, partner.id))
-        ],
-        others=_known_people(state, npc, [npc.id, partner.id]),
+        partner=partner and _person(npc, partner),
+        bystanders=[] if hearers else [_named(o) for o in state.at(npc.location, near)],
+        others=_known_people(state, npc, list(near)),
         transcript=list(transcript),
         turns_left=turns_left,
         topic=topic,
@@ -105,6 +103,7 @@ def speak_context(
             if loc.id != npc.location
         ],
         proposal=proposal,
+        audience=[_named(o) for o in hearers],
     )
 
 
@@ -191,11 +190,20 @@ def _clock_view(state: WorldState) -> ClockView:
     )
 
 
+def _named(npc: NpcState) -> Named:
+    return Named(id=npc.id, name=npc.name)
+
+
 def _location(state: WorldState, location: str) -> Named:
     return Named(id=location, name=state.location_name(location))
 
 
-def _person(npc: NpcState, other: NpcState, doing: str | None = None) -> PersonView:
+def _person(
+    npc: NpcState,
+    other: NpcState,
+    doing: str | None = None,
+    last_seen: str | None = None,
+) -> PersonView:
     opinion = npc.opinions[other.id]
     return PersonView(
         id=other.id,
@@ -204,13 +212,15 @@ def _person(npc: NpcState, other: NpcState, doing: str | None = None) -> PersonV
         affinity=opinion.affinity,
         note=opinion.note,
         doing=doing,
+        last_seen=last_seen,
     )
 
 
-def _doing(state: WorldState, npc: NpcState) -> str | None:
+def doing(state: WorldState, npc: NpcState) -> str | None:
     """What someone present is seen doing. An imposed rest looks like idleness."""
-    if npc.id in state.talking:
-        return f"talking with {state.npcs[state.talking[npc.id]].name}"
+    talking = state.talking_label(npc.id)
+    if talking is not None:
+        return talking
     activity = npc.activity
     if activity is None or (activity.type == "task" and not activity.is_chosen):
         return None
@@ -225,6 +235,22 @@ def _doing(state: WorldState, npc: NpcState) -> str | None:
 def _known_people(
     state: WorldState, npc: NpcState, exclude: list[str]
 ) -> list[PersonView]:
-    """Opinions are always in the prompt, except those that say nothing."""
-    people = [_person(npc, o) for o in state.npcs.values() if o.id not in exclude]
-    return [person for person in people if person.affinity != 0]
+    """People who are not here: those the NPC has an opinion about, or knows where
+    they were last seen."""
+    people = [
+        _person(npc, o, last_seen=_last_seen(state, npc, o.id))
+        for o in state.npcs.values()
+        if o.id not in exclude
+    ]
+    return [p for p in people if p.affinity != 0 or p.last_seen is not None]
+
+
+def _last_seen(state: WorldState, npc: NpcState, other: str) -> str | None:
+    """ "at the bakery, 2h ago", or "leaving for the farm, just now"."""
+    if other not in npc.last_seen:
+        return None
+    place, tick, leaving = npc.last_seen[other]
+    elapsed = state.tick - tick
+    when = f"{elapsed}h ago" if elapsed > 0 else "just now"
+    where = state.location_name(place)
+    return f"{'leaving for' if leaving else 'at'} {where}, {when}"

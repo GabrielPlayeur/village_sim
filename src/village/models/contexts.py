@@ -36,6 +36,7 @@ class PersonView(Named):
     affinity: int
     note: str
     doing: str | None = None  # what they are busy with, for people present
+    last_seen: str | None = None  # where they were last seen, for people absent
 
 
 class Line(BaseModel):
@@ -60,7 +61,6 @@ class DecideContext(BaseModel):
     role: Role
     location: Named
     location_description: str
-    neighbors: list[Named]
     workplace: Named | None
     home: Named
     center: Named
@@ -85,7 +85,7 @@ class SpeakContext(BaseModel):
     card: Character
     role: Role
     location: Named
-    partner: PersonView
+    partner: PersonView | None  # None: one line said aloud to everyone here
     bystanders: list[Named]  # who can hear, unless the line is whispered
     others: list[PersonView]  # only those the NPC has an opinion about
     transcript: list[Line]
@@ -95,6 +95,7 @@ class SpeakContext(BaseModel):
     intentions: list[Intention]
     places: list[Named] = []  # where one may propose to go together
     proposal: str | None = None  # what the other one just proposed, to answer
+    audience: list[Named] = []  # who hears a line said to everyone
 
 
 class ReflectContext(BaseModel):

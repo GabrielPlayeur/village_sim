@@ -41,7 +41,15 @@ def set_off(
     seen += [(place, f"{who} passed by on the way to {goal}.") for place in path[1:-1]]
     seen += [(destination, f"{who} arrived from {origin}.")]
     for place, text in seen:
-        witness(sim, place, text, ids[0], ids, seed_ids=seeds)
+        saw = witness(sim, place, text, ids[0], ids, seed_ids=seeds)
+        if place != destination:
+            for npc_id in saw:
+                for walker in ids:
+                    sim.state.npcs[npc_id].last_seen[walker] = (
+                        destination,
+                        sim.tick,
+                        True,
+                    )
     for walker in walkers:
         start_activity(
             sim,

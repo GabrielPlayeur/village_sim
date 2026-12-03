@@ -11,7 +11,7 @@ import random
 from dataclasses import dataclass, field
 from typing import Any
 
-from village.agents.contexts import decide_context
+from village.agents.contexts import decide_context, doing
 from village.agents.controller import Decision
 from village.agents.provenance import carried_seeds, of_decision
 from village.models.activity import Trigger
@@ -22,11 +22,17 @@ from village.sim.activities import (
     pause_task,
     start_activity,
 )
-from village.sim.conversation import Meeting
+from village.sim.conversation import Meeting, shorten
 from village.sim.perception import remember
 from village.sim.simulation import Simulation
 from village.sim.walking import set_off
-from village.world.actions import check, check_companion, resting
+from village.world.actions import (
+    EVERYONE,
+    MAX_TOPIC_WORDS,
+    check,
+    check_companion,
+    resting,
+)
 from village.world.state import NpcState
 
 
@@ -343,12 +349,12 @@ def _missed(sim: Simulation, action: Action, reason: str | None) -> Trigger:
             else action.task
         )
         if reason == "companion_declined":
-            doing = [
+            busy = [
                 f"{sim.state.npcs[o].name} is {d}"
                 for o in action.companions
-                if (d := _now_doing(sim, o))
+                if (d := doing(sim.state, sim.state.npcs[o]))
             ]
-            now = f" ({'; '.join(doing)})" if doing else ""
+            now = f" ({'; '.join(busy)})" if busy else ""
             detail = (
                 f"You asked {names} to {wanted} with you, but no one wanted to{now}."
             )
@@ -360,12 +366,8 @@ def _missed(sim: Simulation, action: Action, reason: str | None) -> Trigger:
         return Trigger(type="missed", detail="What you wanted is no longer possible.")
     target = sim.state.npcs[action.target]
     if reason == "target_busy":
-        partner = sim.state.talking.get(target.id)
-        busy = (
-            f"is now talking with {sim.state.npcs[partner].name}"
-            if partner
-            else "is busy"
-        )
+        busy = sim.state.talking_label(target.id)
+        busy = f"is now {busy}" if busy else "is busy"
         detail = f"You wanted to talk to {target.name}, but {target.name} {busy}."
     else:
         detail = f"You wanted to talk to {target.name}, but {target.name} has left."
@@ -397,6 +399,8 @@ def _remember_conflict(
             text = f"I asked {names} to come along, but no one wanted to."
         else:
             text = f"I wanted {names} to come along, but they were busy."
+    elif action.target == EVERYONE:
+        text = "I wanted to speak to everyone, but too few people were left."
     else:
         target = sim.state.npcs[action.target].name
         why = "already gone" if gone else "busy with someone else"
@@ -463,21 +467,15 @@ def _apply(
         walkers = [npc, *_take_along(sim, tick, action.companions)]
         set_off(sim, walkers, action.location, seeds, action.intention_id)
         return
+    topic = shorten(action.topic or "", MAX_TOPIC_WORDS)
     tick.meetings.append(
-        Meeting(npc.id, action.target, action.topic, provenance, action.intention_id)
+        Meeting(npc.id, action.target, topic, provenance, action.intention_id)
     )
-    sim.state.talking |= {npc.id: action.target, action.target: npc.id}
+    if action.target == EVERYONE:  # one line said aloud, nobody answers now
+        sim.state.talking[npc.id] = EVERYONE
+    else:
+        sim.state.talking |= {npc.id: action.target, action.target: npc.id}
     start_activity(sim, npc, action.type, intention_id=action.intention_id)
-
-
-def _now_doing(sim: Simulation, npc_id: str) -> str | None:
-    """What someone is visibly doing, in a few words."""
-    npc = sim.state.npcs[npc_id]
-    if npc.id in sim.state.talking:
-        return f"talking with {sim.state.npcs[sim.state.talking[npc.id]].name}"
-    if npc.activity is not None and npc.activity.type != "talk_to":
-        return npc.activity.label
-    return None
 
 
 def _take_along(sim: Simulation, tick: _Tick, others: list[str]) -> list[NpcState]:
