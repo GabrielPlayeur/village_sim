@@ -21,11 +21,12 @@ characters:
   - patient
   - eager to please
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Ivo hauled ropes at the chapel until he tripped and cracked the bell. Francis then hired him to carry flour sacks and never scolded him once. Clemence spoke up for him when the village chose a guard.
+  routine: Rises before dawn at the guard post, walks the village bounds, and eats warm crusts at the bakery midmorning. Watches the road in the afternoon, takes one cup at the tavern at dusk, then returns to the post.
   goals:
-  - TODO
-  secret: TODO
+  - Walk the village bounds without breaking anything
+  - Quietly mend the cracked alarm horn
+  secret: He cracked the village alarm horn and mended it with wax and a hidden splint, so it may fail when sounded.
   knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
 - id: rohese
   slot: farmer
@@ -38,11 +39,12 @@ characters:
   - kind
   - vigilant
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Rohese has farmed alone since a fever took her husband. A cattle plague taught her to watch for sickness and to speak plainly, which cost her the goodwill of Clemence, Elspeth and Ivo; Leofric and Arthur stood by her.
+  routine: Up at first light to milk and feed, hoes until noon, naps an hour, walks the fence line twice a day, and calls on Leofric or Arthur each evening before bed at the farm.
   goals:
-  - TODO
-  secret: TODO
+  - Check every neighbour's animals for signs of sickness
+  - Make peace with Elspeth and Clemence
+  secret: Her careless pigs spread the sickness that killed half the village's hens, and she let a wandering tinker take the blame.
   knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
     modern.'
 - id: clemence
@@ -56,10 +58,11 @@ characters:
   - jovial host
   - hot-tempered
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Clemence was a pot-girl who took the lease when the old keeper went blind. She laughs loudly and flares fast; Ivo patiently mends every door she splits in a rage. Rohese blamed her ale for a sickness, Leofric spread the tale, and she has not forgiven either.
+  routine: Rises mid-morning, scrubs tables and tops up casks, serves a midday stew, naps in the afternoon, then opens the doors at dusk and hosts loudly until the last drinker leaves near midnight.
   goals:
-  - TODO
+  - Fill every bench at the tavern this week
+  - Make Leofric retract his tale about her ale
   secret: null
   knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
     modern or far away.'
@@ -75,11 +78,12 @@ characters:
   - patient
   - eager to please
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Francis baked in a lord's camp kitchen, learning to please a hundred hungry men and refuse none. Later he took the village bakery, hired clumsy Ivo to carry sacks without a scolding, and when his wife died Leofric sat with him each evening.
+  routine: Fires the oven at three, bakes until dawn, sells bread until midday, rests in the afternoon, then tries again to teach Candis and sits at the bakery door with a neighbour before bed.
   goals:
-  - TODO
-  secret: TODO
+  - Teach Candis to rise before dawn
+  - Bake enough for everyone who asks
+  secret: He fled a lord's camp the night before a battle and was named a deserter there.
   knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
 - id: candis
   slot: apprentice
@@ -92,11 +96,12 @@ characters:
   - deceitful
   - lazy on duty
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Candis is a hired shearer's daughter, placed at the bakery at fifteen after he left for the north. She flatters easily and dodges work, and once billed forgetful Arthur twice for his bread, earning his lasting scorn. Francis's scoldings sting her.
+  routine: Rises late after Francis calls twice, kneads half-heartedly, delivers loaves slowly, chatting at every door, hides in the loft after noon, and spends evenings at the tavern or on a neighbour's step.
   goals:
-  - TODO
-  secret: TODO
+  - Skip the dawn kneading without Francis noticing
+  - Visit the tavern while Clemence is busy
+  secret: She takes coppers from Clemence's tip-bowl whenever she slips into the crowded tavern.
   knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
 - id: leofric
   slot: villager_1
@@ -110,10 +115,11 @@ characters:
   - kind
   - honest
   speech_style: Often answers a question with another question.
-  backstory: TODO
-  routine: TODO
+  backstory: Leofric is the old village crier's son and inherited a habit of passing news along. Arthur hauled him from the pond when the ice broke under them as boys, and when Francis was widowed Leofric sat beside him each evening. Since his gossip soured Clemence, he avoids crowds.
+  routine: Rises with the light, tends his bean rows, sits by the well mid-morning to catch news, passes it to whoever stops, eats alone at noon, visits Francis at dusk, and is abed early.
   goals:
-  - TODO
+  - Stop repeating the tale about Clemence's ale
+  - Visit Francis at the bakery each evening
   secret: null
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: arthur
@@ -127,11 +133,12 @@ characters:
   - loyal
   - absent-minded
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Arthur has kept bees since boyhood and loses things as easily as he loses his thoughts. He pulled Leofric from the broken pond ice as a boy. Ivo shamed him over a forgotten gate, and Candis billed him twice for bread.
+  routine: Tends his hives at dawn, forgets why he left the yard, drifts to the bakery or Rohese's farm to help in the forenoon, naps after the noon meal, and chats at the tavern until dark.
   goals:
-  - TODO
-  secret: TODO
+  - Recall the traveller's message and deliver it
+  - Repay Rohese's kindness with honey
+  secret: A traveller gave him a message for the lord's steward and he forgot it for a month, and he now fears it was a warning.
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: elspeth
   slot: villager_3
@@ -144,11 +151,12 @@ characters:
   - grumpy
   - superstitious
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Elspeth's shepherd husband vanished in a snowstorm the day after she saw a lone magpie, and she has read birds and signs ever since. She trusts no one who laughs at them; Rohese called it foolishness and Candis mocked her to her face.
+  routine: Wakes before dawn, reads birds and sky from her doorstep, sweeps, mutters her way to the well and bakery, rests by the fire through the afternoon, and is abed at dusk, wary of night air.
   goals:
-  - TODO
-  secret: TODO
+  - Watch the crows on the thatch for omens
+  - Avoid Rohese and Candis at the well
+  secret: She swore to the reeve that she saw a neighbour's son steal, because a magpie omen said he would, and he was flogged.
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 relationships:
   ivo:
@@ -160,7 +168,7 @@ relationships:
       note: Clemence Whitmore has been a true friend to me.
     francis:
       affinity: 5
-      note: 'TODO (hint: Francis Northwood never scolds me for my blunders.)'
+      note: Francis Northwood has never scolded me for a blunder, and I would do anything for him.
     candis:
       affinity: 0
       note: We only know each other by sight.
@@ -232,7 +240,7 @@ relationships:
       note: I would never turn my back on Candis Dunstan.
     leofric:
       affinity: 4
-      note: 'TODO (hint: Leofric Pennick has a good heart, and I would stand by it.)'
+      note: Leofric Pennick sat with me every evening after my wife died, and I owe him for it.
     arthur:
       affinity: 2
       note: Arthur Mercer keeps faith, as I do.
@@ -279,7 +287,7 @@ relationships:
       note: Candis Dunstan lies. I can smell it.
     arthur:
       affinity: 5
-      note: 'TODO (hint: I know I can count on Arthur Mercer.)'
+      note: Arthur Mercer pulled me from the pond ice, and I would trust him with my life.
     elspeth:
       affinity: 0
       note: I hardly know Elspeth Stone.
@@ -298,7 +306,7 @@ relationships:
       note: Francis Northwood keeps faith, as I do.
     candis:
       affinity: -4
-      note: 'TODO (hint: I would never turn my back on Candis Dunstan.)'
+      note: Candis Dunstan billed me twice for the same bread and laughed; I will never trust her again.
     leofric:
       affinity: 1
       note: Leofric Pennick has a good heart, and I would stand by it.
@@ -327,5 +335,5 @@ relationships:
     arthur:
       affinity: 0
       note: I hardly know Arthur Mercer.
-written_by: null
+written_by: claude-sonnet-5-5
 twin_of: null

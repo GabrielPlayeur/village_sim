@@ -23,11 +23,15 @@ characters:
   - deceitful
   - tight-fisted
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Esteban kept the toll gate at the river ford until a dispute over missing coins ended that work.
+    He took the guard post out of need, and he never lets an insult go unanswered.
+  routine: Esteban walks the village bounds at dawn from the guard post, rests through the afternoon, haggles
+    over the cheapest bread, drinks with Ranulf at the tavern in the evening, and sleeps at the post.
   goals:
-  - TODO
-  secret: TODO
+  - Get a share of the chest.
+  - Keep anyone from questioning the old boundary stone.
+  secret: Years ago he moved the boundary stone by the old oak, so the ground there now counts as common
+    land.
   knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
 - id: ermengarde
   slot: farmer
@@ -40,10 +44,14 @@ characters:
   - honorable
   - perfectionist
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Ermengarde came to the village as a hired field hand and bought a worn-out plot with her savings.
+    She cleared it stone by stone, sold Ranulf barley on credit one lean winter, and lent Theobald her
+    ox when his died.
+  routine: Rises before dawn to feed the animals, ploughs and hoes until noon, eats alone at the farm, repairs
+    tools in the afternoon, walks her hedges at dusk, and sleeps early.
   goals:
-  - TODO
+  - Settle fairly who owns the chest.
+  - Finish the ditch beside the old oak.
   secret: null
   knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
     modern.'
@@ -58,10 +66,14 @@ characters:
   - ambitious
   - playful
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Ranulf juggled at fairs across three shires before buying the tavern with a lucky run at dice.
+    He dreams of turning it into an inn with beds and a stable, and Ermengarde's barley on credit saved
+    him one lean winter.
+  routine: Opens the tavern mid-morning, cooks and jokes with customers all afternoon, plays dice by the
+    fire in the evening, and counts the takings before sleeping in the back room.
   goals:
-  - TODO
+  - Win a share of the chest for his inn.
+  - Host the village meeting about the chest in his tavern.
   secret: null
   knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
     modern or far away.'
@@ -77,11 +89,16 @@ characters:
   - jealous
   - hardworking
   speech_style: Often complains about the weather, the prices or an aching back.
-  backstory: TODO
-  routine: TODO
+  backstory: Morgan learned the trade from his mother and has baked every dawn since, tongue-tied before
+    crowds yet fond of company. Theobald's tale of short loaves cost him customers, and Blanche once burned
+    a whole batch.
+  routine: Rises in the small hours to fire the oven, bakes until sunrise, sells loaves at the bakery all
+    morning, naps at noon, then kneads dough and chats with friends at the bakery door before sleeping
+    at dusk.
   goals:
-  - TODO
-  secret: TODO
+  - Get a share of the chest to clear his debt.
+  - Make the village trust his loaves again.
+  secret: He pledged the bakery's oven to a moneylender in the market town and cannot repay the loan.
   knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
 - id: ivo
   slot: apprentice
@@ -95,11 +112,16 @@ characters:
   - absent-minded
   - daydreamer
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Ivo, a widow's son, was sent to the bakery at twelve and fills his head with tales of buried
+    outlaw gold. At nine he nearly drowned in the village pond until Simon pulled him out.
+  routine: Up before dawn to carry flour and stoke the oven, delivers loaves round the village mid-morning,
+    lingers to trade news, drifts into daydreams by the pond in the afternoon, and sleeps at the bakery
+    at dark.
   goals:
-  - TODO
-  secret: TODO
+  - Hear and spread every detail of the chest.
+  - Buy new brass weights for the bakery quietly.
+  secret: He lost the bakery's brass weights in the village pond and has weighed the loaves with stones
+    ever since.
   knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
 - id: theobald
   slot: villager_1
@@ -112,10 +134,14 @@ characters:
   - proud
   - gossipy
   speech_style: Gruff and few-worded, warms up slowly.
-  backstory: TODO
-  routine: TODO
+  backstory: Theobald rose from ploughboy to leasing two strips of land and wears the rise like a banner.
+    He once repeated a tale of the baker's short loaves and never took it back, and Ermengarde lent him
+    her ox when his died.
+  routine: Works his two strips of land from dawn to noon, gathers news at the well and the tavern in the
+    afternoon, goes home for supper, and sleeps in his house.
   goals:
-  - TODO
+  - Buy a third strip with a share of the gold.
+  - Hear every rumor about the chest first.
   secret: null
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: simon
@@ -130,11 +156,15 @@ characters:
   - jealous
   - perfectionist
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Simon spent his youth as a cooper's journeyman and now mends barrels, gates and fences for
+    neighbors, never content until a joint is perfect. He once pulled young Ivo Ravenscroft from the
+    village pond, and Blanche later smashed the fence he built.
+  routine: Mends barrels and fences for neighbors from morning to mid-afternoon, chats with friends at the
+    tavern door, visits Morgan at the bakery now and then, and goes home at dusk.
   goals:
-  - TODO
-  secret: TODO
+  - Claim a share of the chest for honest labor.
+  - Keep Theobald from gloating over the chest.
+  secret: He cracked the axle of Theobald's new cart out of envy and let him blame bad wood.
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: blanche
   slot: villager_3
@@ -148,11 +178,15 @@ characters:
   - lazy on duty
   - tight-fisted
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Blanche worked one winter at the bakery until she dozed and let a batch burn, and Morgan sent
+    her off with sharp words. Ermengarde and Theobald brought her broth when she fell sick, and she has
+    hoarded every coin since.
+  routine: Rises late, spins a little thread by her door, naps after noon, chats at the well, and counts
+    her coins by the hearth before bed.
   goals:
-  - TODO
-  secret: TODO
+  - Get a share of the chest, quietly.
+  - Dodge every task this week.
+  secret: She sold the village's shared ox-yoke and claimed it was stolen.
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 relationships:
   esteban:
@@ -236,13 +270,13 @@ relationships:
       note: I dread what Ivo Ravenscroft might say about me.
     theobald:
       affinity: -5
-      note: 'TODO (hint: I dread what Theobald Montgomery might say about me.)'
+      note: Theobald Montgomery spread the tale of my short loaves, and half the village believed it.
     simon:
       affinity: 1
       note: Simon Barrow is gentle with me. I feel safe there.
     blanche:
       affinity: -5
-      note: 'TODO (hint: Blanche Shaw lets others do the work.)'
+      note: Blanche Shaw dozed while my oven burned a batch, and she never paid for the flour.
   ivo:
     esteban:
       affinity: 3
@@ -261,7 +295,7 @@ relationships:
       note: Theobald Montgomery and I trade news like coins.
     simon:
       affinity: 4
-      note: 'TODO (hint: I would trust Simon Barrow with anything.)'
+      note: Simon Barrow pulled me from the pond when I was nine, and I owe him a great deal.
     blanche:
       affinity: 0
       note: I hardly know Blanche Shaw.
@@ -308,7 +342,7 @@ relationships:
       note: Theobald Montgomery struts about as if better than me.
     blanche:
       affinity: -4
-      note: 'TODO (hint: Blanche Shaw ruins everything they touch.)'
+      note: Blanche Shaw smashed the fence I spent a spring building, and she ruins everything she touches.
   blanche:
     esteban:
       affinity: 0
@@ -331,5 +365,5 @@ relationships:
     simon:
       affinity: -1
       note: I do not care much for Simon Barrow.
-written_by: null
+written_by: claude-sonnet-5-5
 twin_of: null

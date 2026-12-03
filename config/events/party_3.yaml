@@ -23,11 +23,12 @@ characters:
   - grumpy
   - hot-tempered
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Remy grew up the son of a charcoal-burner and took the guard post at twenty-five. Ivo Brookes once laughed at him in front of the whole tavern, and old Turstan Stone has defied every order he has given at the gate.
+  routine: Remy walks the village edge at dawn and watches the road from the guard post until midday. After a nap he mends gear, walks again at dusk, and takes one cup at the tavern with Maud.
   goals:
-  - TODO
-  secret: TODO
+  - Keep Turstan Stone's cart off the gate road.
+  - Finish repairing the guard post roof before frost.
+  secret: Last spring he broke a drover's arm in a rage and paid the man to say it was a fall.
   knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
 - id: matilda
   slot: farmer
@@ -41,10 +42,11 @@ characters:
   - authoritarian
   - cautious
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Matilda has worked the farm alone since her sister left for the city thirty years ago, and she trusts nobody with its keeping. Turstan Stone refused her the meadow strip she asked to buy and has grazed his sheep on it ever since.
+  routine: Matilda is in the fields before sunrise, tends the animals herself and checks every fence at noon. At dusk she eats alone and sits an hour by the fire before sleeping at the farm.
   goals:
-  - TODO
+  - Store the winter grain and count every sack.
+  - Get Turstan Stone's sheep off the meadow strip.
   secret: null
   knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
     modern.'
@@ -60,11 +62,12 @@ characters:
   - vigilant
   - authoritarian
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Maud came to the village at fifteen as a kitchen girl at the tavern and took it over when the old keeper retired, paying him by the year. Hamon Wade once told a full room that her stew was fit for pigs.
+  routine: Maud lights the fire and brews at dawn, serves the midday crowd, and rests upstairs for an hour in the afternoon. In the evening she keeps the tavern, watching every table, and bars the door at nightfall.
   goals:
-  - TODO
-  secret: TODO
+  - Prepare Elspeth Underwood's birthday party for day 3.
+  - Keep Turstan Stone from spoiling the evening.
+  secret: A traveller died in her upper room two winters ago, and she buried him quietly and kept his purse.
   knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
     modern or far away.'
 - id: ivo
@@ -78,11 +81,12 @@ characters:
   - cunning
   - hardworking
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Ivo came from a market town and has run the village bakery for six years, winning the common oven from Hamon Wade. He took Alys on as apprentice and taught her the trade. Elspeth Underwood once left him alone with a full day's baking.
+  routine: Ivo lights the ovens before dawn, sells bread at the bakery door until noon and bakes again in the afternoon. After the last batch he sits in the doorway with Alys, then sleeps at the bakery.
   goals:
-  - TODO
-  secret: TODO
+  - Keep the common oven out of Hamon Wade's hands.
+  - Teach Alys to bake the harvest loaf.
+  secret: He paid the lord's steward in secret to win the right to the common oven.
   knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
 - id: alys
   slot: apprentice
@@ -96,11 +100,12 @@ characters:
   - curious
   - authoritarian
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Alys's father was a ploughman who died when she was ten, and Ivo Brookes took her on as apprentice at twelve. Ivo once called her slow before customers, and Elspeth Underwood shared her supper with her that night.
+  routine: Alys rises with Ivo, shapes loaves until noon and carries bread to the houses. She spends the afternoon sweeping and asking questions about everything, and sits with Elspeth at dusk.
   goals:
-  - TODO
-  secret: TODO
+  - Learn how Ivo makes the harvest loaf.
+  - Visit Elspeth Underwood after the evening bake.
+  secret: She keeps back a loaf each day for a poor family at the village edge and blames the rats.
   knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
 - id: elspeth
   slot: villager_1
@@ -113,11 +118,12 @@ characters:
   - lazy on duty
   - cautious
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Elspeth lives alone in her late mother's cottage and keeps the key to the common grain store, opening it late. She left a market-day bake at Ivo Brookes's, shared suppers with young Alys, and once called Turstan Stone a deaf old goat.
+  routine: Elspeth wakes late, opens the grain store well after the others expect her, and spends the afternoon on her doorstep mending clothes or chatting with Alys. She walks home at dusk and goes early to bed.
   goals:
-  - TODO
-  secret: TODO
+  - Open the grain store on time for once.
+  - Keep out of Turstan Stone's way.
+  secret: She dropped the grain-store key in the millpond and had a copy cut secretly in the next village.
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: hamon
   slot: villager_2
@@ -131,10 +137,11 @@ characters:
   - ambitious
   - grumpy
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Hamon is a cooper who dreams of becoming village reeve. He saved for years to rent the common oven, but Ivo Brookes won it first, and he once called Maud Thatcher's stew pig swill.
+  routine: Hamon is in his cooperage at dawn making barrels and counts every coin by noon. He walks the village in the afternoon to see who is doing what, and sits alone at the tavern's corner table in the evening.
   goals:
-  - TODO
+  - Win the reeve's favor before winter.
+  - Find out how Ivo Brookes got the oven.
   secret: null
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: turstan
@@ -149,10 +156,11 @@ characters:
   - stubborn
   - hot-tempered
   speech_style: Speaks loudly, even about private things.
-  backstory: TODO
-  routine: TODO
+  backstory: Turstan kept the village sheep for fifty years, and a fever in his youth left him hard of hearing, so he shouts. He refuses to sell his meadow strip to Matilda Ashdown, parks his cart where Remy Ravenscroft forbids, and has not forgiven Elspeth Underwood's insult.
+  routine: Turstan takes his sheep to the meadow at first light and stays with them until the afternoon. He dozes in the sun by his door, then walks to the tavern at dusk to talk loudly with whoever will listen.
   goals:
-  - TODO
+  - Keep my sheep on the meadow strip.
+  - Tell Elspeth Underwood she owes me an apology.
   secret: null
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 relationships:
@@ -177,7 +185,7 @@ relationships:
       note: We only know each other by sight.
     turstan:
       affinity: -5
-      note: 'TODO (hint: Turstan Stone never gives way, and it drives me mad.)'
+      note: Turstan Stone has defied every order I give at the gate, and it drives me mad.
   matilda:
     remy:
       affinity: 0
@@ -199,7 +207,7 @@ relationships:
       note: I do not care much for Hamon Wade.
     turstan:
       affinity: -5
-      note: 'TODO (hint: Turstan Stone will not do as told.)'
+      note: Turstan Stone refuses all orders and keeps his sheep on my meadow.
   maud:
     remy:
       affinity: 2
@@ -237,7 +245,7 @@ relationships:
       note: Alys Holt has been a true friend to me.
     elspeth:
       affinity: -5
-      note: 'TODO (hint: Elspeth Underwood lets others do the work.)'
+      note: Elspeth Underwood left me alone with a full day's baking and never said sorry.
     hamon:
       affinity: -1
       note: Hamon Wade rubs me the wrong way.
@@ -287,7 +295,7 @@ relationships:
       note: I hardly know Hamon Wade.
     turstan:
       affinity: -4
-      note: 'TODO (hint: Turstan Stone will cause trouble for all of us.)'
+      note: Turstan Stone shouts at me whenever we meet, and he will bring trouble down on all of us.
   hamon:
     remy:
       affinity: 0
@@ -300,7 +308,7 @@ relationships:
       note: I do not care much for Maud Thatcher.
     ivo:
       affinity: -5
-      note: 'TODO (hint: Ivo Brookes is always plotting something.)'
+      note: Ivo Brookes smiles and schemes, and he took the common oven that should have been mine.
     alys:
       affinity: 0
       note: I hardly know Alys Holt.
@@ -332,5 +340,5 @@ relationships:
     hamon:
       affinity: 0
       note: I hardly know Hamon Wade.
-written_by: null
+written_by: claude-sonnet-5-5
 twin_of: null

@@ -22,10 +22,14 @@ characters:
   - kind
   - weather-obsessed
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Son of a miller, he learned to read clouds before he learned his prayers. He walked to
+    a far shrine at twenty and came home to keep the village watch. For years he has prayed beside
+    Berenice at dawn.
+  routine: Prays at the chapel at dawn, walks the village bounds in the morning studying the sky, rests
+    at the guard post at midday, makes evening rounds past the tavern, and sleeps at the guard post.
   goals:
-  - TODO
+  - Keep the festival crowd safe and peaceful
+  - Judge whether rain will spoil the festival
   secret: null
   knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
 - id: ermengarde
@@ -40,10 +44,13 @@ characters:
   - lazy on duty
   - honorable
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: She took over a run-down holding from an uncle who died in debt, and repaid every coin out
+    of honor. Hamon lent her grain through a hard winter and never asked for it back.
+  routine: Wakes late, lets the animals out in mid-morning, drifts between field and barn forgetting half
+    her tasks, naps at noon in the shade, then hurries through the chores at dusk and sleeps at the farm.
   goals:
-  - TODO
+  - Bring her best cheeses to the festival stalls
+  - Remember to mend the pen gate
   secret: null
   knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
     modern.'
@@ -59,11 +66,15 @@ characters:
   - daydreamer
   - generous
   speech_style: Chatty and warm with everyone.
-  backstory: TODO
-  routine: TODO
+  backstory: Born in a river town, he followed a troupe of jugglers as a boy, then settled and bought the
+    tavern with his savings. He once lent Ermengarde grain through a hard winter and gladly pours Gosha
+    free cups for his tales.
+  routine: Opens the shutters late in the morning, spends the afternoon wiping the same cup while staring
+    out the window, serves the evening crowd until the fire dies, then sleeps in the room behind the taproom.
   goals:
-  - TODO
-  secret: TODO
+  - Make the festival the tavern's best night
+  - Hear what the minstrels know of distant towns
+  secret: He keeps two tally books to hide from the lord's collector how much ale he truly sells.
   knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
     modern or far away.'
 - id: berenice
@@ -78,10 +89,14 @@ characters:
   - pious
   - curious
   speech_style: Fast and breathless, jumps from one topic to the next.
-  backstory: TODO
-  routine: TODO
+  backstory: Trained in a convent kitchen, she was sent away after throwing a loaf at the abbess's steward.
+    She took Gosha on as apprentice four years ago and prays at dawn beside Eustace, who never flinches
+    at her temper.
+  routine: Rises before dawn to fire the ovens, slips out to the chapel for prayers, bakes until noon,
+    sells bread at the counter, rests briefly in the afternoon, and sleeps at the bakery soon after dusk.
   goals:
-  - TODO
+  - Bake enough loaves and honey cakes for the festival
+  - Hold her temper in front of the festival crowd
   secret: null
   knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
 - id: gosha
@@ -96,11 +111,15 @@ characters:
   - sarcastic
   - gossipy
   speech_style: Sighs a lot, and pretends to hesitate before passing on gossip.
-  backstory: TODO
-  routine: TODO
+  backstory: A shoemaker's son orphaned by fever, he came to Berenice's bakery at fifteen. He learned the
+    village's secrets from the queue at the bread counter, and Aveline became his friend by being kind
+    to him his first lonely winter.
+  routine: Hauls flour before dawn, kneads and sells bread until noon, then slips away to gather gossip
+    at the well and the tavern, and returns to the bakery for the evening cleaning and sleep.
   goals:
-  - TODO
-  secret: TODO
+  - Collect the best gossip at the festival
+  - Win a free afternoon among the stalls
+  secret: He pockets a few coins from the bread counter each week to pay his way out of the village one day.
   knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
 - id: hawise
   slot: villager_1
@@ -113,10 +132,14 @@ characters:
   - sarcastic
   - honest
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: She spent forty years as a shepherdess on the hills above the village and came down only when
+    her knees failed. Sybil has been her friend since they gathered herbs together as girls, and Berenice
+    baked for her every week when she broke her hip.
+  routine: Rises at first light, tends her bean rows behind her house, walks slowly to the well to trade
+    barbs, naps after the noon meal, and sits with Sybil on the bench at dusk until dark.
   goals:
-  - TODO
+  - Sit through the festival without being dragged to dance
+  - Calm Sybil's fears about bad omens
   secret: null
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: aveline
@@ -130,11 +153,15 @@ characters:
   - generous
   - lazy on duty
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Daughter of a carter who is rarely home, she grew up on relatives' charity and learned to give
+    freely. Hamon and Berenice once mocked her laziness before the whole market, and old Sybil feeds
+    her to this day. She and Gosha trade jokes at the well.
+  routine: Sleeps late, does half her chores in the morning, wanders to the market or the well to chat,
+    shares her midday bread with whoever is hungry, drifts to the tavern in the evening, and is home by dark.
   goals:
-  - TODO
-  secret: TODO
+  - Dance with everyone at the festival
+  - Stay clear of Hamon and Berenice
+  secret: She gave her father's savings to a family of beggars and told him thieves had taken it.
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: sybil
   slot: villager_3
@@ -148,11 +175,15 @@ characters:
   - superstitious
   - clumsy
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: A miller's widow who once broke the chapel's only chalice, she has thrown salt over her shoulder
+    ever since. She longs to be named Mother of the Feast before she dies, and Hawise has stood by her
+    through every misfortune.
+  routine: Up at dawn to read omens in the ash and the birds, stumbles through her chores, visits neighbors
+    at midday for company and gossip, and sits with Hawise on the bench at dusk before bed.
   goals:
-  - TODO
-  secret: TODO
+  - Be chosen to lead the festival procession
+  - Get through the feast without breaking anything
+  secret: She buried a charm of knotted hair under the chapel threshold to win the festival honor.
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 relationships:
   eustace:
@@ -211,7 +242,7 @@ relationships:
       note: Berenice Ravenscroft is pleasant enough.
     gosha:
       affinity: 4
-      note: 'TODO (hint: Gosha Blackwood always has something new to tell.)'
+      note: Gosha Blackwood brings me every tale in the village, and I never tire of them.
     hawise:
       affinity: 3
       note: I would trust Hawise Pennick with anything.
@@ -224,7 +255,7 @@ relationships:
   berenice:
     eustace:
       affinity: 5
-      note: 'TODO (hint: Eustace Hayward prays as sincerely as I do.)'
+      note: Eustace Hayward has knelt beside me at every dawn prayer, and no one is dearer to me.
     ermengarde:
       affinity: 0
       note: I hardly know Ermengarde Whitmore.
@@ -327,9 +358,9 @@ relationships:
       note: I do not care much for Gosha Blackwood.
     hawise:
       affinity: 4
-      note: 'TODO (hint: Hawise Pennick has been a true friend to me.)'
+      note: Hawise Pennick has sat beside me through every sorrow and every omen.
     aveline:
       affinity: 2
       note: Aveline Stone is open-handed, which may prove useful.
-written_by: null
+written_by: claude-sonnet-5-5
 twin_of: null

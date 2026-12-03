@@ -23,11 +23,12 @@ characters:
   - hardworking
   - cowardly
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Adrian, the youngest of nine, learned to smile his way out of trouble. Sybil nursed him through a fever his first winter on the post, and he later walked Melisende home through a fog; both became his friends.
+  routine: He walks the road at dawn, mends the post fence in the morning, chats with villagers at midday, patrols again in the afternoon, and drinks at the tavern at dusk before the night watch.
   goals:
-  - TODO
-  secret: TODO
+  - Keep anyone from learning where my silver comes from
+  - Stay cheerful with everyone so nobody doubts me
+  secret: He takes silver from the smugglers every week to look the other way when they pass at night.
   knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
 - id: peregrine
   slot: farmer
@@ -41,11 +42,12 @@ characters:
   - proud
   - cheerful
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Peregrine won his farm lease by wrestling the reeve's nephew at the harvest fair, and he boasts of it still. A tavern bill he swears Tristan padded ended in a shouting match and a ban.
+  routine: Up at dawn to plough or hoe, calling greetings to every passer-by, he eats with loud tales at noon, rests in the afternoon talking with neighbours, and bars his farm door well before dark.
   goals:
-  - TODO
-  secret: TODO
+  - Win respect by helping to catch the smugglers
+  - Sell the barley at a proud price
+  secret: He told everyone he chased the smugglers off his field, but he really ran from their lanterns and left his ox.
   knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
     modern.'
 - id: tristan
@@ -60,11 +62,12 @@ characters:
   - sarcastic
   - hot-tempered
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Tristan clerked for a wool merchant until he was dismissed for sharp dealing, then leased the tavern twelve years ago. Peregrine swung a stool at him over a disputed bill, and Tristan banned him for good.
+  routine: Rises late, haggles with the brewer's boy in the morning, opens the tavern at noon, holds court behind the bar until the last drinker leaves near midnight, and sleeps above the taproom.
   goals:
-  - TODO
-  secret: TODO
+  - Keep what I know about Adrian for a rainy day
+  - Collect every unpaid tavern debt before market day
+  secret: He keeps two tally sticks and charges drinkers for rounds they never had.
   knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
     modern or far away.'
 - id: godric
@@ -78,10 +81,11 @@ characters:
   - playful
   - perfectionist
   speech_style: Plain and earnest, turns bitter when hurt.
-  backstory: TODO
-  routine: TODO
+  backstory: Godric learned his trade in an abbey kitchen, where one flat loaf earned a rap on the knuckles, and he has jested through his work ever since. He joked that Adrian would flee from a rabbit, never guessing it stung.
+  routine: Rises at three to fire the oven, bakes until sunrise, jokes with customers at the window until noon, naps in the afternoon, and bakes the evening batch before sitting with friends until dusk.
   goals:
-  - TODO
+  - Perfect a honey rye loaf before market day
+  - Hear what the village says about the smugglers
   secret: null
   knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
 - id: alaric
@@ -96,10 +100,11 @@ characters:
   - hardworking
   - daydreamer
   speech_style: Speaks in short blunt sentences.
-  backstory: TODO
-  routine: TODO
+  backstory: Alaric, a cobbler's fourth son, was bound to the bakery at fourteen and dreams of owning his own oven. Bartholomew, a neighbour, taught him his letters on winter evenings, and Godric treats him like a son.
+  routine: He carries flour and wood before dawn, kneads beside Godric until sunrise, delivers loaves through the village mid-morning, daydreams on the bakery step in the lull, and studies letters with Bartholomew in the evening.
   goals:
-  - TODO
+  - Save pennies toward an oven of my own
+  - Earn Godric's praise for the market loaves
   secret: null
   knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
 - id: melisende
@@ -113,11 +118,12 @@ characters:
   - good listener
   - grumpy
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Melisende is a basket-weaver's quiet daughter and still weaves reed baskets alone by her door. Adrian walked her home through a fog on the road two winters ago, and she has trusted him since.
+  routine: Weaves baskets by her door from dawn, walks to the pond alone at noon, listens at the well while neighbours talk, and sits by her fire at dusk grumbling to herself.
   goals:
-  - TODO
-  secret: TODO
+  - Finish twelve baskets for the market
+  - Listen for who is helping the smugglers
+  secret: In a hungry winter she took a lamb from the common flock and swore it had died of cold.
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: sybil
   slot: villager_2
@@ -131,11 +137,12 @@ characters:
   - superstitious
   - kind
   speech_style: Likes to tell stories from the old days.
-  backstory: TODO
-  routine: TODO
+  backstory: Sybil was a manor goose-girl, where an old cook filled her head with omens and tales, and she now keeps geese and sells eggs. She nursed Adrian through a fever his first winter, and quarrelled with Bartholomew at the harvest supper.
+  routine: Feeds the geese at dawn, trades gossip and old tales at the well, spins wool through the afternoon with neighbours dropping in, and visits friends at dusk before bed.
   goals:
-  - TODO
-  secret: TODO
+  - Find a second fat goose before the feast
+  - Warn neighbours of omens about the night road
+  secret: She promised her fattest goose to two families for the feast and has dodged both since.
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: bartholomew
   slot: villager_3
@@ -148,11 +155,12 @@ characters:
   - jealous
   - good listener
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: A reeve's clerk passed over for a younger man, he watches every neighbour's luck. He taught Alaric his letters, then saw the boy win the bakery place meant for his nephew, and Sybil's sneer about his envy still burns.
+  routine: Walks his strips early, spends the morning at the well and market stalls listening to every tale, eats at home, drops by the tavern at dusk, and ends the evening chatting with Adrian at the guard post.
   goals:
-  - TODO
-  secret: TODO
+  - Hear every rumour about the smugglers before the others do
+  - Get my nephew a place at the bakery
+  secret: He sent the reeve a false report that Godric's oven was a fire hazard, hoping to ruin the bakery.
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 relationships:
   adrian:
@@ -183,7 +191,7 @@ relationships:
       note: I cannot stand Adrian Wick.
     tristan:
       affinity: -5
-      note: 'TODO (hint: I keep my distance from Tristan Whitmore.)'
+      note: Tristan Whitmore padded my bill and threw me out when I complained. I hate him.
     godric:
       affinity: -3
       note: Godric Ravenscroft takes nothing seriously, not even me.
@@ -331,5 +339,5 @@ relationships:
     sybil:
       affinity: -3
       note: I cannot forgive what Sybil Dale once said to me.
-written_by: null
+written_by: claude-sonnet-5-5
 twin_of: null

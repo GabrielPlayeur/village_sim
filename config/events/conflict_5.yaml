@@ -25,11 +25,12 @@ characters:
   - absent-minded
   - cheerful
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Eustace was a falconer's boy at the lord's castle, where he learned to strut and little else. He took the guard post at thirty, and Cuthbert, who fed him through his first hard winter, became his closest friend.
+  routine: At dawn he polishes his helmet at the guard post, then walks the village and the road with a grand air, forgetting half his rounds. Afternoons he visits Cuthbert's farm; evenings he whistles on his bench.
   goals:
-  - TODO
-  secret: TODO
+  - Find who smashed Lettice Hayward's door.
+  - Look like a capable guard to everyone.
+  secret: He cannot use the sword he wears and has hidden it since taking the post.
   knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
 - id: cuthbert
   slot: farmer
@@ -43,10 +44,11 @@ characters:
   - stubborn
   - generous
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Cuthbert drained the wet low field himself over ten winters and has trusted only his own judgment since. He fed Eustace through a hard winter, and he refused orders from Elspeth over a grain cart and from Leofric at haymaking.
+  routine: He is up before light at the farm, ploughs or hoes until noon, eats bread and cheese under the hedge, then mends tools. Evenings he sits at his hearth, often with Eustace for company, and sleeps at dark.
   goals:
-  - TODO
+  - Bring in the hay before the rain.
+  - Help Lettice mend her door.
   secret: null
   knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
     modern.'
@@ -62,10 +64,11 @@ characters:
   - sarcastic
   - loyal
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Agnes was a cook's girl at a pilgrim hostel, where she learned to feed a crowd and keep a sharp tongue. She took the village tavern ten years ago, and Remy, who ate at her table all through the first lean winter, has had her loyalty since.
+  routine: She lights the tavern fire at dawn, brews and scrubs until noon, feeds travellers and villagers all afternoon, and trades dry remarks with whoever sits near the fire. After closing she sits alone with a candle.
   goals:
-  - TODO
+  - Stand by Remy against the whispers.
+  - Listen for gossip about the smashed door.
   secret: null
   knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
     modern or far away.'
@@ -81,11 +84,12 @@ characters:
   - grumpy
   - absent-minded
   speech_style: Speaks very loudly.
-  backstory: TODO
-  routine: TODO
+  backstory: Remy grew up beside a mill race and learned to shout over the water, a habit he never lost. After years of night shifts at a market-town bakery he took the village oven, dreaming of baking for the castle. At a harvest supper he mocked Lettice's cooking aloud.
+  routine: He rises long before dawn to light the oven, bakes until midmorning, sells at the door grumbling at every customer, and naps in the afternoon heat. Evenings he sketches plans for a castle contract, and forgets to bank the fire.
   goals:
-  - TODO
-  secret: TODO
+  - Clear his name of the smashed door.
+  - Win the castle's bread contract.
+  secret: He has loved Lettice for years, and his mockery of her cooking was meant to hide it.
   knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
 - id: elspeth
   slot: apprentice
@@ -99,11 +103,12 @@ characters:
   - clumsy
   - honorable
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Elspeth, a tanner's daughter, came to the bakery at fourteen when Remy hired her despite her broken trays. At last harvest she ordered Cuthbert to load the bakery's cart first, he refused, and she tripped over a sack before the whole market.
+  routine: She is up an hour before Remy, kneading and ordering the trays about, then delivers loaves around the village at midmorning. Afternoons she scrubs the bakery, sometimes sits with Agnes, and sleeps at dusk.
   goals:
-  - TODO
-  secret: TODO
+  - Learn who left the peel at Lettice's door.
+  - Make Cuthbert Lockhart apologize.
+  secret: She cracked the bakery's oven door in a fall and sealed it with clay rather than confess.
   knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
 - id: lettice
   slot: villager_1
@@ -117,11 +122,12 @@ characters:
   - generous
   - clumsy
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Lettice served at the lord's table for thirty years, dropping more dishes than she carried, until the steward sent her home. Her cooking is her pride, so Remy's mockery of it at a harvest supper still stings.
+  routine: She wakes late, potters about her house, and puts off her chores until a neighbour stops to chat. Afternoons she wanders the village with a basket, and evenings she hosts whoever drops in.
   goals:
-  - TODO
-  secret: TODO
+  - Find out who smashed her door.
+  - Have the door mended before nightfall.
+  secret: Her eyesight has failed badly, and she has hidden it from everyone for two years.
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: hippolyte
   slot: villager_2
@@ -135,10 +141,11 @@ characters:
   - honorable
   - cheerful
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Hippolyte was the church sexton for forty years, ringing every hour and digging every grave, so he knows each family's sorrows. A harsh word from Cuthbert at a burial feast still stings him, and he once taught young Leofric to count.
+  routine: He rises with the birds, tends his bean rows, and walks the village greeting everyone. After a noon meal he naps, then spends the evening chatting at neighbours' doors before an early bed.
   goals:
-  - TODO
+  - Keep the village calm over the smashed door.
+  - Settle his old quarrel with Cuthbert.
   secret: null
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: leofric
@@ -153,10 +160,11 @@ characters:
   - daydreamer
   - clumsy
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: Leofric lost his father young, and Hippolyte taught him to count. Dreaming of becoming reeve, he took charge of last summer's haymaking, but Cuthbert ignored his orders, and Leofric's stacks collapsed in the rain while Cuthbert's stood.
+  routine: He sleeps late, drifts out to stare at clouds, and gives orders to any younger boy within reach. Afternoons he sits at the tavern with Agnes or at the bakery door with Remy, and wanders home at dusk.
   goals:
-  - TODO
+  - Find out who smashed the door.
+  - Prove he can lead better than Cuthbert.
   secret: null
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 relationships:
@@ -241,7 +249,7 @@ relationships:
       note: I cannot stand Elspeth Dale.
     lettice:
       affinity: 4
-      note: 'TODO (hint: Lettice Hayward is open-handed, which may prove useful.)'
+      note: Lettice is the warmest soul in the village, and I wish I had never mocked her cooking.
     hippolyte:
       affinity: -1
       note: Hippolyte Dunstan is far too cheerful for my taste.
@@ -254,7 +262,7 @@ relationships:
       note: Eustace Stone rubs me the wrong way.
     cuthbert:
       affinity: -5
-      note: 'TODO (hint: Cuthbert Lockhart will not do as told.)'
+      note: Cuthbert Lockhart made a fool of me before the whole market and I will never forget it.
     agnes:
       affinity: 2
       note: Agnes Ashdown is pleasant enough.
@@ -320,7 +328,7 @@ relationships:
       note: We only know each other by sight.
     cuthbert:
       affinity: -4
-      note: 'TODO (hint: Cuthbert Lockhart will not do as told.)'
+      note: Cuthbert Lockhart ruined my haymaking and mocked me when my stacks fell.
     agnes:
       affinity: 3
       note: I would trust Agnes Ashdown with anything.
@@ -336,5 +344,5 @@ relationships:
     hippolyte:
       affinity: 3
       note: Hippolyte Dunstan has been a true friend to me.
-written_by: null
+written_by: claude-sonnet-5-5
 twin_of: null

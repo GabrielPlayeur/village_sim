@@ -23,11 +23,12 @@ characters:
   - playful
   - tight-fisted
   speech_style: Plain and earnest, turns bitter when hurt.
-  backstory: TODO
-  routine: TODO
+  backstory: The youngest of six in a charcoal burner's hut, she learned to hoard every penny. Osbert, then reeve, hired her as guard at twenty, and Anselm's pranks were the first thing that made her laugh here.
+  routine: She sleeps at the guard post, walks the gate and the village at dawn, buys day-old bread, then watches the road until dusk. Evenings she laughs with Anselm in the square or counts her savings alone.
   goals:
-  - TODO
-  secret: TODO
+  - Move my hidden coins somewhere safe from the dragon
+  - Keep the gate watched day and night
+  secret: She keeps back part of the coins travelers pay at the gate and hides them under the guard post floor.
   knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
 - id: melisende
   slot: farmer
@@ -40,10 +41,11 @@ characters:
   - honorable
   - honest
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: She walked here from a hill farm at nineteen with a goat and a sack of barley, and rented the old farm at the village edge. Anselm helped her bring in her first harvest. Her father, a cheese seller, was once called a cheat by Osbert.
+  routine: She rises before dawn to milk and tend the fields, eats at noon in the farmyard, and works until dusk. Most evenings she walks to the square for an hour of company before sleeping at the farm.
   goals:
-  - TODO
+  - Rally the neighbors to stand together against the dragon
+  - Save the seed grain and animals
   secret: null
   knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
     modern.'
@@ -58,11 +60,12 @@ characters:
   - daydreamer
   - gossipy
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: A ferryman's son who dreamed of far cities, he bought the tavern at twenty-six with an uncle's legacy. He collects every story that passes through, and Anselm has been his friend since he mended the tavern roof for free.
+  routine: He opens late, forgets the stove while staring out the door, and swaps news with every customer until midnight. Afternoons he naps or wanders to the well to talk.
   goals:
-  - TODO
-  secret: TODO
+  - Sell food and ale to fleeing travelers
+  - Learn what the survivors truly saw
+  secret: He invented the tale of a knight's buried gold and sold a forged map of it to a traveler.
   knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
     modern or far away.'
 - id: enzo
@@ -76,11 +79,12 @@ characters:
   - authoritarian
   - honest
   speech_style: Chatty and warm with everyone.
-  backstory: TODO
-  routine: TODO
+  backstory: He learned baking in a monastery kitchen and opened these ovens at twenty-eight. He runs the bakery like a drill yard yet chats with every customer. Tristan has worked under him since the age of fourteen.
+  routine: He lights the ovens at three, bakes until noon while ordering Tristan about, then chats with customers through the afternoon. After supper he checks the flour sacks and goes to bed early at the bakery.
   goals:
-  - TODO
-  secret: TODO
+  - Ration flour fairly among all villagers
+  - Keep Tristan at the ovens
+  secret: He abandoned a wife and a son in another town twenty years ago without a word.
   knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
 - id: tristan
   slot: apprentice
@@ -93,11 +97,12 @@ characters:
   - hardworking
   - cautious
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: A fisherman's son from a river hamlet, he came to Enzo at fourteen. Enzo once shamed him in front of a full shop over a burned batch, and Tristan still smarts. Odo and Emmeline were kind to him from the start.
+  routine: He rises at two to knead dough, carries loaves at dawn, scrubs the bakery floor in the afternoon, and spends an hour at the tavern with Odo before sleeping beside the ovens.
   goals:
-  - TODO
-  secret: TODO
+  - Decide whether to stay or slip away
+  - Pack bread and clothes in case of flight
+  secret: He has agreed to leave Enzo's service for a miller's bakery in the next town.
   knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
 - id: baldwin
   slot: villager_1
@@ -110,10 +115,11 @@ characters:
   - cheerful
   - good listener
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: He ground the village's grain for forty years until his hands stiffened. He gave Enzo flour on credit when the bakery opened, and has looked after Melisende like a granddaughter since she arrived with a goat.
+  routine: He wakes late, sits on his bench by the square greeting everyone, eats at noon with a neighbor, naps, and spends evenings by the tavern fire listening to other people's troubles.
   goals:
-  - TODO
+  - Calm frightened neighbors with kind words
+  - Hear the survivors out and share what he learns
   secret: null
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: osbert
@@ -127,10 +133,11 @@ characters:
   - authoritarian
   - grumpy
   speech_style: ''
-  backstory: TODO
-  routine: TODO
+  backstory: He checked market weights and kept the lord's tallies as reeve for thirty years. He hired Emmeline as guard, and once accused a cheese seller, Melisende's father, of false weights, a charge he has long forgotten.
+  routine: He walks the village at dawn inspecting fences and wells, grumbles in the square until noon, naps, and spends the evening at the tavern dictating how things should be run.
   goals:
-  - TODO
+  - Take command of the village defense
+  - Make every household obey one plan
   secret: null
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: anselm
@@ -145,11 +152,12 @@ characters:
   - playful
   - cunning
   speech_style: Gives orders even when asking a favor.
-  backstory: TODO
-  routine: TODO
+  backstory: A carpenter's son, he left the shop because nothing he built satisfied him, and now does flawless odd jobs for pay. He helped Melisende with her first harvest, and Emmeline's laugh is his favorite sound in the village.
+  routine: He mends roofs and fences with painful precision in the morning, jokes with Emmeline at the gate at noon, and spends evenings at the tavern playing pranks and dice.
   goals:
-  - TODO
-  secret: TODO
+  - Profit from travelers fleeing the dragon
+  - Keep Emmeline close and safe
+  secret: He plays dice with travelers using loaded dice he carved himself.
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 relationships:
   emmeline:
@@ -192,10 +200,10 @@ relationships:
       note: Baldwin Millward is pleasant enough.
     osbert:
       affinity: -4
-      note: 'TODO (hint: I cannot forgive what Osbert Dale once said to me.)'
+      note: I cannot forgive Osbert Dale for calling my father a cheat before the whole market.
     anselm:
       affinity: 4
-      note: 'TODO (hint: Anselm Redfern has been a true friend to me.)'
+      note: Anselm Redfern carried my first harvest with me and never asked for thanks.
   odo:
     emmeline:
       affinity: -2
@@ -309,7 +317,7 @@ relationships:
   anselm:
     emmeline:
       affinity: 4
-      note: 'TODO (hint: Nobody makes me laugh like Emmeline Blackwood.)'
+      note: Emmeline Blackwood laughs at my tricks like nobody else, and I live for it.
     melisende:
       affinity: 3
       note: I would trust Melisende Ashdown with anything.
@@ -328,5 +336,5 @@ relationships:
     osbert:
       affinity: -3
       note: I cannot stand Osbert Dale.
-written_by: null
+written_by: claude-sonnet-5-5
 twin_of: null
