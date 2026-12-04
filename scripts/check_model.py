@@ -234,9 +234,12 @@ async def check(client: LLMClient, batch: list[LLMRequest], show: bool) -> list[
     print(f"Provider: {', '.join(sorted(providers)) or 'not reported'}")
     print(f"Total cost of the check: ${total:.5f}")
     if not any(a.cached_tokens for a in answers):
-        found.append(
-            "no cached tokens reported in the second round (vLLM: start it with "
-            "--enable-prompt-tokens-details; an API may need a longer shared prefix)"
+        # Slower, never wrong: hybrid models (Qwen3.6) cache whole blocks of ~1,000
+        # tokens, longer than some of these prompts.
+        print(
+            "WARN no cached tokens reported in the second round (vLLM: start it with "
+            "--enable-prompt-tokens-details; the shared prefix may be shorter than a "
+            "cache block)"
         )
     return found
 
