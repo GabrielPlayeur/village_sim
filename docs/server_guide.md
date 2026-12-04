@@ -382,3 +382,83 @@ python scripts/compare_interviews.py runs/eval/teacher/*_missing_coin_101_* runs
   `scripts/rerender.py` les refuse de toute façon.
 - Noter la sortie de `check_model.py` et le résumé du pilote `rumor` : ils servent à ajuster les
   prompts et les limites de tokens (512 et 1 200) d'après de vrais chiffres.
+
+---
+
+## Surveiller le script du week-end (sur le serveur)
+
+```bash
+cd ~/village_sim
+cat runs/weekend.status                       # les phases passées, avec l'heure, et chaque échec
+grep FAILED runs/weekend.status               # seulement les échecs
+tail -20 runs/weekend.log                     # les dernières lignes du script
+tmux attach -t weekend                        # la fenêtre du script (Ctrl-b puis d pour ressortir)
+```
+
+Avancement des runs :
+
+```bash
+grep -l '"status": "finished"' runs/2026*/summary.json | wc -l        # runs du professeur finis (sur 30)
+ls -d runs/2026*/ | wc -l                                             # runs commencés
+for d in runs/eval/*/; do echo "$d $(grep -l '"status": "finished"' $d*/summary.json 2>/dev/null | wc -l)/4"; done
+ls runs/eval/*/*/interviews/default/summary.json 2>/dev/null | wc -l  # interviews finies
+```
+
+Ce qui tourne en ce moment :
+
+```bash
+nvidia-smi                                    # mémoire du GPU : vLLM (~42 Go) ou entraînement
+R=$(ls -td runs/2026*/ runs/eval/*/*/ 2>/dev/null | head -1)
+tail -1 $R/events.jsonl | jq -c '{tick, type}'                        # dernier tick du run le plus récent
+tail -f $R/events.jsonl | jq -r 'select(.type=="utterance") | "\(.tick) \(.actors[0]) → \(.actors[1]): \(.payload.text)"'
+```
+
+Pendant l'entraînement :
+
+```bash
+ls models/                                    # un dossier par élève commencé ; merged/ = fini
+tail -c 400 models/Qwen3.5-2B-v1.log          # barre de progression : pas faits / total, temps restant
+grep -o "'loss': [0-9.]*" models/Qwen3.5-2B-v1.log | tail -3          # la loss doit baisser
+```
+
+Si le script s'est arrêté (coupure, redémarrage) : relancer la même commande dans tmux, il reprend
+où il en était.
+
+```bash
+tmux new -s weekend
+cd ~/village_sim && source .venv/bin/activate
+bash scripts/weekend.sh 2>&1 | tee -a runs/weekend.log
+```
+
+## Tout récupérer à la fin (sur ta machine)
+
+Les runs, les évaluations, les rapports, le dataset, et des modèles seulement les adaptateurs LoRA
+et les courbes. Les modèles complets (`merged/`, 2 à 18 Go chacun) et les checkpoints restent sur le
+serveur.
+
+```bash
+cd ~/village_sim
+rsync -avz --partial village:village_sim/runs/ runs/
+rsync -avz --partial village:village_sim/data/ data/
+rsync -avz --partial --exclude merged --exclude checkpoints village:village_sim/models/ models/
+```
+
+`rsync` reprend un transfert coupé : relancer la même commande suffit. Puis, en local :
+
+```bash
+cat runs/weekend.status                                    # ce qui a marché, ce qui a échoué
+cat data/v1/stats.json                                     # le dataset : exemples par tâche, rejets
+ls runs/eval/reports/
+less -S runs/eval/reports/behaviour_missing_coin_101.txt   # comportement, une colonne par run (dans l'ordre alphabétique des dossiers de runs/eval/)
+cat runs/eval/reports/divergence_missing_coin_101.txt      # écart entre les histoires
+less runs/eval/Qwen3.5-2B-v1/*_missing_coin_101_*_1/interviews/default/report.md   # interviews d'un modèle
+python scripts/compare_interviews.py runs/eval/teacher/*_missing_coin_101_*_1 \
+    runs/eval/Qwen3.5-2B-v1/*_missing_coin_101_*_1 runs/eval/Qwen3.5-2B-base/*_missing_coin_101_*_1
+python scripts/timeline.py runs/eval/Qwen3.5-2B-v1/*_missing_coin_101_*_1 | less  # une partie d'un élève
+```
+
+Pour un modèle complet en local (par exemple le 2B, environ 4 Go) :
+
+```bash
+rsync -avz --partial village:village_sim/models/Qwen3.5-2B-v1/merged/ models/Qwen3.5-2B-v1/merged/
+```
