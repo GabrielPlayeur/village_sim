@@ -283,6 +283,8 @@ Le GPU ne peut pas servir le professeur et entraîner en même temps : arrêter 
 ```bash
 cd ~/village_sim && source .venv/bin/activate
 uv pip install -e ".[train]"
+uv pip install flash-linear-attention   # noyaux Triton des couches linear attention de Qwen3.5
+export USE_HUB_KERNELS=0     # transformers irait chercher ses noyaux sur huggingface.co, injoignable
 
 # Vérification en 3 pas sur le plus petit élève : le modèle se charge, le template est
 # compatible avec nos prompts, la loss baisse

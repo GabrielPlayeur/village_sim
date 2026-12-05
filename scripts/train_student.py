@@ -52,8 +52,17 @@ def encode(example: dict[str, Any], tokenizer: Any) -> dict[str, list[int]]:
     assert answer["role"] == "assistant"
     # Templates differ between models; rendering the prompt with the generation prompt,
     # then the whole conversation, gives the exact split point for any of them.
-    head = _ids(tokenizer.apply_chat_template(prompt, add_generation_prompt=True))
-    full = _ids(tokenizer.apply_chat_template(example["messages"]))
+    # Thinking off, as when the student is served: Qwen3.5-4B/9B open a <think> in the
+    # generation prompt otherwise, and the split no longer falls on a token boundary.
+    # Templates without thinking ignore the flag.
+    head = _ids(
+        tokenizer.apply_chat_template(
+            prompt, add_generation_prompt=True, enable_thinking=False
+        )
+    )
+    full = _ids(
+        tokenizer.apply_chat_template(example["messages"], enable_thinking=False)
+    )
     if full[: len(head)] != head:
         raise ValueError(f"{example['call_id']}: the template changes the prompt")
     if tokenizer.eos_token_id is not None and full[-1] != tokenizer.eos_token_id:

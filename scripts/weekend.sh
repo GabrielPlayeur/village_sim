@@ -34,6 +34,9 @@ TRAIN_EXAMPLES="${TRAIN_EXAMPLES:-6000}"
 BACKEND="${BACKEND:-openai}"  # mock: tries the run loop without a server
 
 export VILLAGE_BASE_URL=http://localhost:8000/v1
+# transformers fetches compiled kernels from huggingface.co itself, which the server cannot
+# reach (the mirror is only used for models): use its plain PyTorch code instead.
+export USE_HUB_KERNELS=0
 export EXTRA='{"top_p": 0.8, "top_k": 20, "chat_template_kwargs": {"enable_thinking": false}}'
 STATUS=runs/weekend.status
 LOGS=runs/logs
@@ -155,6 +158,10 @@ dataset() {
 students() {
   uv pip install -q -e ".[train]" >> "$LOGS/train_install.log" 2>&1 \
     || { note "FAILED install of .[train]"; return; }
+  # Triton kernels for the linear attention layers of Qwen3.5, from the PyPI mirror; without
+  # them transformers falls back on plain PyTorch, several times slower.
+  uv pip install -q flash-linear-attention >> "$LOGS/train_install.log" 2>&1 \
+    || note "WARNING flash-linear-attention not installed: training will be slower"
   for student in $STUDENTS; do
     local out="models/$student-v1"
     note "phase 6: $student"
