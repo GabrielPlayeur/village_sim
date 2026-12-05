@@ -37,6 +37,7 @@ export VILLAGE_BASE_URL=http://localhost:8000/v1
 # transformers fetches compiled kernels from huggingface.co itself, which the server cannot
 # reach (the mirror is only used for models): use its plain PyTorch code instead.
 export USE_HUB_KERNELS=0
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True  # less fragmentation when training
 export EXTRA='{"top_p": 0.8, "top_k": 20, "chat_template_kwargs": {"enable_thinking": false}}'
 STATUS=runs/weekend.status
 LOGS=runs/logs
@@ -166,10 +167,8 @@ students() {
     local out="models/$student-v1"
     note "phase 6: $student"
     if [ ! -f "$out/merged/config.json" ]; then
-      local batch=(--batch-size 4 --grad-accum 4)
-      [[ $student == *9B* ]] && batch=(--batch-size 1 --grad-accum 16)
       python scripts/train_student.py --model "Qwen/$student" --data data/v1-sample \
-        --out "$out" --merge "${batch[@]}" > "$out.log" 2>&1 \
+        --out "$out" --merge > "$out.log" 2>&1 \
         || note "FAILED training $student (see $out.log)"
     fi
     if [ -f "$out/merged/config.json" ] && serve "$out/merged" "$student-v1"; then

@@ -1,5 +1,24 @@
 # Relancer l'entraînement des élèves sur le serveur
 
+## Deuxième relance (5 décembre) : mémoire du GPU
+
+La première relance a planté par manque de mémoire GPU (`CUDA out of memory`) pour le 0,8B, le 2B
+et le 4B : quatre exemples à la fois ne tiennent pas dans la L20. Le code entraîne maintenant un
+exemple à la fois (même résultat, même nombre de pas). Le 9B, qui tournait déjà ainsi, marchait.
+
+Si tu as déjà fait les étapes 1 à 3 une fois, il suffit de :
+
+1. sur ta machine : `cd village_sim && git pull && git push village master`
+   (le push ne gêne pas le script en cours) ;
+2. sur le serveur : vérifier `grep -n "grad-accum.*default=16" scripts/train_student.py` (une ligne attendue) ;
+3. arrêter le script en cours et le relancer, comme à l'étape 4 ci-dessous. L'entraînement du
+   9B en cours est perdu ; le script recommence par le 0,8B ;
+4. 20 minutes après, faire les vérifications de l'étape 5.
+
+Sinon, suivre toutes les étapes ci-dessous.
+
+## Première relance (4 décembre)
+
 Les runs du professeur et le dataset sont faits. Les quatre entraînements ont échoué, pour deux
 raisons, toutes deux corrigées dans le code sur GitHub :
 
@@ -12,14 +31,14 @@ raisons, toutes deux corrigées dans le code sur GitHub :
 Il faut donc : récupérer le code sur ta machine, l'envoyer au serveur par SSH (le serveur ne peut
 pas joindre GitHub), puis relancer le script. Environ 15 minutes de ton temps.
 
-## Ce qu'il te faut
+### Ce qu'il te faut
 
 - Un accès en lecture au dépôt GitHub `GabrielPlayeur/village_sim`.
 - Ta connexion SSH au serveur (celle que tu utilises d'habitude). Dans les commandes ci-dessous,
   remplace `<serveur>` par ce que tu tapes après `ssh`, par exemple `root@1.2.3.4`.
 - Git sur ta machine.
 
-## 1. Sur ta machine : récupérer le code
+### 1. Sur ta machine : récupérer le code
 
 La première fois :
 
@@ -37,7 +56,7 @@ git log --oneline -3          # le premier commit parle de l'entraînement des �
 grep -c "enable_thinking=False" scripts/train_student.py    # attendu : 2
 ```
 
-## 2. Sur le serveur : s'assurer que le dépôt accepte le push
+### 2. Sur le serveur : s'assurer que le dépôt accepte le push
 
 ```bash
 ssh <serveur>
@@ -52,7 +71,7 @@ git status --short scripts docs src config    # attendu : rien
   `sed`) : `git checkout -- scripts docs src config`. Les dossiers `runs/`, `data/` et
   `models/` ne sont pas suivis par git : ils ne sont pas touchés.
 
-## 3. Sur ta machine : envoyer le code au serveur
+### 3. Sur ta machine : envoyer le code au serveur
 
 ```bash
 cd village_sim
@@ -75,7 +94,7 @@ Vérifier sur le serveur :
 ssh <serveur> 'cd ~/village_sim && git log --oneline -1 && grep USE_HUB_KERNELS scripts/weekend.sh'
 ```
 
-## 4. Sur le serveur : relancer le script
+### 4. Sur le serveur : relancer le script
 
 D'abord arrêter l'ancien s'il tourne encore :
 
@@ -102,7 +121,7 @@ Le script saute tout ce qui est déjà fait (runs du professeur, évaluation du 
 minutes pour sa vérification, puis entraîne les élèves du plus petit au plus grand ; chaque élève
 entraîné est évalué juste après.
 
-## 5. Vérifier que l'entraînement démarre (20 minutes après la relance)
+### 5. Vérifier que l'entraînement démarre (20 minutes après la relance)
 
 ```bash
 cd ~/village_sim
@@ -118,7 +137,7 @@ nvidia-smi                        # un processus python utilise le GPU
 - La barre affiche aussi le temps restant estimé (`[05:12<1:20:00]`) : l'envoyer aussi, c'est ce
   qui dit si le 9B aura le temps de finir.
 
-## Si le temps manque
+### Si le temps manque
 
 Le script peut être relancé avec moins de travail ; il garde ce qui est fini :
 

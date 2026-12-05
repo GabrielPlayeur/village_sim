@@ -116,8 +116,10 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--lora-r", type=int, default=16)
     parser.add_argument("--lora-alpha", type=int, default=32)
     parser.add_argument("--max-length", type=int, default=4096)
-    parser.add_argument("--batch-size", type=int, default=4)
-    parser.add_argument("--grad-accum", type=int, default=4)
+    # One example at a time: the logits of a long example over Qwen3.5's 248k-token vocabulary
+    # take ~4 GB in float32, so a batch of 4 ran out of the L20's 46 GB at any size.
+    parser.add_argument("--batch-size", type=int, default=1)
+    parser.add_argument("--grad-accum", type=int, default=16)
     parser.add_argument("--max-steps", type=int, default=-1, help="for a dry run")
     parser.add_argument("--limit", type=int, help="first examples only, for a dry run")
     parser.add_argument("--seed", type=int, default=0)

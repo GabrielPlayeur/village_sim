@@ -297,20 +297,22 @@ Ensuite, les quatre tailles à la suite, dans tmux :
 ```bash
 tmux new -s train
 cd ~/village_sim && source .venv/bin/activate
-for M in Qwen3.5-0.8B Qwen3.5-2B Qwen3.5-4B; do
+for M in Qwen3.5-0.8B Qwen3.5-2B Qwen3.5-4B Qwen3.5-9B; do
   python scripts/train_student.py --model Qwen/$M --data data/v1 --out models/$M-v1 --merge \
     > models/$M-v1.log 2>&1
 done
-# le 9B : moins d'exemples par pas, même taille de batch effective (1 × 16 = 4 × 4)
-python scripts/train_student.py --model Qwen/Qwen3.5-9B --data data/v1 --out models/Qwen3.5-9B-v1 \
-    --merge --batch-size 1 --grad-accum 16 > models/Qwen3.5-9B-v1.log 2>&1
 ```
+
+Par défaut, un exemple à la fois et 16 pas d'accumulation (batch effectif de 16) : les logits
+d'un long exemple sur les 248 000 tokens du vocabulaire de Qwen3.5 prennent environ 4 Go, et un
+batch de 4 ne tient pas dans la L20, même pour le 0,8B.
 
 - Chaque dossier `models/<élève>-v1/` contient l'adaptateur LoRA, `merged/` (le modèle complet,
   servi à l'étape 14), `loss.json` (courbes d'entraînement et de validation) et `lengths.json`.
 - Une erreur `the template changes the prompt` vient du template de chat de l'élève, pas des
   données : changer d'élève, ou adapter `encode()` dans `train_student.py`.
-- En cas de manque de mémoire : `--batch-size 1 --grad-accum 16`, ou `--max-length 3072`.
+- En cas de manque de mémoire malgré tout : `--max-length 3072` (les exemples plus longs, surtout
+  des `reflect`, sont alors écartés).
 
 ## Étape 14 : sur le serveur, faire jouer les modèles sur les événements de test
 
