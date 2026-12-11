@@ -17,18 +17,18 @@ ERROR = (240, 120, 110)
 HEART = (225, 60, 80)
 BROKEN = (140, 115, 165)
 
-JOBS_FR = {
-    "guard": "Garde",
-    "farmer": "Fermier·ère",
-    "tavern_keeper": "Tavernier·ère",
-    "baker": "Boulanger·ère",
-    "apprentice": "Apprenti·e",
-    "villager": "Villageois·e",
+JOBS = {
+    "guard": "Guard",
+    "farmer": "Farmer",
+    "tavern_keeper": "Tavern keeper",
+    "baker": "Baker",
+    "apprentice": "Apprentice",
+    "villager": "Villager",
 }
 
 
 def job(role):
-    return JOBS_FR.get(role, role)
+    return JOBS.get(role, role)
 
 
 def panel(screen, rect):

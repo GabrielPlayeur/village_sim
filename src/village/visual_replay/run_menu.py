@@ -4,7 +4,7 @@ import pygame
 import ui
 
 ROW_HEIGHT = 40
-STATUS_FR = {"finished": "terminée", "unfinished": "inachevée"}
+STATUS = {"finished": "finished", "unfinished": "unfinished"}
 
 
 class RunMenu:
@@ -17,7 +17,7 @@ class RunMenu:
         self.detail_rect = pygame.Rect(700, 96, width - 724, height - 120)
         self.start_button = ui.Button(
             (self.detail_rect.centerx - 90, self.detail_rect.bottom - 70, 180, 48),
-            "Lancer",
+            "Open",
         )
         self.rows = (self.list_rect.height - 20) // ROW_HEIGHT
         self.scroll = 0
@@ -76,8 +76,8 @@ class RunMenu:
 
     def draw(self, screen):
         screen.fill(ui.BACKGROUND)
-        ui.text(screen, "Choisir une partie", (24, 20), 44, ui.ACCENT, bold=True)
-        hint = "Haut / Bas : choisir    Entrée : lancer    Échap : quitter"
+        ui.text(screen, "Choose a run", (24, 20), 44, ui.ACCENT, bold=True)
+        hint = "Up / Down: choose    Enter: open    Escape: quit"
         ui.text(screen, hint, (24, 64), 20, ui.MUTED)
         if self.error:
             ui.paragraph(
@@ -86,7 +86,7 @@ class RunMenu:
         ui.panel(screen, self.list_rect)
         ui.panel(screen, self.detail_rect)
         if not self.runs:
-            message = "Aucune partie trouvée dans runs/ ni dans docs/weekend/eval/."
+            message = "No run found in runs/ or docs/weekend/eval/."
             where = (self.list_rect.x + 20, self.list_rect.y + 20)
             ui.paragraph(screen, message, where, self.list_rect.width - 40)
             return
@@ -101,7 +101,7 @@ class RunMenu:
             pygame.draw.rect(screen, ui.SELECTED, rect, border_radius=6)
         elif rect.collidepoint(pygame.mouse.get_pos()):
             pygame.draw.rect(screen, ui.HOVER, rect, border_radius=6)
-        seed = "" if run.seed is None else f"graine {run.seed}"
+        seed = "" if run.seed is None else f"seed {run.seed}"
         columns = [
             (run.scenario, 10, 190, ui.TEXT),
             (run.model, 210, 220, ui.ACCENT),
@@ -117,18 +117,18 @@ class RunMenu:
         width = self.detail_rect.width - 40
         y = ui.paragraph(screen, run.scenario, (x, y), width, 34, ui.ACCENT, 1) + 4
         y = ui.paragraph(screen, run.model, (x, y), width, max_lines=2)
-        facts = [f"{len(run.villagers)} habitants" if run.villagers else ""]
-        facts.append(f"{run.days} jours" if run.days else "")
-        facts.append(STATUS_FR.get(run.status, run.status))
+        facts = [f"{len(run.villagers)} villagers" if run.villagers else ""]
+        facts.append(f"{run.days} days" if run.days else "")
+        facts.append(STATUS.get(run.status, run.status))
         line = " · ".join(f for f in facts if f)
         y = ui.text(screen, line, (x, y), 22, ui.MUTED) + 18
 
-        y = ui.text(screen, "Contexte", (x, y), 26, bold=True) + 6
-        situation = run.situation or "Pas de contexte enregistré."
+        y = ui.text(screen, "Context", (x, y), 26, bold=True) + 6
+        situation = run.situation or "No context recorded."
         y = ui.paragraph(screen, situation, (x, y), width, max_lines=12) + 18
 
         if run.villagers:
-            y = ui.text(screen, "Habitants", (x, y), 26, bold=True) + 6
+            y = ui.text(screen, "Villagers", (x, y), 26, bold=True) + 6
             for name, role in run.villagers[:14]:
                 line = f"{name} · {ui.job(role)}"
                 y = ui.paragraph(screen, line, (x, y), width, 20, max_lines=1) + 2

@@ -2,19 +2,19 @@
 
 import pygame
 import ui
-from run_menu import STATUS_FR
+from run_menu import STATUS
 
 ENTRIES = {
-    "resume": "Reprendre",
-    "info": "Infos du run",
-    "runs": "Changer de run",
-    "quit": "Quitter",
+    "resume": "Resume",
+    "info": "Run info",
+    "runs": "Run list",
+    "quit": "Quit",
 }
-TASKS_FR = {
-    "decide": "décisions",
-    "speak": "répliques",
-    "reflect": "réflexions",
-    "summarize": "résumés",
+TASKS = {
+    "decide": "decisions",
+    "speak": "lines",
+    "reflect": "reflections",
+    "summarize": "summaries",
     "narrate": "narrations",
 }
 
@@ -36,7 +36,7 @@ class PauseMenu:
         }
         self.back_button = ui.Button(
             (self.info_rect.centerx - 90, self.info_rect.bottom - 70, 180, 48),
-            "Retour",
+            "Back",
         )
 
     def handle(self, event):
@@ -72,25 +72,25 @@ class PauseMenu:
         run, rect = self.run, self.info_rect
         ui.panel(screen, rect)
         x, y = rect.x + 30, rect.y + 24
-        y = ui.text(screen, "Infos du run", (x, y), 36, ui.ACCENT, bold=True) + 18
-        length = f"{run.days} jours" if run.days else "?"
+        y = ui.text(screen, "Run info", (x, y), 36, ui.ACCENT, bold=True) + 18
+        length = f"{run.days} days" if run.days else "?"
         if run.ticks_run:
-            length += f" ({run.ticks_run} heures simulées)"
+            length += f" ({run.ticks_run} simulated hours)"
         calls = ", ".join(
-            f"{TASKS_FR.get(task, task)} {count}" for task, count in run.calls.items()
+            f"{TASKS.get(task, task)} {count}" for task, count in run.calls.items()
         )
         rows = [
-            ("Modèle", run.model),
-            ("Scénario", run.scenario),
-            ("Graine", "?" if run.seed is None else str(run.seed)),
-            ("Durée", length),
-            ("Statut", STATUS_FR.get(run.status, run.status)),
+            ("Model", run.model),
+            ("Scenario", run.scenario),
+            ("Seed", "?" if run.seed is None else str(run.seed)),
+            ("Duration", length),
+            ("Status", STATUS.get(run.status, run.status)),
             (
-                "Appels au modèle",
-                f"{sum(run.calls.values())} : {calls}" if calls else "?",
+                "Model calls",
+                f"{sum(run.calls.values())}: {calls}" if calls else "?",
             ),
-            ("Lancé le", run.date or "?"),
-            ("Dossier", f"{run.path.parent.name}/{run.path.name}"),
+            ("Started", run.date or "?"),
+            ("Folder", f"{run.path.parent.name}/{run.path.name}"),
         ]
         for label, value in rows:
             ui.text(screen, label, (x, y), 24, ui.MUTED)

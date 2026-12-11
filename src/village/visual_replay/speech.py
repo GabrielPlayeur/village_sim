@@ -1,4 +1,3 @@
-from pathlib import Path
 import pygame
 
 STYLES = {
@@ -11,16 +10,12 @@ STYLES = {
     "task":    {"bg": (235, 245, 225), "border": (70, 110, 60), "alpha": 255},
 }
 
-EMOTION_BORDER = {   # contour selon l'émotion (neutral : contour du style)
+EMOTION_BORDER = {   # border colour by emotion (neutral: the style's border)
     "angry": (190, 50, 40), "suspicious": (170, 120, 20), "sad": (60, 90, 170),
     "happy": (60, 150, 60), "curious": (150, 60, 170), "afraid": (110, 110, 110),
 }
 
-ICON_DIR = Path(__file__).resolve().parents[3] / "assets" / "icons"
-ICON_FALLBACK = {"work": "Work", "rest": "Rest", "craft": "Craft", "expression": "Think", "leisure": "Relax",
-                 "sleep": "zZz", "examine": "?!", "noticed": "?", "duty": "!"}
-
-_fonts, _icons = {}, {}
+_fonts = {}
 
 
 def get_font(size, bold=False, italic=False):
@@ -31,16 +26,6 @@ def get_font(size, bold=False, italic=False):
         font.set_italic(italic)
         _fonts[key] = font
     return _fonts[key]
-
-
-def get_icon(name):
-    if name not in _icons:
-        path = ICON_DIR / f"{name}.png"
-        if path.exists():
-            _icons[name] = pygame.image.load(str(path)).convert_alpha()
-        else:
-            _icons[name] = get_font(24, bold=True).render(ICON_FALLBACK.get(name, name), True, (40, 40, 40))
-    return _icons[name]
 
 
 def wrap_text(text, font, max_width):
@@ -97,17 +82,9 @@ def reading_time(text, words_per_sec=3.5, lo=2.5, hi=15.0):
 class Speech:
     def __init__(self, text, kind, target=None, emotion=None):
         if kind not in ("speech", "talk", "whisper"):
-            raise ValueError(f"Type de parole inconnu : {kind!r}")
+            raise ValueError(f"Unknown kind of speech: {kind!r}")
         self.kind, self.target = kind, target
         bubble_text = shorten(text).strip() or "..."
         if target is not None:
             bubble_text = f"to {target.name} : {bubble_text}"
         self.surface = build_bubble(bubble_text, kind, EMOTION_BORDER.get(emotion))
-
-
-class TaskBubble:
-    """Même interface que Speech (surface, remaining) : draw_speech fonctionne tel quel."""
-    kind, target = "task", None
-
-    def __init__(self, icon_name):
-        self.surface = bubble_around(get_icon(icon_name), STYLES["task"])

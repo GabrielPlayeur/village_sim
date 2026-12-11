@@ -31,24 +31,91 @@ def remembers(tick, entry, kind="memory_added"):
     return tick, kind, ["eustace"], {"memory": entry}
 
 
+LOCATIONS = {
+    "bakery": "the bakery",
+    "tavern": "the Copper Kettle tavern",
+    "guard_post": "the guard post",
+}
+
+
+def say(tick, speaker, target, text, conversation, emotion="neutral", overheard=()):
+    """One utterance; a target of None is a speech to the whole room."""
+    payload = {
+        "text": text,
+        "emotion": emotion,
+        "whisper": False,
+        "location": PEOPLE[speaker][3] if target is None else "bakery",
+        "overheard_by": list(overheard),
+        "noticed_by": [],
+        "conversation_id": conversation,
+    }
+    actors = [speaker] + ([target] if target else [])
+    return tick, "utterance", actors, payload
+
+
+def action(tick, npc, thought, requested, executed=True, outcome="executed", reason=None):
+    move = {"type": None, "target": None, "location": None, "task": None, "task_kind": None}
+    requested = {**move, **requested}
+    payload = {
+        "requested": requested,
+        "executed": requested if executed else None,
+        "outcome": outcome,
+        "reason": reason,
+        "thought": thought,
+    }
+    return tick, "action", [npc], payload
+
+
+def activity(tick, kind, npc, type, task_kind=None, duration=1, task=None):
+    act = {"type": type, "task": task, "task_kind": task_kind, "duration": duration}
+    return tick, kind, [npc], {"activity": act}
+
+
 def events():
-    """At tick 5 Eustace hears about the coin and thinks less of Hamon; at tick 7 he
+    """At tick 2 Eustace walks to the bakery and talks with Berenice, while Hamon
+    wipes the tables; at tick 3 the festival is announced; at tick 5 Eustace hears
+    about the coin and thinks less of Hamon, who goes to sleep; at tick 7 Eustace
     walks to the tavern."""
     npcs = {n: {"role": role, "home": home} for n, (_, _, role, home) in PEOPLE.items()}
     oath = memory("m1", 0, "background", "I swore to keep the peace.", 8)
     bread = memory("m2", 0, "observation", "Berenice is baking.", 2)
     coin = memory("m3", 5, "heard", "The common coin is gone.", 8)
     sour = {"npc": "hamon", "old": -2, "new": -4, "note": "He hides something."}
+    warm = {"npc": "eustace", "old": 1, "new": 2, "note": "He warned me about the rain."}
+    summary = "Eustace warned Berenice about the rain."
     return [
-        (0, "run_started", list(PEOPLE), {"npcs": npcs}),
+        (0, "run_started", list(PEOPLE), {"npcs": npcs, "locations": LOCATIONS}),
+        (0, "fact_given", ["eustace"], {"text": "The common coin is kept at the tavern."}),
         tick_started(0),
         remembers(0, oath),
         remembers(0, bread),
+        tick_started(2),  # Eustace goes to the bakery during tick 2
+        action(2, "eustace", "I must warn Berenice.", {"type": "go_to", "location": "bakery"}),
+        say(2, "eustace", "berenice", "Look at that sky.", "c1", "curious", ["hamon"]),
+        say(2, "berenice", "eustace", "Rain would spoil the bread.", "c1"),
+        (2, "conversation_ended", ["eustace", "berenice"], {"conversation_id": "c1", "summary": summary}),
+        say(2, "hamon", None, "Fresh ale tonight!", None),
+        action(
+            2, "hamon", "Gosha owes me.", {"type": "talk_to", "target": "gosha"},
+            executed=False, outcome="illegal", reason="unknown_target",
+        ),
+        action(
+            2, "hamon", "The tables are sticky.",
+            {"type": "do_task", "task": "wiping the tables", "task_kind": "work"},
+        ),
+        activity(2, "activity_started", "hamon", "task", "work", 3, "wiping the tables"),
+        tick_started(3, eustace="bakery"),
+        (3, "announced", ["hamon"], {"news": "The festival begins."}),
         tick_started(5),
         remembers(5, coin),
         (5, "reflect", ["eustace"], {"opinion_changes": [sour]}),
+        (5, "reflect", ["berenice"], {"opinion_changes": [warm]}),
+        activity(5, "activity_ended", "hamon", "task", "work", 3, "wiping the tables"),
+        activity(5, "activity_started", "hamon", "sleep", duration=6),
         (5, "sleep_started", ["hamon"], {}),
-        tick_started(7, eustace="tavern"),
+        (5, "duty_neglected", ["eustace"], {"text": "Nobody kept watch on the road."}),
+        tick_started(7),  # the engine moves a villager during the tick, as here
+        action(7, "eustace", "Time for an ale.", {"type": "go_to", "location": "tavern"}),
         remembers(7, {**bread, "tick": 7}, kind="memory_refreshed"),
     ]
 

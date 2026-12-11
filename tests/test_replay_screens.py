@@ -56,6 +56,66 @@ def click_villager(app, npc):
     click(app, character.hitbox(app.view.camera).center)
 
 
+def next_step(app):
+    """Press Right until the step changes (Right first completes a line being typed)."""
+    replay = app.view.replay
+    before = replay.idx
+    for _ in range(5):
+        press(app, pygame.K_RIGHT)
+        if replay.idx != before:
+            return
+    raise AssertionError("Right does not move on")
+
+
+def goto(app, wanted, what):
+    replay = app.view.replay
+    for _ in range(300):
+        if wanted(replay):
+            return
+        next_step(app)
+    raise AssertionError(f"{what} never shown")
+
+
+def goto_tick(app, tick):
+    """Step until the moment shown is that tick (back first if it is behind)."""
+    replay = app.view.replay
+    while replay.moment.tick > tick:
+        press(app, pygame.K_LEFT)
+    goto(app, lambda r: r.moment.tick == tick, f"tick {tick}")
+
+
+def goto_line(app, tick, conversation, line):
+    goto(
+        app,
+        lambda r: r.step.kind == "line"
+        and r.moment.tick == tick
+        and (r.step.conversation, r.step.line) == (conversation, line),
+        f"line {conversation}/{line} of tick {tick}",
+    )
+
+
+def goto_kind(app, kind):
+    goto(app, lambda r: r.step.kind == kind, f"a {kind} step")
+
+
+def settle(app):
+    """Let every walk end."""
+    for _ in range(400):
+        if not app.view.replay.walking():
+            return
+        frame(app, 0.05)
+
+
+def snapshot(replay):
+    return (
+        replay.idx,
+        {
+            n: (c.in_house, c.pose, c.marker, c.speech is not None)
+            for n, c in replay.chars.items()
+        },
+    )
+
+
 def in_list(app):
     from run_menu import RunMenu
 
@@ -228,9 +288,9 @@ def test_the_sheet_follows_the_moment_shown(window, tmp_path, runs):
     click_villager(app, "eustace")
     assert app.view.sheet.relations[-1] == ("Hamon Fairchild", -2)
 
-    press(app, pygame.K_RIGHT)
+    goto_tick(app, 5)
     assert app.view.sheet.relations[-1] == ("Hamon Fairchild", -4)
-    press(app, pygame.K_LEFT)
+    goto_tick(app, 0)
 
     assert app.view.sheet.relations[-1] == ("Hamon Fairchild", -2)
 
@@ -245,6 +305,25 @@ def test_auto_play_waits_while_a_sheet_is_open(window, tmp_path, runs):
     assert app.view.replay.idx == 0
 
 
+def test_today_tab_lists_the_day_actions(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_tick(app, 3)
+    settle(app)
+    click_villager(app, "hamon")
+    click(app, app.view.sheet.tabs["today"].rect.center)
+    assert app.view.sheet.tab == "today"
+    assert [a.verb for a in app.view.sheet.today] == ["wiping the tables"]
+
+
+def test_today_tab_follows_the_moment_shown(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    click_villager(app, "hamon")
+    click(app, app.view.sheet.tabs["today"].rect.center)
+    assert app.view.sheet.today == []
+    goto_tick(app, 2)
+    assert [a.verb for a in app.view.sheet.today] == ["wiping the tables"]
+
+
 def test_a_villager_without_memories_can_be_opened(window, tmp_path, runs):
     app = start(window, tmp_path, run=runs[0])
     click_villager(app, "hamon")
@@ -256,14 +335,390 @@ def test_a_villager_without_memories_can_be_opened(window, tmp_path, runs):
 
 def test_stepping_back_twice_in_one_frame(window, tmp_path, runs):
     app = start(window, tmp_path, run=runs[0])
-    press(app, pygame.K_RIGHT)
-    press(app, pygame.K_RIGHT)  # Eustace starts walking to the tavern
+    goto_tick(app, 7)  # Eustace starts walking to the tavern
     assert app.view.replay.chars["eustace"].moving
+    shown = app.view.replay.idx
 
     app.view.replay.back()
     app.view.replay.back()
+
+    assert app.view.replay.idx == shown - 2
+
+
+# ------------------------------------------------------------------ one conversation at a time
+
+
+def test_back_and_forth_show_the_same_step(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    replay = app.view.replay
+    seen = []
+    for _ in range(len(replay.story.steps) - 1):
+        settle(app)
+        seen.append(snapshot(replay))
+        next_step(app)
+    for expected in reversed(seen):
+        press(app, pygame.K_LEFT)
+        assert snapshot(replay) == expected
+
+
+def test_s_skips_to_the_end_of_the_conversation(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    replay = app.view.replay
+    goto_kind(app, "line")
+    press(app, pygame.K_s)
+    assert replay.idx == replay.story.conversation_end(replay.idx)
+    assert replay.summary == "Eustace warned Berenice about the rain."
+    next_step(app)
+    assert replay.summary is None
+
+
+def test_skip_without_summary_keeps_the_last_line(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    replay = app.view.replay
+    goto_line(app, tick=2, conversation=1, line=0)  # Hamon's speech: no summary
+    press(app, pygame.K_s)
+    assert replay.summary is None and replay.line.text == "Fresh ale tonight!"
+
+
+def test_s_does_nothing_outside_a_conversation(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    before = app.view.replay.idx
+    press(app, pygame.K_s)
+    assert app.view.replay.idx == before
+
+
+def test_only_the_speaker_has_a_bubble(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_line(app, tick=2, conversation=0, line=1)
+    talking = {n for n, c in app.view.replay.chars.items() if c.speech}
+    assert talking == {"berenice"}
+
+
+def test_poses_and_markers_come_from_the_moment(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_tick(app, 2)
+    settle(app)
+    hamon = app.view.replay.chars["hamon"]
+    assert hamon.pose == "work" and hamon.marker == "work"
+
+
+def test_fast_auto_play_reaches_the_end(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    press(app, pygame.K_SPACE)
+    for _ in range(4):
+        press(app, pygame.K_PLUS)
+    for _ in range(3000):
+        frame(app, 0.05)
+    assert app.view.replay.idx == len(app.view.replay.story.steps) - 1
+
+
+def test_the_camera_goes_to_a_conversation_off_screen(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    view = app.view
+    view.camera.zoom_at((0, 0), 4)  # zoomed in on the top-left corner: the bakery is off screen
+    goto_line(app, tick=2, conversation=0, line=0)
+    for _ in range(200):
+        frame(app, 0.05)
+    from Character import HOUSE_EXITS
+
+    sx, sy = view.camera.world_to_screen(HOUSE_EXITS["bakery"])
+    assert 0 <= sx <= 1200 and 0 <= sy <= 900
+
+
+# ------------------------------------------------------------------ life in the village
+
+
+def test_only_idle_villagers_stroll(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_tick(app, 2)
+    settle(app)
+    chars = app.view.replay.chars
+    assert not chars["eustace"].stroll  # talking
+    assert not chars["hamon"].stroll  # working
+    goto_tick(app, 7)
+    settle(app)
+    assert chars["berenice"].stroll  # nothing to do at tick 7
+    assert not chars["hamon"].stroll  # asleep
+
+
+def test_speaker_and_listener_face_each_other(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_line(app, tick=2, conversation=0, line=0)
+    chars = app.view.replay.chars
+    assert chars["eustace"].facing == (2, True)  # the baker's spot is left of the guard's
+    assert chars["berenice"].facing == (2, False)
+
+
+def test_strolling_does_not_hold_auto_play(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_tick(app, 7)
+    settle(app)
+    for _ in range(100):
+        frame(app, 0.1)
+    assert not app.view.replay.walking()
+
+
+# ------------------------------------------------------------------ banners and cards
+
+
+def test_overhearing_is_told_in_the_box_not_by_an_icon(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_line(app, tick=2, conversation=0, line=0)
+    assert app.view.replay.chars["hamon"].marker == "work"  # what he is doing, no ear
+    assert app.view.dialogue.overheard == "Overheard by Hamon Fairchild"
+
+
+def test_end_of_day_card_on_the_recap_step(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_kind(app, "recap")
+    assert app.view.recap_card is not None
+    assert app.view.recap_card.changes[0].note == "He hides something."
+    next_step(app)
+    assert app.view.recap_card.changes[0].note == "He warned me about the rain."
+    next_step(app)
+    assert app.view.recap_card is None
+
+
+def test_banner_on_announcement(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_tick(app, 3)
+    assert app.view.banner.texts == ["The festival begins."]
+    goto_tick(app, 5)
+    assert app.view.banner.texts == ["Nobody kept watch on the road."]
+
+
+def test_the_starting_facts_on_the_first_step(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    assert app.view.intro_card.facts == ["The common coin is kept at the tavern."]
+    next_step(app)
+    assert app.view.intro_card is None
+
+
+# ------------------------------------------------------------------ timeline and night
+
+
+def test_t_shows_the_timeline_and_a_click_jumps(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    view = app.view
+    press(app, pygame.K_t)
+    assert view.timeline.visible
+    x = view.timeline.rect.right - 2
+    click(app, (x, view.timeline.rect.centery))
+    assert view.replay.step.moment == len(view.replay.story.moments) - 1
+    assert view.replay.step.kind == "tick"
+
+
+def test_the_timeline_is_hidden_by_default(window, tmp_path, runs):
+    assert not start(window, tmp_path, runs[0]).view.timeline.visible
+
+
+def test_the_timeline_lifts_the_dialogue_box(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_line(app, tick=2, conversation=0, line=0)
+    press(app, pygame.K_t)
+    assert app.view.dialogue.rect.bottom <= app.view.timeline.rect.top
+
+
+def test_a_click_on_the_timeline_start_goes_back(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_tick(app, 5)
+    press(app, pygame.K_t)
+    rect = app.view.timeline.rect
+    click(app, (rect.left + 1, rect.centery))
+    assert app.view.replay.idx == 0
+
+
+def test_windows_are_lit_at_night_where_someone_is(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    replay = app.view.replay
+    assert replay.lit_buildings() == set()
+    replay.moment.period = "night"
+    assert replay.lit_buildings() == {"guard_post", "bakery", "tavern"}
+    frame(app)
+
+
+# ------------------------------------------------------------------ dialogue box
+
+
+def test_the_line_types_out_then_right_moves_on(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    replay = app.view.replay
+    while replay.step.kind != "line":
+        press(app, pygame.K_RIGHT)
+    box = app.view.dialogue
+    assert not box.done
+    idx = replay.idx
+    press(app, pygame.K_RIGHT)
+    assert box.done and replay.idx == idx
+    press(app, pygame.K_RIGHT)
+    assert replay.idx == idx + 1
+
+
+def test_the_whole_line_is_shown(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_line(app, tick=2, conversation=0, line=1)
+    box = app.view.dialogue
+    box.complete()
+    assert box.typed == len("Rain would spoil the bread.")
+    assert box.text == "Rain would spoil the bread."
+
+
+def test_the_line_types_by_itself(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_line(app, tick=2, conversation=0, line=0)
+    for _ in range(60):
+        frame(app, 0.05)
+    assert app.view.dialogue.done
+
+
+def test_skip_button_shows_the_summary(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_line(app, tick=2, conversation=0, line=0)
+    box = app.view.dialogue
+    click(app, box.skip_button.rect.center)
+    assert app.view.replay.summary == "Eustace warned Berenice about the rain."
+    assert box.text == "Eustace warned Berenice about the rain."
+
+
+def test_the_box_shows_who_speaks_to_whom(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_line(app, tick=2, conversation=0, line=0)
+    box = app.view.dialogue
+    assert box.head == "Eustace Fletcher \u00b7 Guard to Berenice Ravenscroft"
+    assert box.overheard == "Overheard by Hamon Fairchild"
+    assert box.counter == "1 / 2"
+    goto_line(app, tick=2, conversation=1, line=0)
+    assert box.head.endswith(" to everyone")
+
+
+def test_the_box_is_hidden_outside_a_conversation(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    assert not app.view.dialogue.visible
+
+
+# ------------------------------------------------------------------ thought card
+
+
+def open_card(app, npc="hamon", tick=2):
+    view = app.view
+    goto_tick(app, tick)
+    settle(app)
+    click(app, view.replay.chars[npc].marker_rect(view.camera).center)
+
+
+def test_marker_click_opens_the_thought_not_the_sheet(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    view = app.view
+    open_card(app)
+    assert view.card is not None and view.sheet is None
+    assert view.card.action.thought == "The tables are sticky."
+    assert view.card.title == "Hamon \u00b7 Tavern keeper \u2014 wiping the tables"
+
+
+def test_the_body_still_opens_the_sheet(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_tick(app, 2)
+    settle(app)
+    click_villager(app, "hamon")
+    assert app.view.sheet is not None and app.view.card is None
+
+
+def test_escape_closes_the_card_first(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    open_card(app)
+    press(app, pygame.K_ESCAPE)
+    assert app.view.card is None and app.view.pause is None
+
+
+def test_a_click_elsewhere_closes_the_card(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    open_card(app)
+    click(app, (600, 450))
+    assert app.view.card is None
+
+
+def test_auto_play_waits_while_a_card_is_open(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    open_card(app)
+    shown = app.view.replay.idx
+    app.view.replay.auto = True
+
+    frame(app, dt=100)
+
+    assert app.view.replay.idx == shown
+
+
+# ------------------------------------------------------------------ clock and tips
+
+
+@pytest.mark.parametrize("tick, angle", [(6, 0.0), (18, 180.0), (0, 270.0), (12, 90.0)])
+def test_the_sun_is_on_top_at_noon(tick, angle):
+    import clock
+
+    assert clock.sky_angle(tick, 24) == pytest.approx(angle)
+
+
+def test_the_clock_draws_and_gives_its_rect(window):
+    import clock
+
+    rect = clock.draw_clock(window, (10, 10), 8, 24, 2, True, 4)
+    assert rect.width >= 96 and rect.topleft == (10, 10)
+
+
+def test_h_and_question_mark_open_the_tips(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    press(app, pygame.K_h)
+    assert app.view.tips is not None
+    press(app, pygame.K_h)
+    assert app.view.tips is None
+    click(app, app.view.tips_button.rect.center)
+    assert app.view.tips is not None
+
+
+def test_auto_play_waits_while_the_tips_are_open(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    app.view.replay.auto = True
+    press(app, pygame.K_h)
+
+    frame(app, dt=100)
 
     assert app.view.replay.idx == 0
+
+
+# ------------------------------------------------------------------ English
+
+
+def test_jobs_are_in_english():
+    import ui
+
+    assert ui.job("tavern_keeper") == "Tavern keeper"
+    assert ui.job("baker") == "Baker"
+
+
+def test_no_french_left_on_screen():
+    """No string constant of the viewer (docstrings aside) has French letters or words."""
+    import ast
+    import re
+
+    french = re.compile(
+        r"[éèêàâçùûôîÉ]|\b(Jour|graine|Reprendre|Quitter|Aucun|Profil|ans)\b"
+    )
+    for path in VIEWER.glob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        docstrings = {
+            id(n.body[0].value)
+            for n in ast.walk(tree)
+            if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef))
+            and n.body
+            and isinstance(n.body[0], ast.Expr)
+        }
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Constant)
+                and isinstance(node.value, str)
+                and id(node) not in docstrings
+            ):
+                assert not french.search(node.value), f"{path.name}: {node.value!r}"
 
 
 # ------------------------------------------------------------------ drawing helpers
@@ -294,3 +749,110 @@ def test_long_text_is_wrapped_and_cut(window):
     assert len(lines) == 3 and lines[-1].endswith("...")
     assert "".join(unbroken) == "x" * 300
     assert all(font.size(line)[0] <= 200 for line in lines + unbroken)
+
+
+def test_buttons_and_the_box_are_over_the_map(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    view = app.view
+    assert view.over_controls(view.arrows[0].rect.center)
+    assert not view.over_controls((600, 450))
+    goto_line(app, tick=2, conversation=0, line=0)
+    assert view.over_controls(view.dialogue.rect.center)
+
+
+# ------------------------------------------------------------------ final review fixes
+
+
+def test_a_long_finding_is_shown_whole_in_the_banner(window):
+    from cards import Banner
+
+    finding = "The box with the village's common coin is found empty at the tavern, " * 4
+    banner = Banner([finding.strip()], (1200, 900))
+    assert " ".join(banner.rows[0]) == finding.strip()
+
+
+def test_a_long_day_end_is_split_into_cards_that_show_every_change(tmp_path):
+    import json
+
+    from replay_run import make_run
+    from story import Story
+
+    run = make_run(tmp_path / "run")
+    changes = [{"npc": f"n{i}", "old": 0, "new": 1, "note": "x " * 100} for i in range(11)]
+    with open(run / "events.jsonl", "a") as f:
+        f.write(json.dumps(dict(seq=99, tick=7, type="reflect", actors=["hamon"],
+                                payload={"opinion_changes": changes})) + "\n")
+    story = Story(run)
+    pages = [story.recap_of(s)[1] for s in story.steps if s.kind == "recap" and story.moments[s.moment].tick == 7]
+    assert [len(p) for p in pages] == [5, 5, 1]
+
+
+def test_two_moves_in_one_frame_leave_nobody_walking(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    replay = app.view.replay
+    assert replay.moment.tick == 0
+    replay.forward()  # tick 2: Eustace sets off for the bakery...
+    replay.forward()  # ...and the conversation starts before any frame
+    assert replay.step.kind == "line"
+    eustace = replay.chars["eustace"]
+    assert eustace.in_house[0] and not eustace.itinerary[0]
+
+
+def test_the_today_tab_says_when_earlier_actions_do_not_fit(window, tmp_path, runs):
+    from character_sheet import CharacterSheet
+    from story import Action
+
+    app = start(window, tmp_path, runs[0])
+    view = app.view
+    sheet = CharacterSheet(view.history, view.replay.story, "hamon", view.size, 3, "today")
+    sheet.today = [Action("hamon", 8, f"task {i}", "thinking " * 30, None) for i in range(20)]
+    sheet.draw(window)
+    assert 0 < sheet.today_shown < 20
+    sheet.scroll_by(-3)
+    sheet.draw(window)
+    assert sheet.today_first == 3
+
+
+# ------------------------------------------------------------------ skipping and pausing
+
+
+def past_the_day_end(replay):
+    return replay.step.kind != "recap" and replay.moment.tick > 5
+
+
+def test_s_skips_the_end_of_day(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_kind(app, "recap")
+    press(app, pygame.K_s)
+    assert past_the_day_end(app.view.replay)
+
+
+def test_the_day_end_card_has_a_skip_button(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_kind(app, "recap")
+    click(app, app.view.recap_card.skip_button.rect.center)
+    assert past_the_day_end(app.view.replay)
+
+
+def test_after_skip_continue_moves_on(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    replay = app.view.replay
+    goto_line(app, tick=2, conversation=0, line=0)
+    box = app.view.dialogue
+    click(app, box.skip_button.rect.center)
+    assert box.button.label == "Continue >>"
+    end = replay.idx
+    click(app, box.button.rect.center)
+    assert replay.idx == end + 1 and replay.summary is None
+
+
+def test_villagers_hold_still_while_paused(window, tmp_path, runs):
+    app = start(window, tmp_path, runs[0])
+    goto_tick(app, 7)
+    settle(app)
+    berenice = app.view.replay.chars["berenice"]
+    assert not app.view.replay.auto and berenice.stroll
+    before = (berenice.pos.copy(), berenice.clock)
+    for _ in range(200):
+        frame(app, 0.1)
+    assert (berenice.pos, berenice.clock) == before
