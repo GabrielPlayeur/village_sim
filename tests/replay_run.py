@@ -21,8 +21,8 @@ def memory(id, tick, kind, content, importance):
     )
 
 
-def tick_started(tick):
-    positions = {npc: home for npc, (_, _, _, home) in PEOPLE.items()}
+def tick_started(tick, **moved):
+    positions = {npc: home for npc, (_, _, _, home) in PEOPLE.items()} | moved
     payload = {"day": 1, "time_of_day": "morning", "positions": positions}
     return tick, "tick_started", list(PEOPLE), payload
 
@@ -32,7 +32,8 @@ def remembers(tick, entry, kind="memory_added"):
 
 
 def events():
-    """At tick 5 Eustace hears about the coin and thinks less of Hamon."""
+    """At tick 5 Eustace hears about the coin and thinks less of Hamon; at tick 7 he
+    walks to the tavern."""
     npcs = {n: {"role": role, "home": home} for n, (_, _, role, home) in PEOPLE.items()}
     oath = memory("m1", 0, "background", "I swore to keep the peace.", 8)
     bread = memory("m2", 0, "observation", "Berenice is baking.", 2)
@@ -46,7 +47,8 @@ def events():
         tick_started(5),
         remembers(5, coin),
         (5, "reflect", ["eustace"], {"opinion_changes": [sour]}),
-        tick_started(7),
+        (5, "sleep_started", ["hamon"], {}),
+        tick_started(7, eustace="tavern"),
         remembers(7, {**bread, "tick": 7}, kind="memory_refreshed"),
     ]
 

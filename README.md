@@ -224,8 +224,9 @@ python scripts/analyse_run.py runs/pilot/<run> [--only cost walks] [--days 4 5]
 # One NPC hour by hour: decisions, thoughts, plans, lines said to everyone
 python scripts/analyse_run.py runs/pilot/<run> --trace hilda --days 4
 
-# Watch a run in the graphic replay (pip install -e ".[viz]")
-python src/village/visual_replay/loop.py runs/<run folder>
+# Graphic replay (pip install -e ".[viz]"): pick a run of runs/ or docs/weekend/eval/ in
+# the window, or name one. Escape: pause menu. Click a villager: relations and memories.
+python src/village/visual_replay/loop.py [runs/<run folder>]
 
 # Read a run as a story
 python scripts/timeline.py runs/<run folder> [--day 2] [--npc mara] [--talk] [--memories]

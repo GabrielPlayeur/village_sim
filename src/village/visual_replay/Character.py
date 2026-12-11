@@ -123,6 +123,13 @@ class Character:
         name_label = game_font.render(self.name, True, (255, 255, 255))
         screen.blit(name_label, name_label.get_rect(midbottom=(round(sx), round(sy) - img.get_height() + 30*camera.zoom)))
 
+    def hitbox(self, camera):
+        """The rectangle of the body on screen, a bit wider so it is easy to click."""
+        img = pygame.transform.scale_by(self.image, camera.zoom)
+        sx, sy = camera.world_to_screen(self.pos)
+        frame = img.get_rect(midbottom=(round(sx), round(sy)))
+        return img.get_bounding_rect().move(frame.topleft).inflate(10, 10)
+
     def enter_house(self, house_name):
         if house_name not in CHARACTER_HOUSE_POSITIONS[self.role]:
             print(f"House '{house_name}' not found for character '{self.name}'.")
@@ -207,6 +214,7 @@ class Character:
         """Place le personnage dans un lieu sans animation (annule une marche en cours)."""
         self.itinerary = [[], -1, ""]
         self.direction = pygame.Vector2()
+        self.moving = False
         self.in_house = (True, house_name)
         self.pos = pygame.Vector2(CHARACTER_HOUSE_POSITIONS[self.role][house_name]) 
 

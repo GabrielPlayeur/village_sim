@@ -79,8 +79,14 @@ def test_viewer_opens_the_run_given_on_the_command_line(tmp_path, given):
     assert result.returncode == 0, result.stderr
 
 
-@pytest.mark.parametrize("args", [[], ["no/such/run"]])
-def test_viewer_without_a_run_says_how_to_start_it(tmp_path, args):
+def test_viewer_without_a_run_opens_the_run_list(tmp_path):
+    result = start_viewer(tmp_path)
+
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("args", [["no/such/run"], ["a", "b"]])
+def test_viewer_given_no_such_run_says_how_to_start_it(tmp_path, args):
     result = start_viewer(tmp_path, *args)
 
     assert result.returncode != 0

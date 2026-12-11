@@ -77,7 +77,7 @@ def test_run_information(tmp_path):
     assert run.date == "03/12 23:31"
     assert run.situation == "The festival begins on day 3."
     assert (run.days, run.seed, run.ticks_run) == (4, 2, 96)
-    assert run.villagers[0] == "Eustace Fletcher (guard)"
+    assert run.villagers[0] == ("Eustace Fletcher", "guard")
     assert run.status == "finished"
     assert run.calls == {"decide": 5, "speak": 7}
 

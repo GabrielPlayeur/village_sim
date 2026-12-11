@@ -18,7 +18,7 @@ class RunInfo:
     situation: str = ""
     days: int | None = None
     seed: int | None = None
-    villagers: list[str] = field(default_factory=list)
+    villagers: list[tuple[str, str]] = field(default_factory=list)  # name, role
     status: str = "unfinished"
     ticks_run: int | None = None
     calls: dict[str, int] = field(default_factory=dict)
@@ -60,7 +60,7 @@ def read_run(folder: Path) -> RunInfo:
         days=scenario.get("days"),
         seed=scenario.get("seed"),
         villagers=[
-            f"{c.get('name') or c.get('id')} ({c.get('role', '?')})"
+            (c.get("name") or c.get("id", "?"), c.get("role", "?"))
             for c in config.get("characters", [])
         ],
         status=summary.get("status") or "unfinished",

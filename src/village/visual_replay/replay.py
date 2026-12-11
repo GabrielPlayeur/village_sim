@@ -1,10 +1,10 @@
-import json
 from collections import defaultdict
 
 import pygame
 
 from Character import Character
 from dialogue import Note
+from run_data import read_events
 from speech import TaskBubble, get_font, reading_time
 
 ICON_FOR_KIND = {"work": "work", "rest": "rest", "craft": "craft", "expression": "expression", "leisure": "leisure"}
@@ -50,37 +50,35 @@ class Replay:
         raw = defaultdict(lambda: {"positions": {}, "day": 1, "period": "morning", "tasks": [], "sleeps": [],
                                    "examined": [], "neglected": [], "conversations": []})
         convs = {}
-        with open(path, encoding="utf-8") as f:
-            for line in f:
-                e = json.loads(line)
-                if e["type"] not in USED_TYPES:
-                    continue
-                t, kind, p, actors = e["tick"], e["type"], e["payload"], e["actors"]
-                if kind == "run_started":
-                    meta = p
-                elif kind == "fact_given":
-                    facts.append(p["text"])
-                elif kind == "tick_started":
-                    raw[t].update(positions=p["positions"], day=p["day"], period=p["time_of_day"])
-                elif kind == "activity_started" and p["activity"]["type"] == "task":
-                    raw[t]["tasks"].append((actors[0], p["activity"]["task_kind"] or "work"))
-                elif kind == "sleep_started":
-                    raw[t]["sleeps"].append(actors[0])
-                elif kind == "examined":
-                    raw[t]["examined"].append((actors[0], p["thing"], p["finding"]))
-                elif kind == "duty_neglected":
-                    raw[t]["neglected"].append((actors[0], p["text"]))
-                elif kind == "utterance":
-                    cid = p["conversation_id"] or f"solo_{e['seq']}"        # sans conversation = speech
-                    conv = convs.get(cid)
-                    if conv is None:
-                        conv = convs[cid] = {"location": p["location"], "participants": set(), "messages": []}
-                        raw[t]["conversations"].append(conv)
-                    speaker = actors[0]
-                    target = actors[1] if len(actors) == 2 else None         # None = toute la pièce
-                    kind_ = "whisper" if p["whisper"] else ("talk" if p["conversation_id"] else "speech")
-                    conv["participants"].update([speaker] + ([target] if target else []))
-                    conv["messages"].append((speaker, target, p["text"], kind_, p["emotion"], p["noticed_by"]))
+        for e in read_events(path):
+            if e["type"] not in USED_TYPES:
+                continue
+            t, kind, p, actors = e["tick"], e["type"], e["payload"], e["actors"]
+            if kind == "run_started":
+                meta = p
+            elif kind == "fact_given":
+                facts.append(p["text"])
+            elif kind == "tick_started":
+                raw[t].update(positions=p["positions"], day=p["day"], period=p["time_of_day"])
+            elif kind == "activity_started" and p["activity"]["type"] == "task":
+                raw[t]["tasks"].append((actors[0], p["activity"]["task_kind"] or "work"))
+            elif kind == "sleep_started":
+                raw[t]["sleeps"].append(actors[0])
+            elif kind == "examined":
+                raw[t]["examined"].append((actors[0], p["thing"], p["finding"]))
+            elif kind == "duty_neglected":
+                raw[t]["neglected"].append((actors[0], p["text"]))
+            elif kind == "utterance":
+                cid = p["conversation_id"] or f"solo_{e['seq']}"        # sans conversation = speech
+                conv = convs.get(cid)
+                if conv is None:
+                    conv = convs[cid] = {"location": p["location"], "participants": set(), "messages": []}
+                    raw[t]["conversations"].append(conv)
+                speaker = actors[0]
+                target = actors[1] if len(actors) == 2 else None         # None = toute la pièce
+                kind_ = "whisper" if p["whisper"] else ("talk" if p["conversation_id"] else "speech")
+                conv["participants"].update([speaker] + ([target] if target else []))
+                conv["messages"].append((speaker, target, p["text"], kind_, p["emotion"], p["noticed_by"]))
         return raw, facts, meta
 
     # ------------------------------------------------------------ construction des étapes
@@ -207,8 +205,9 @@ class Replay:
         self.hold = self.step_hold[idx]
         self.log.set_entries(self._log_until(idx))
 
-    def update(self, dt):
-        """À appeler à chaque frame (avec le dt éventuellement accéléré)."""
+    def update(self, dt, advance=True):
+        """À appeler à chaque frame (avec le dt éventuellement accéléré).
+        advance=False : le mode auto attend (une fiche est ouverte)."""
         for p in self.pending:                                      # départs différés
             p[0] -= dt
             if p[0] <= 0:
@@ -216,7 +215,7 @@ class Replay:
         self.pending = [p for p in self.pending if p[0] > 0]
         self._apply_status()
 
-        if self.auto and not self.walking():                        # mode auto
+        if advance and self.auto and not self.walking():            # mode auto
             self.hold -= dt
             if self.hold <= 0:
                 self.forward()
@@ -255,11 +254,15 @@ class Replay:
         mode = "AUTO" if self.auto else "MANUEL"
         txt = f"Jour {day} · {PERIOD_FR[period]} · étape {self.idx + 1}/{len(self.steps)} · {mode} · x{speed}"
         label = get_font(26, bold=True).render(txt, True, (255, 255, 255))
-        hint = get_font(20).render("Gauche / Droite : naviguer    Espace : auto    + / - : vitesse    L : journal",
-                                   True, (220, 220, 220))
-        w = max(label.get_width(), hint.get_width()) + 16
-        bg = pygame.Surface((w, label.get_height() + hint.get_height() + 10), pygame.SRCALPHA)
+        hints = [get_font(20).render(h, True, (220, 220, 220)) for h in
+                 ("Gauche / Droite : naviguer    Espace : auto    + / - : vitesse    L : journal",
+                  "Clic sur un habitant : sa fiche    Échap : pause")]
+        w = max(s.get_width() for s in [label] + hints) + 16
+        h = label.get_height() + sum(s.get_height() for s in hints) + 10
+        bg = pygame.Surface((w, h), pygame.SRCALPHA)
         bg.fill((20, 20, 30, 190))
         screen.blit(bg, (10, 10))
-        screen.blit(label, (18, 14))
-        screen.blit(hint, (18, 14 + label.get_height()))
+        y = 14
+        for line in [label] + hints:
+            screen.blit(line, (18, y))
+            y += line.get_height()
