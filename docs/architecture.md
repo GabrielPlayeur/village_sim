@@ -489,6 +489,7 @@ false), the model asked for and the exact `served_model`. `summary.json` average
 | Embeddings | `agents/embedding.py` |
 | Backends | `llm/mock.py`, `llm/openai_compat.py` |
 | Logs and metrics | `recording/` |
+| Graphic replay (reads the logs only) | `visual_replay/` (`story.py`: logs to moments and steps) |
 
 All paths are under `src/village/`.
 

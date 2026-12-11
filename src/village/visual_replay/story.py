@@ -95,7 +95,7 @@ class Moment:
     day: int
     hour: int
     period: str
-    targets: dict[str, str]
+    targets: dict[str, str]  # where each villager is once the tick has played
     poses: dict[str, str]
     markers: dict[str, str]
     actions: dict[str, Action]

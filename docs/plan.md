@@ -73,7 +73,8 @@ The engine is complete and tested with a mock model. Pilot runs of 1 to 2 days u
 | Interviews of the NPCs: questions, answers, report | done |
 | Judging the answers | to do |
 | Dataset building (filters, split, stats) and LoRA training script | done, to run on the server |
-| Replay viewer, evaluation | to do |
+| Replay viewer (Pygame, reads the logs only) | done |
+| Evaluation | to do |
 
 ## Task list
 
@@ -129,8 +130,9 @@ Decided: we interview at the start and at the end; the model that played the vil
 - [ ] A script that launches many runs (event × seed × model).
 
 ### 6. Replay viewer
-- [ ] Map, animated NPCs, bubbles, whispers, play, pause and jump. It only reads the logs.
-- [ ] Inspection panel: memories, opinions, intentions, and the interview answers.
+- [x] Map, animated NPCs, poses, a dialogue box for conversations and whispers, play, pause, Skip and a timeline to jump. It only reads the logs.
+- [x] Inspection panel: profile, opinions, memories, and the day's actions with their thoughts.
+- [ ] Intentions and the interview answers in the panel.
 
 ### 7. Data (distillation)
 - [ ] Teacher runs on many events.

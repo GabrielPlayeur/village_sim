@@ -208,3 +208,20 @@ package also move to English when the file is touched.
 1. English, clock and Tips, Idle sheet, poses and markers.
 2. Steps one conversation at a time, dialogue box, Skip with summary, thought card, "Today" tab.
 3. Facing and strolling, end-of-day card, banners, timeline, lit windows.
+
+## Changes after the first build
+
+Asked for after playing the weekend runs:
+
+- Villagers stand where the tick leaves them. The engine moves a villager during the tick, before
+  its conversations, so a moment takes its positions from the next tick's start (on the last tick,
+  from the tick's own `go_to` moves). Before, 29 % of the overhearers of one run were drawn in
+  another building, and a walk played under the next tick's thought.
+- A `go_to` aimed at a person reads "going to the bakery to find Bertram Hawthorne", and refused
+  "go and find Bertram Hawthorne": the model often believes the person is somewhere else, and the
+  engine takes the villager to where they really are.
+- No ear icon: "Overheard by …" in the dialogue box is enough.
+- After Skip, the box's button reads "Continue >>" and moves on.
+- The end-of-day card has a "Skip the evening >>" button; S does the same.
+- While auto play is paused, villagers stop strolling and breathing; a walk the player started
+  with Right still ends.

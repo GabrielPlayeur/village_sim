@@ -374,8 +374,7 @@ python scripts/compare_interviews.py runs/eval/teacher/*_missing_coin_101_* runs
 - un juge LLM qui note les réponses aux interviews, et une cinquantaine de réponses notées à la
   main pour le vérifier ;
 - la mesure des performances (appels/s, tokens/s, VRAM de chaque modèle en Q4) ;
-- les graphiques qualité / taille / débit ;
-- le visualiseur de replays.
+- les graphiques qualité / taille / débit.
 
 ---
 
