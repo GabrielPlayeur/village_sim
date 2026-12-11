@@ -99,13 +99,12 @@ def test_an_empty_line_does_not_crash_the_replay(tmp_path, monkeypatch, empty):
     monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
     monkeypatch.syspath_prepend(str(VIEWER))
     import pygame
-    from dialogue import MessageLog
     from replay import Replay
 
     pygame.init()
     pygame.display.set_mode((10, 10))
     run = write_run(tmp_path / "run", empty, to=())
-    replay = Replay(run / "events.jsonl", walk_animations={}, log=MessageLog())
+    replay = Replay(run, walk_animations={})
 
     replay.forward()  # to the step where the line is said
 

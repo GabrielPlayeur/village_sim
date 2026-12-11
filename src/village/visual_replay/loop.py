@@ -14,6 +14,7 @@ from run_menu import RunMenu
 ROOT = Path(__file__).resolve().parents[3]
 MAP_PATH = ROOT / "assets" / "Map" / "map.tmx"
 WALK_SHEET = ROOT / "assets" / "Character" / "Walk" / "16x16 Walk-Sheet.png"
+IDLE_SHEET = ROOT / "assets" / "Character" / "Idle" / "16x16 Idle-Sheet.png"
 RUN_ROOTS = [ROOT / "runs", ROOT / "docs" / "weekend" / "eval"]
 SIZE = (1200, 900)
 USAGE = "usage: python src/village/visual_replay/loop.py [run folder]"
@@ -42,6 +43,7 @@ class App:
         self.roots = roots
         self.map_surface = load_map()
         self.walk_animations = load_sheet(WALK_SHEET)
+        self.idle_animations = load_sheet(IDLE_SHEET)
         self.running = True
         self.view = None
         if run:
@@ -56,10 +58,14 @@ class App:
     def open(self, run):
         try:
             self.view = GameScreen(
-                run, self.map_surface, self.walk_animations, self.screen.get_size()
+                run,
+                self.map_surface,
+                self.walk_animations,
+                self.screen.get_size(),
+                self.idle_animations,
             )
         except Exception as error:  # whatever is wrong with a run, keep the window
-            message = f"Impossible d'ouvrir {run.path.name} : {error!r}"
+            message = f"Cannot open {run.path.name}: {error!r}"
             self.show_runs(run.path, message)
 
     def handle(self, event):

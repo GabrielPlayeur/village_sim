@@ -3,13 +3,13 @@ import math
 
 class Camera:
     def __init__(self, view_size, world_size, max_zoom=6.0):
-        self.vw, self.vh = view_size      # taille de la fenêtre
-        self.ww, self.wh = world_size     # taille de la carte en pixels
-        # zoom minimum : la carte remplit au moins la fenêtre (pas de bords noirs)
+        self.vw, self.vh = view_size      # window size
+        self.ww, self.wh = world_size     # map size in pixels
+        # smallest zoom: the map fills the window (no black edges)
         self.min_zoom = max(self.vw / self.ww, self.vh / self.wh)
         self.max_zoom = max_zoom
         self.zoom = max(self.min_zoom, 1.0)
-        self.x = 0.0   # coin haut-gauche de la vue, en coordonnées monde
+        self.x = 0.0   # top-left corner of the view, in world coordinates
         self.y = 0.0
 
     def clamp(self):
@@ -18,16 +18,33 @@ class Camera:
         self.y = max(0, min(self.y, self.wh - view_h))
 
     def pan(self, dx_screen, dy_screen):
-        """Déplace la caméra de dx/dy pixels *écran* (vitesse constante quel que soit le zoom)."""
+        """Move by dx/dy *screen* pixels (same speed at any zoom)."""
         self.x += dx_screen / self.zoom
         self.y += dy_screen / self.zoom
         self.clamp()
 
+    def pan_to(self, world_point, dt, speed=900):
+        """Move the view centre towards a world point at `speed` screen pixels a second.
+        Returns True once there (or as close as the map edges allow)."""
+        cx, cy = self.x + self.vw / self.zoom / 2, self.y + self.vh / self.zoom / 2
+        dx, dy = world_point[0] - cx, world_point[1] - cy
+        distance = (dx * dx + dy * dy) ** 0.5
+        reach = speed * dt / self.zoom
+        before = (self.x, self.y)
+        if distance <= reach:
+            self.x += dx
+            self.y += dy
+        else:
+            self.x += dx / distance * reach
+            self.y += dy / distance * reach
+        self.clamp()
+        return distance <= reach or (self.x, self.y) == before
+
     def zoom_at(self, screen_pos, factor):
-        """Zoom centré sur un point de l'écran (la position de la souris)."""
+        """Zoom around a point of the screen (the mouse)."""
         wx, wy = self.screen_to_world(screen_pos)
         self.zoom = max(self.min_zoom, min(self.zoom * factor, self.max_zoom))
-        # on recale pour que le point sous la souris reste au même endroit
+        # keep the point under the mouse where it was
         self.x = wx - screen_pos[0] / self.zoom
         self.y = wy - screen_pos[1] / self.zoom
         self.clamp()

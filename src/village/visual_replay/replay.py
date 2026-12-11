@@ -1,268 +1,266 @@
-from collections import defaultdict
+"""From a step of the story to the villagers on screen.
+
+What is shown depends only on the step number, so the player can go forward and back.
+Walks, strolls, typing and Skip's summary are passing things on top of it.
+"""
 
 import pygame
+from Character import CHARACTER_HOUSE_POSITIONS, HOUSE_EXITS, ROLE_TINTS, Character
+from speech import reading_time
+from story import Story
 
-from Character import Character
-from dialogue import Note
-from run_data import read_events
-from speech import TaskBubble, get_font, reading_time
+PERIOD_TINT = {
+    "morning": (255, 248, 235),
+    "afternoon": (255, 255, 255),
+    "evening": (255, 205, 160),
+    "night": (90, 100, 165),
+}
 
-ICON_FOR_KIND = {"work": "work", "rest": "rest", "craft": "craft", "expression": "expression", "leisure": "leisure"}
+LIT = ("evening", "night")  # periods with lit windows
+GLOW = (120, 80, 30)  # added to the map around a lit window
+GLOW_RADIUS = 40  # world pixels
+HOLD_TICK = 2.5  # seconds (auto mode) on a tick step
+STAGGER = 0.6  # seconds between two villagers leaving by the same way
 
-PERIOD_TINT = {"morning": (255, 248, 235), "afternoon": (255, 255, 255),
-               "evening": (255, 205, 160), "night": (90, 100, 165)}
-PERIOD_FR = {"morning": "matin", "afternoon": "après-midi", "evening": "soir", "night": "nuit"}
 
-USED_TYPES = {"run_started", "fact_given", "tick_started", "activity_started", "sleep_started",
-              "utterance", "examined", "duty_neglected"}
-
-HOLD_TICK_START = 2.5      # secondes (mode auto) entre l'arrivée du tick et le premier message
-STAGGER = 0.6
+def sprite_role(info):
+    """The sprite of a villager: their job, or one of three villager colours."""
+    role = info.get("role", "villager")
+    if role == "villager":
+        home = str(info.get("home", ""))
+        role = f"villager_{home[-1]}" if home and home[-1] in "123" else "villager_1"
+    return role if role in ROLE_TINTS else "villager_1"
 
 
 class Replay:
-    """La partie est une suite d'ÉTAPES numérotées : (tick, tour de parole).
-    Tour 0 = début du tick (déplacements + bulles de statut), tour k = k-ième message de chaque discussion.
-    L'état affiché ne dépend que du numéro d'étape : on peut donc avancer ET reculer."""
-
-    def __init__(self, events_path, walk_animations, log):
-        self.log = log
+    def __init__(self, run_dir, walk_animations, idle_animations=None):
+        self.story = Story(run_dir)
         self.auto = False
         self.hold = 0.0
         self.idx = -1
-        self.pending = []        # départs différés : [temps restant, npc, destination]
-        self.statuses = {}       # bulles de statut du tick (npc -> TaskBubble)
-        raw, self.facts, meta = self._load(events_path)
-
+        self.summary = None
+        self.pending = []  # departures put off: [seconds left, npc, destination]
         self.chars = {}
-        for npc_id, info in meta["npcs"].items():
-            role = f"villager_{info['home'][-1]}" if info["role"] == "villager" else info["role"]
-            self.chars[npc_id] = Character(npc_id.capitalize(), role, walk_animations, pos=(0, 0))
+        for npc, info in self.story.npcs.items():
+            self.chars[npc] = Character(
+                npc.capitalize(),
+                sprite_role(info),
+                walk_animations,
+                pos=(0, 0),
+                idle_animations=idle_animations,
+            )
         self.characters = list(self.chars.values())
+        for c in self.characters:
+            c.crowd = self.characters
+        self.goto(0, animate=False)
 
-        self._build(raw)
-        self.clock = (1, "morning", 0)
-        self.goto(0, animate=False)                       # placement initial, sans marche
+    # ------------------------------------------------------------ what is shown
 
-    # ------------------------------------------------------------ lecture du fichier
-    def _load(self, path):
-        meta, facts = None, []
-        raw = defaultdict(lambda: {"positions": {}, "day": 1, "period": "morning", "tasks": [], "sleeps": [],
-                                   "examined": [], "neglected": [], "conversations": []})
-        convs = {}
-        for e in read_events(path):
-            if e["type"] not in USED_TYPES:
-                continue
-            t, kind, p, actors = e["tick"], e["type"], e["payload"], e["actors"]
-            if kind == "run_started":
-                meta = p
-            elif kind == "fact_given":
-                facts.append(p["text"])
-            elif kind == "tick_started":
-                raw[t].update(positions=p["positions"], day=p["day"], period=p["time_of_day"])
-            elif kind == "activity_started" and p["activity"]["type"] == "task":
-                raw[t]["tasks"].append((actors[0], p["activity"]["task_kind"] or "work"))
-            elif kind == "sleep_started":
-                raw[t]["sleeps"].append(actors[0])
-            elif kind == "examined":
-                raw[t]["examined"].append((actors[0], p["thing"], p["finding"]))
-            elif kind == "duty_neglected":
-                raw[t]["neglected"].append((actors[0], p["text"]))
-            elif kind == "utterance":
-                cid = p["conversation_id"] or f"solo_{e['seq']}"        # sans conversation = speech
-                conv = convs.get(cid)
-                if conv is None:
-                    conv = convs[cid] = {"location": p["location"], "participants": set(), "messages": []}
-                    raw[t]["conversations"].append(conv)
-                speaker = actors[0]
-                target = actors[1] if len(actors) == 2 else None         # None = toute la pièce
-                kind_ = "whisper" if p["whisper"] else ("talk" if p["conversation_id"] else "speech")
-                conv["participants"].update([speaker] + ([target] if target else []))
-                conv["messages"].append((speaker, target, p["text"], kind_, p["emotion"], p["noticed_by"]))
-        return raw, facts, meta
+    @property
+    def step(self):
+        return self.story.steps[self.idx]
 
-    # ------------------------------------------------------------ construction des étapes
-    def _build(self, raw):
-        self.ticks, self.steps, self.step_log, self.step_hold = [], [], [], []
-        prev_positions = None
-        for t in sorted(raw):
-            r = raw[t]
-            has_content = r["tasks"] or r["sleeps"] or r["examined"] or r["neglected"] or r["conversations"]
-            moved = prev_positions is None or r["positions"] != prev_positions
-            prev_positions = r["positions"]
-            if not (moved or has_content):
-                continue                                            # tick sans rien à voir : ignoré
+    @property
+    def moment(self):
+        return self.story.moments[self.step.moment]
 
-            targets = dict(r["positions"])                          # où se trouve chacun pendant ce tick
-            for conv in r["conversations"]:
-                for npc in conv["participants"]:
-                    targets[npc] = conv["location"]                 # un interlocuteur arrive sur place
-            status = {}
-            for npc, kind in r["tasks"]:
-                status[npc] = ICON_FOR_KIND.get(kind, "work")
-            for npc in r["sleeps"]:
-                status[npc] = "sleep"
-            for npc, _, _ in r["examined"]:
-                status[npc] = "examine"
-            for npc, _ in r["neglected"]:
-                status[npc] = "duty"
-            notes = [f"{npc.capitalize()} examine : {thing}. {finding}" for npc, thing, finding in r["examined"]]
-            notes += [text for _, text in r["neglected"]]
+    @property
+    def conversation(self):
+        step = self.step
+        if step.kind != "line":
+            return None
+        return self.moment.conversations[step.conversation]
 
-            ti = len(self.ticks)
-            self.ticks.append({"t": t, "day": r["day"], "period": r["period"], "targets": targets,
-                               "status": status, "convs": r["conversations"]})
+    @property
+    def line(self):
+        conversation = self.conversation
+        return conversation.lines[self.step.line] if conversation else None
 
-            rounds = max((len(c["messages"]) for c in r["conversations"]), default=0)
-            for rd in range(rounds + 1):
-                self.steps.append((ti, rd))
-                entries, hold = [], HOLD_TICK_START
-                if rd == 0:
-                    if not self.step_log:                           # tout premier pas : faits de départ
-                        entries += [(None, "note", None, f) for f in self.facts]
-                    entries += [(None, "note", None, n) for n in notes]
-                else:
-                    holds = []
-                    for conv in r["conversations"]:
-                        if len(conv["messages"]) >= rd:
-                            s, tg, txt, k, _, _ = conv["messages"][rd - 1]
-                            entries.append((s, k, tg, txt))
-                            holds.append(reading_time(txt))
-                    hold = max(holds)
-                self.step_log.append(entries)
-                self.step_hold.append(hold)
+    @property
+    def focus(self):
+        """Where the conversation being played takes place."""
+        conversation = self.conversation
+        return conversation.location if conversation else None
 
-    # ------------------------------------------------------------ navigation
+    @property
+    def clock(self):
+        moment = self.moment
+        return moment.day, moment.period, moment.tick
+
+    # ------------------------------------------------------------ moving between steps
+
     def walking(self):
-        return bool(self.pending) or any(c.moving for c in self.characters)
+        return bool(self.pending) or any(c.itinerary[0] for c in self.characters)
 
     def _snap(self):
-        """Termine instantanément les marches en cours et les départs différés."""
+        """End every walk and every put-off departure at once."""
         for _, npc, dest in self.pending:
             self.chars[npc].teleport(dest)
         self.pending = []
         for c in self.characters:
-            if c.moving:
+            if c.itinerary[0]:  # also a walk set off this very frame
                 c.teleport(c.itinerary[2])
 
     def _stagger(self, moves):
-        """moves : [(npc, origine, destination)]. Deux personnages dont les trajets partagent un point de
-        passage (même sortie, même destination, couloir commun) partent à au moins STAGGER secondes d'écart."""
+        """moves: [(npc, destination)]. Two villagers whose routes share a point leave at least
+        STAGGER seconds apart."""
         delays, done = {}, []
-        for npc, _, dest in moves:
+        for npc, dest in moves:
             route = {(round(p.x), round(p.y)) for p in self.chars[npc].build_itinerary(dest)[0]}
-            delays[npc] = max((delays[n] + STAGGER for n, other in done if route & other), default=0.0)
+            delays[npc] = max(
+                (delays[n] + STAGGER for n, other in done if route & other), default=0.0
+            )
             done.append((npc, route))
         return delays
 
-    def _apply_status(self):
-        """Une bulle de statut n'apparaît qu'une fois le personnage arrivé dans le bâtiment."""
+    def _place(self, moment, animate):
+        moves = []
+        for npc, where in moment.targets.items():
+            c = self.chars.get(npc)
+            if c is None or where not in CHARACTER_HOUSE_POSITIONS[c.role]:
+                continue
+            if c.in_house[0] and c.in_house[1] == where:
+                continue
+            if animate and c.in_house[0]:
+                moves.append((npc, where))
+            else:
+                c.teleport(where)
+        for npc, delay in self._stagger(moves).items():
+            dest = moment.targets[npc]
+            if delay <= 0:
+                self.chars[npc].move_to(dest)
+            else:
+                self.pending.append([delay, npc, dest])  # waits in their building
+
+    def _apply_markers(self):
+        """Poses and markers show once the villager has arrived; "walk" shows on the way.
+        Only a villager with nothing to do strolls."""
+        moment = self.moment
         waiting = {npc for _, npc, _ in self.pending}
+        talking = {n for c in moment.conversations for n in c.participants}
         for npc, c in self.chars.items():
-            c.status = self.statuses.get(npc) if not (c.moving or npc in waiting) else None
+            marker = moment.markers.get(npc)
+            on_the_way = c.moving or npc in waiting
+            c.pose = None if on_the_way else moment.poses.get(npc)
+            if on_the_way:
+                c.marker = "walk" if marker == "walk" else None
+            else:
+                c.marker = marker
+            idle = c.pose is None and marker in (None, "walk") and npc not in talking
+            c.stroll = idle and not on_the_way
 
     def goto(self, idx, animate):
         if self.idx >= 0:
             self._snap()
-        ti, rd = self.steps[idx]
-        T = self.ticks[ti]
-        new_tick = self.idx < 0 or self.steps[self.idx][0] != ti
+        for c in self.characters:
+            c.stop_stroll()
+        steps = self.story.steps
+        new_moment = self.idx < 0 or steps[self.idx].moment != steps[idx].moment
         self.idx = idx
+        self.summary = None
+        if new_moment:
+            self._place(self.moment, animate)
 
-        if new_tick:                                                # positions : seulement si on change de tick
-            moves = []
-            for npc, loc in T["targets"].items():
-                c = self.chars[npc]
-                if animate and c.in_house[0] and c.in_house[1] != loc:
-                    moves.append((npc, c.in_house[1], loc))
-                elif not (c.in_house[0] and c.in_house[1] == loc):
-                    c.teleport(loc)
-            for npc, delay in self._stagger(moves).items():
-                dest = T["targets"][npc]
-                if delay <= 0:
-                    self.chars[npc].move_to(dest)
-                else:
-                    self.pending.append([delay, npc, dest])         # il attend dans son bâtiment
-
-        for c in self.characters:                                   # paroles : recalculées depuis l'étape
+        for c in self.characters:
             c.speech = None
-        spoken = set()
-        for conv in T["convs"]:
-            k = min(rd, len(conv["messages"]))                      # une discussion finie garde son dernier message
-            spoken.update(m[0] for m in conv["messages"][:k])       # qui a déjà parlé dans ce tick
-            if k >= 1:
-                s, tg, txt, kind, emo, noticed = conv["messages"][k - 1]
-                self.chars[s].say(txt, kind, self.chars[tg] if tg else None, emo)
-                for n in noticed:                                   # murmure remarqué, sans être entendu
-                    if self.chars[n].speech is None:
-                        self.chars[n].speech = TaskBubble("noticed")
+            if not c.moving:
+                c.facing = (0, False)
+        line = self.line
+        if line is not None and line.speaker in self.chars:
+            speaker = self.chars[line.speaker]
+            speaker.say("…", line.kind, None, line.emotion)
+            listener = self.chars.get(line.target)
+            if listener is not None and not (speaker.moving or listener.moving):
+                speaker.face(listener)
+                listener.face(speaker)
+        self._apply_markers()
+        self.hold = self._hold()
 
-        # statut : affiché tout le tick, sauf pour ceux qui ont déjà parlé
-        self.statuses = {npc: TaskBubble(icon) for npc, icon in T["status"].items() if npc not in spoken}
-        self._apply_status()
-
-        self.clock = (T["day"], T["period"], T["t"])
-        self.hold = self.step_hold[idx]
-        self.log.set_entries(self._log_until(idx))
-
-    def update(self, dt, advance=True):
-        """À appeler à chaque frame (avec le dt éventuellement accéléré).
-        advance=False : le mode auto attend (une fiche est ouverte)."""
-        for p in self.pending:                                      # départs différés
-            p[0] -= dt
-            if p[0] <= 0:
-                self.chars[p[1]].move_to(p[2])
-        self.pending = [p for p in self.pending if p[0] > 0]
-        self._apply_status()
-
-        if advance and self.auto and not self.walking():            # mode auto
-            self.hold -= dt
-            if self.hold <= 0:
-                self.forward()
-
-    def _log_until(self, idx):
-        out = []
-        for i in range(idx, -1, -1):
-            out = self.step_log[i] + out
-            if len(out) >= self.log.maxlen:
-                break
-        return [(Note if s is None else self.chars[s], k, self.chars[tg] if tg else None, txt)
-                for s, k, tg, txt in out]
+    def _hold(self):
+        step = self.step
+        if step.kind == "line":
+            return reading_time(self.line.text)
+        if step.kind == "recap":
+            _, changes = self.story.recap_of(step)
+            return reading_time(" ".join(c.note for c in changes))
+        texts = list(self.moment.banners)
+        if self.idx == 0:
+            texts += self.story.facts
+        return max(HOLD_TICK, reading_time(" ".join(texts))) if texts else HOLD_TICK
 
     def forward(self):
-        if self.idx + 1 < len(self.steps):
+        if self.idx + 1 < len(self.story.steps):
             self.goto(self.idx + 1, animate=True)
-        if self.idx + 1 >= len(self.steps):
+        if self.idx + 1 >= len(self.story.steps):
             self.auto = False
 
     def back(self):
         if self.idx > 0:
             self.goto(self.idx - 1, animate=False)
 
-    def step(self, direction):
+    def step_by(self, direction):
         self.forward() if direction > 0 else self.back()
 
+    def skip(self):
+        """To the last line of the conversation, with its summary shown instead of the line;
+        past the whole end of the day on a recap step."""
+        if self.step.kind == "recap":
+            steps, moment = self.story.steps, self.step.moment
+            after = next((i for i in range(self.idx, len(steps)) if steps[i].moment != moment), None)
+            self.goto(after if after is not None else len(steps) - 1, animate=True)
+            return
+        if self.step.kind != "line":
+            return
+        end = self.story.conversation_end(self.idx)
+        if end != self.idx:
+            self.goto(end, animate=True)
+        self.summary = self.conversation.summary
 
-    # ------------------------------------------------------------ affichage
-    def draw_filter(self, screen):
+    def update(self, dt, advance=True):
+        """Every frame (dt already sped up). advance=False: auto mode waits."""
+        for p in self.pending:
+            p[0] -= dt
+            if p[0] <= 0:
+                self.chars[p[1]].move_to(p[2])
+        self.pending = [p for p in self.pending if p[0] > 0]
+        self._apply_markers()
+
+        if advance and self.auto and not self.walking():
+            self.hold -= dt
+            if self.hold <= 0:
+                self.forward()
+
+    # ------------------------------------------------------------ drawing
+
+    def lit_buildings(self):
+        """Buildings with someone inside, in the evening and at night."""
+        if self.moment.period not in LIT:
+            return set()
+        return {c.in_house[1] for c in self.characters if c.in_house[0] and c.in_house[1] in HOUSE_EXITS}
+
+    def draw_filter(self, screen, camera=None):
         tint = pygame.Surface(screen.get_size())
-        tint.fill(PERIOD_TINT[self.clock[1]])
+        tint.fill(PERIOD_TINT.get(self.moment.period, (255, 255, 255)))
         screen.blit(tint, (0, 0), special_flags=pygame.BLEND_RGB_MULT)
+        if camera is None:
+            return
+        radius = max(4, round(GLOW_RADIUS * camera.zoom))
+        glow = _glow(radius)
+        for place in self.lit_buildings():
+            x, y = HOUSE_EXITS[place]
+            sx, sy = camera.world_to_screen((x, y - 30))
+            screen.blit(glow, glow.get_rect(center=(round(sx), round(sy))), special_flags=pygame.BLEND_RGB_ADD)
 
-    def draw_hud(self, screen, speed=1):
-        day, period, _ = self.clock
-        mode = "AUTO" if self.auto else "MANUEL"
-        txt = f"Jour {day} · {PERIOD_FR[period]} · étape {self.idx + 1}/{len(self.steps)} · {mode} · x{speed}"
-        label = get_font(26, bold=True).render(txt, True, (255, 255, 255))
-        hints = [get_font(20).render(h, True, (220, 220, 220)) for h in
-                 ("Gauche / Droite : naviguer    Espace : auto    + / - : vitesse    L : journal",
-                  "Clic sur un habitant : sa fiche    Échap : pause")]
-        w = max(s.get_width() for s in [label] + hints) + 16
-        h = label.get_height() + sum(s.get_height() for s in hints) + 10
-        bg = pygame.Surface((w, h), pygame.SRCALPHA)
-        bg.fill((20, 20, 30, 190))
-        screen.blit(bg, (10, 10))
-        y = 14
-        for line in [label] + hints:
-            screen.blit(line, (18, y))
-            y += line.get_height()
+
+_glows = {}
+
+
+def _glow(radius):
+    """A warm disc fading to nothing, to add over a window."""
+    if radius not in _glows:
+        surface = pygame.Surface((2 * radius, 2 * radius))
+        for r in range(radius, 0, -2):
+            k = 1 - r / radius
+            pygame.draw.circle(surface, tuple(round(c * k) for c in GLOW), (radius, radius), r)
+        _glows[radius] = surface
+    return _glows[radius]
