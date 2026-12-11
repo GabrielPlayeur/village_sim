@@ -1,4 +1,5 @@
 import pygame
+from speech import Speech, TaskBubble
 from animation import N_FRAMES, direction_to_row
 
 CHARACTER_HOUSE_POSITIONS = {
@@ -54,6 +55,7 @@ ITINERARIES = {
 
 HOUSES = ["house_1", "house_2", "house_3"]
 
+
 def direction_to_point(start: pygame.Vector2, end: pygame.Vector2) -> pygame.Vector2:
     """Vecteur unitaire de start vers end, ou (0, 0) si on y est déjà."""
     d = end - start
@@ -75,6 +77,9 @@ class Character:
         self.in_house = (False, "")  # (True, house_name) if character is inside a house, (False, None) otherwise
         self.direction = pygame.Vector2(0,0) # Direction Left/Right , Up/Down (left = -1, up = -1)
         self.itinerary = [[], -1, ""] # List of points to move to and index of current point
+        self.speech = None
+        self.status = None
+        self.color = ROLE_TINTS[role]
 
     def update(self, dt):
         """direction : pygame.Vector2 (0, 0 si immobile)."""
@@ -191,3 +196,33 @@ class Character:
         path += [pygame.Vector2(p) for p in route]
         path.append(pygame.Vector2(HOUSE_EXITS[house_name]))
         return [path, 0, house_name]
+
+    def say(self, text, kind="talk", target=None, emotion=None):
+        self.speech = Speech(text, kind, target, emotion)
+
+    def do_task(self, icon_name, duration=3.0):
+        self.speech = TaskBubble(icon_name, duration)
+
+    def teleport(self, house_name):
+        """Place le personnage dans un lieu sans animation (annule une marche en cours)."""
+        self.itinerary = [[], -1, ""]
+        self.direction = pygame.Vector2()
+        self.in_house = (True, house_name)
+        self.pos = pygame.Vector2(CHARACTER_HOUSE_POSITIONS[self.role][house_name]) 
+
+    def _blit_bubble(self, bubble, screen, camera):
+        sx, sy = camera.world_to_screen(self.pos)
+        top = sy - 18 * camera.zoom - 16          # au-dessus de la tête et du nom
+        rect = bubble.surface.get_rect(midbottom=(round(sx), round(top)))
+        rect.clamp_ip(screen.get_rect())
+        screen.blit(bubble.surface, rect)
+
+    def draw_status(self, screen, camera):
+        """1re passe : bulles de statut (jamais au-dessus d'une bulle de parole)."""
+        if self.status and not self.speech and not self.moving:
+            self._blit_bubble(self.status, screen, camera)
+
+    def draw_speech(self, screen, camera):
+        """2e passe : bulles de parole, dessinées après tous les statuts."""
+        if self.speech:
+            self._blit_bubble(self.speech, screen, camera)
