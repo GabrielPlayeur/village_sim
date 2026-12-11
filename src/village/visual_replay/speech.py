@@ -99,7 +99,7 @@ class Speech:
         if kind not in ("speech", "talk", "whisper"):
             raise ValueError(f"Type de parole inconnu : {kind!r}")
         self.kind, self.target = kind, target
-        bubble_text = shorten(text)
+        bubble_text = shorten(text).strip() or "..."
         if target is not None:
             bubble_text = f"to {target.name} : {bubble_text}"
         self.surface = build_bubble(bubble_text, kind, EMOTION_BORDER.get(emotion))

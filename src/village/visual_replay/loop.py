@@ -1,6 +1,8 @@
+import sys
+from pathlib import Path
+
 import pygame
 import pytmx
-from pathlib import Path
 
 from Camera import Camera
 from animation import load_sheet
@@ -13,6 +15,22 @@ from replay import Replay
 # base_map.py est dans src/village/visual_replay/ → la racine du projet est 3 niveaux plus haut
 ROOT = Path(__file__).resolve().parents[3]
 MAP_PATH = ROOT / "assets" / "Map" / "map.tmx"
+CHARACTER_DIR = ROOT / "assets" / "Character"
+USAGE = "usage: python src/village/visual_replay/loop.py <dossier du run>"
+
+
+def events_path(args):
+    """Le events.jsonl désigné en ligne de commande (dossier du run ou fichier)."""
+    if len(args) == 1:
+        path = Path(args[0])
+        if path.is_dir():
+            path = path / "events.jsonl"
+        if path.is_file():
+            return path
+    sys.exit(USAGE)
+
+
+EVENTS_PATH = events_path(sys.argv[1:])
 
 pygame.init()
 screen = pygame.display.set_mode((1200, 900))
@@ -41,11 +59,11 @@ SPEED = 400  # pixels écran par seconde
 dragging = False
 
 
-IDLE_ANIMATIONS = load_sheet("assets/Character/idle/16x16 Idle-Sheet.png")
+IDLE_ANIMATIONS = load_sheet(CHARACTER_DIR / "Idle" / "16x16 Idle-Sheet.png")
 
-WALK_ANIMATIONS = load_sheet("assets/Character/walk/16x16 Walk-Sheet.png")
+WALK_ANIMATIONS = load_sheet(CHARACTER_DIR / "Walk" / "16x16 Walk-Sheet.png")
 log = MessageLog()
-replay = Replay(ROOT / "runs" / "20261204-154251_conflict_5_qwen3.6-35b-a3b_1" /"events.jsonl", WALK_ANIMATIONS, log)   # adapte le chemin
+replay = Replay(EVENTS_PATH, WALK_ANIMATIONS, log)
 characters = replay.characters
 
 W, H = screen.get_size()

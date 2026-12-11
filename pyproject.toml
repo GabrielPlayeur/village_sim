@@ -12,6 +12,8 @@ dependencies = ["pydantic>=2.6", "pyyaml>=6.0", "openai>=1.40"]
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
 embeddings = ["sentence-transformers>=3.0"]
+# src/village/visual_replay, the graphic replay of a run.
+viz = ["pygame>=2.6", "pytmx>=3.32"]
 # scripts/train_student.py, on the server (tested with transformers 5.25 and peft 0.22).
 train = ["torch>=2.3", "transformers>=4.56", "peft>=0.12", "accelerate>=0.33"]
 
