@@ -2,10 +2,10 @@
 
 A headless village simulation where NPCs are driven by an LLM. Every run is fully logged,
 so a separate viewer can replay it and the LLM calls can be reused for fine-tuning.
-The project plan is in [docs/plan.md](docs/plan.md), and the code is explained in
-[docs/architecture.md](docs/architecture.md). For a visual tour, open
-[docs/engine_overview.html](docs/engine_overview.html) in a browser (it works offline), or read
-the diagrams in [docs/diagrams/](docs/diagrams/).
+Everything else is in [docs/engine_overview.html](docs/engine_overview.html), a single page that
+works offline in a browser: the project and its decisions, 22 diagrams, the rules of the engine,
+the prompts as the code has them, examples from a real run, how events are written, and how the
+teacher and the students are run.
 
 ## Install
 
@@ -72,12 +72,14 @@ python -m village.run --resume runs/<run folder>           # continue an interru
 
 `--backend openrouter` calls DeepSeek V4.1 Flash 1017 on DeepInfra, reasoning off, with the cost of
 every call logged and `--max-cost-usd` working without prices. Setup, checks, commands and how to
-follow a run live: [docs/openrouter.md](docs/openrouter.md).
+follow a run live: section "Running the teacher and the students" of
+[docs/engine_overview.html](docs/engine_overview.html#running).
 
 ## The teacher on our server
 
 The teacher is Qwen3.6-35B-A3B in FP8, served by vLLM on the server's L20 (46 GB), thinking off.
-Step by step, from the clone to the first run: [docs/server_guide.md](docs/server_guide.md) (in French).
+The server setup, the dataset, the training and the evaluation are in the same section of
+[docs/engine_overview.html](docs/engine_overview.html#running).
 
 ```
 # on the server, in its own environment
@@ -137,7 +139,7 @@ finished events, so that the writer does not tell them again.
 
 The characters, their traits and their relationships are drawn; backstories, goals, secrets and the
 notes of the strongest feelings are left `TODO` for a model:
-[docs/backstories.md](docs/backstories.md) explains how, and
+[docs/engine_overview.html](docs/engine_overview.html#events) explains how, and
 `python scripts/build_village.py --check config/events/drafts/*.yaml` says which files are ready.
 Move a finished file to `config/events/`, which only holds events ready to run.
 
@@ -180,7 +182,7 @@ agreed in a conversation has `call_id: null` and the line that agreed it in `agr
 
 In `action` events, `illegal` means the model chose something impossible in the state it saw.
 `conflict` means it was possible, but another NPC acted first (or, for a request to do something
-together, everyone asked said no). How the engine settles all this: [docs/architecture.md](docs/architecture.md).
+together, everyone asked said no). How the engine settles all this: [docs/engine_overview.html](docs/engine_overview.html#rules).
 
 ## Interviews
 
@@ -224,13 +226,15 @@ python scripts/analyse_run.py runs/pilot/<run> [--only cost walks] [--days 4 5]
 # One NPC hour by hour: decisions, thoughts, plans, lines said to everyone
 python scripts/analyse_run.py runs/pilot/<run> --trace hilda --days 4
 
+# The evaluation runs are delivered as archives (archives/eval/, about 11 MB). Unpack them
+# into runs/eval/ first; pilot runs are never shown.
+python scripts/runs_archive.py unpack
+
 # Graphic replay (pip install -e ".[viz]"): pick a run in the window, or name one. H: tips.
 # Click a villager for their sheet, an icon for their thought. S skips a conversation
 # (then Continue) or the end of a day, Space plays or pauses, T shows the timeline,
 # Escape opens the menu.
 python src/village/visual_replay/loop.py [runs/<run folder>]
-# Play every presented run (docs/weekend/eval/) without a window and report what breaks
-SDL_VIDEODRIVER=dummy python scripts/replay_smoke.py
 
 # Read a run as a story
 python scripts/timeline.py runs/<run folder> [--day 2] [--npc mara] [--talk] [--memories]
@@ -252,12 +256,6 @@ python scripts/compare_runs.py runs/*_rumor_*
 ```
 
 ```
-# Visual documentation: export all diagrams and rebuild docs/engine_overview.html.
-# Run it after any change to a prompt or a diagram: the page shows the prompts as the
-# code has them, and the examples of the last showcase run.
-# Needs Node and a Chrome (npx puppeteer browsers install chrome-headless-shell).
-python scripts/make_diagrams.py
-
-# Replace its examples by those of another run
-python scripts/make_showcase.py runs/<run folder>
+# Archive the evaluation runs of runs/eval/ (one small archive per run, only the new ones)
+python scripts/runs_archive.py pack
 ```

@@ -46,7 +46,7 @@ def build_client(
         sys.exit("--model (or VILLAGE_MODEL) is required to call an API")
     if choice.backend == "openrouter" and not key:
         sys.exit(
-            "OPENROUTER_API_KEY is not set in this shell (see docs/openrouter.md). "
+            "OPENROUTER_API_KEY is not set in this shell (see README.md). "
             "It is read from the environment only."
         )
     return OpenAICompatClient(

@@ -107,12 +107,23 @@ def test_a_broken_file_does_not_hide_the_run(tmp_path):
 def test_runs_are_found_in_every_folder_newest_first(tmp_path):
     from run_data import find_runs
 
-    old = make_run(tmp_path / "runs" / "pilot" / "20261201-100000_a")
+    old = make_run(tmp_path / "runs" / "20261201-100000_a")
     new = make_run(tmp_path / "eval" / "model" / "20261204-100000_b")
 
     runs = find_runs([tmp_path / "runs", tmp_path / "eval", tmp_path / "absent"])
 
     assert [r.path for r in runs] == [new, old]
+
+
+def test_pilot_runs_are_not_listed(tmp_path):
+    from run_data import find_runs
+
+    kept = make_run(tmp_path / "runs" / "20261204-100000_server")
+    make_run(tmp_path / "runs" / "pilot" / "20261203-100000_trial")
+    flagged = make_run(tmp_path / "runs" / "20261205-100000_flagged")
+    (flagged / "run.json").write_text('{"pilot": true}', encoding="utf-8")
+
+    assert [r.path for r in find_runs([tmp_path / "runs"])] == [kept]
 
 
 def test_a_run_of_an_older_engine_still_opens(tmp_path):

@@ -1,5 +1,5 @@
 # Written by scripts/build_village.py --seed 102 --split test.
-# Replace every TODO (docs/backstories.md), then: python scripts/build_village.py --check <this file>
+# Replace every TODO (docs/engine_overview.html), then: python scripts/build_village.py --check <this file>
 id: missing_coin_102
 seed: 102
 split: test

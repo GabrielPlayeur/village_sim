@@ -30,7 +30,7 @@ def load_config(
     if left and not allow_draft:
         raise ValueError(
             f"{event_path} is a draft: {len(left)} TODO left, first {left[:3]}. "
-            "See docs/backstories.md"
+            "See docs/engine_overview.html"
         )
     check_event(event, library)
     village = Village(

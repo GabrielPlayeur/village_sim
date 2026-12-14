@@ -69,13 +69,20 @@ def read_run(folder: Path) -> RunInfo:
     )
 
 
+def is_pilot(folder: Path) -> bool:
+    """A trial run (--pilot): made with other models than the server's, never shown."""
+    flagged = read_json(folder / "run.json").get("pilot") is True
+    return flagged or "pilot" in folder.parts
+
+
 def find_runs(roots: Iterable[Path]) -> list[RunInfo]:
-    """Every run under the roots, newest first (folder names start with the date)."""
+    """Every run under the roots but the pilots, newest first (by folder date)."""
     folders = {
         events.parent
         for root in roots
         if Path(root).is_dir()
         for events in Path(root).rglob("events.jsonl")
     }
+    folders = {folder for folder in folders if not is_pilot(folder)}
     newest = sorted(folders, key=lambda f: (f.name, str(f)), reverse=True)
     return [read_run(folder) for folder in newest]

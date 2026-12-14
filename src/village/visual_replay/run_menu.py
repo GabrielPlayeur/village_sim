@@ -86,7 +86,10 @@ class RunMenu:
         ui.panel(screen, self.list_rect)
         ui.panel(screen, self.detail_rect)
         if not self.runs:
-            message = "No run found in runs/ or docs/weekend/eval/."
+            message = (
+                "No run in runs/. Unpack the evaluation runs: "
+                "python scripts/runs_archive.py unpack"
+            )
             where = (self.list_rect.x + 20, self.list_rect.y + 20)
             ui.paragraph(screen, message, where, self.list_rect.width - 40)
             return

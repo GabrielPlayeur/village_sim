@@ -1,7 +1,7 @@
 """An event: a village of eight characters and the lore that starts its story.
 
 One YAML file per event, in config/events/. scripts/build_village.py writes a draft, where
-the fields only a writer can fill say TODO; a model replaces them (docs/backstories.md),
+the fields only a writer can fill say TODO; a model replaces them (docs/engine_overview.html),
 and the engine refuses files that still contain any.
 """
 

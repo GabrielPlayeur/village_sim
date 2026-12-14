@@ -4,7 +4,7 @@ The engine settles the choices in a random order, so two NPCs may want the same 
 Whoever loses that race and has nothing to go back to is asked again in the same tick,
 and sees who is taken by then. Joint actions (go_to or do_task with companions) are
 settled first: every companion is asked, and does what it answers (see
-docs/architecture.md).
+docs/engine_overview.html).
 """
 
 import random
@@ -305,7 +305,7 @@ def _drop_unknown_intention(npc: NpcState, action: Action) -> dict[str, int]:
 
 
 def _resolve(sim: Simulation, tick: _Tick, job: _Job) -> Trigger | None:
-    """Settle one decision: see the outcomes in docs/architecture.md.
+    """Settle one decision: see the outcomes in docs/engine_overview.html.
 
     Returns a trigger when the NPC lost a race and is left with nothing to do."""
     npc, requested = job.npc, job.decision.action

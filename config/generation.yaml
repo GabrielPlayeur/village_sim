@@ -1,6 +1,6 @@
 # How scripts/build_village.py draws the characters of an event. Names and speech quirks
 # come from Esteban's options.json. Everything written TODO in an event is left to a model:
-# see docs/backstories.md.
+# see docs/engine_overview.html.
 
 # Esteban's names first, then more, so that a name rarely comes back in the dataset: a model
 # should not tie a name to a personality.

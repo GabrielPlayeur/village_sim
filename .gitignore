@@ -2,6 +2,27 @@
 __pycache__/
 *.egg-info/
 .pytest_cache/
-runs/
+.ruff_cache/
 .env
 .secrets
+
+# Runs stay local. The evaluation runs are delivered as archives/eval/*.tar.xz
+# (python scripts/runs_archive.py unpack puts them back in runs/eval/).
+runs/
+
+CLAUDE.md
+.vscode/
+.superpowers/
+
+docs/*
+!docs/engine_overview.html
+
+scripts/affinity_graph.py
+scripts/make_diagrams.py
+scripts/make_showcase.py
+scripts/overview_page.py
+scripts/showcase_interview.py
+scripts/showcase_metrics.py
+scripts/rebuild_summary.py
+scripts/replay_smoke.py
+tests/test_diagrams.py

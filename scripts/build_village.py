@@ -8,7 +8,7 @@ Examples:
       # the same people in another story: rumor_4 must be written; goals become TODO
 
 The same seed and options always give the same file. Fields that only a writer can fill
-say TODO: see docs/backstories.md. Check the result with --check, then move it from
+say TODO: see docs/engine_overview.html. Check the result with --check, then move it from
 config/events/drafts/ to config/events/, which only holds events ready to run.
 """
 
@@ -47,7 +47,7 @@ def dump(event: EventFile) -> str:
         command = f"--twin {event.twin_of} --lore {event.lore}"
     header = (
         f"# Written by scripts/build_village.py {command}.\n"
-        "# Replace every TODO (docs/backstories.md), then:"
+        "# Replace every TODO (docs/engine_overview.html), then:"
         " python scripts/build_village.py --check <this file>\n"
     )
     return header + text

@@ -5,7 +5,7 @@
 #   bash scripts/weekend.sh 2>&1 | tee -a runs/weekend.log
 #   # Ctrl-b d to leave it; tmux attach -t weekend to come back
 #
-# Needs steps 2 to 4 of docs/server_guide.md done (mirrors, project venv, ~/vllm-env).
+# Needs the server set up as in "The server" of docs/engine_overview.html (mirrors, venvs).
 # Phases, in order; each one is skipped when its result is already there, so running the
 # script again after a crash or a reboot goes on where it stopped:
 #   1. download the teacher and the students (resumes cut downloads)

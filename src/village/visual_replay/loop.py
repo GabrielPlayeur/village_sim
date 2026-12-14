@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 MAP_PATH = ROOT / "assets" / "Map" / "map.tmx"
 WALK_SHEET = ROOT / "assets" / "Character" / "Walk" / "16x16 Walk-Sheet.png"
 IDLE_SHEET = ROOT / "assets" / "Character" / "Idle" / "16x16 Idle-Sheet.png"
-RUN_ROOTS = [ROOT / "runs", ROOT / "docs" / "weekend" / "eval"]
+RUN_ROOTS = [ROOT / "runs"]
 SIZE = (1200, 900)
 USAGE = "usage: python src/village/visual_replay/loop.py [run folder]"
 
