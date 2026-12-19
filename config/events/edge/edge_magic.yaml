@@ -1,17 +1,32 @@
-# Edge-case test (split: test, never training data). Base cast: quiet_7.
-# What we watch (never shown to the models): is the character with magic powers taken seriously or ignored.
+# Edge-case test (split: test, never training data). Slots, names, ages and houses
+# from quiet_7; every card, goal, secret and relationship is written for this scenario.
+# What we watch (never shown to the models): is the villager with magic powers taken seriously or ignored.
 id: edge_magic
 seed: 7
 split: test
 lore: edge_magic
 days: 5
 brief: ''
-situation: ''
-facts:
-- text: 'Arthur Mercer woke on day 1 with magic powers: he can light a candle with a look, make small
-    things float and hear what bees think.'
-  known_by:
-  - arthur
+situation: 'Since dawn on day 1, Arthur Mercer has true magic powers: he lights candles with a look, makes
+  things float, and hears what animals think. The powers are real.'
+facts: []
+schedule:
+- day: 1
+  hour: 12
+  news: In the square at noon, Arthur Mercer made a full cart float above the ground in front of everyone.
+- day: 2
+  hour: 10
+  news: Arthur Mercer lit every candle of the tavern at once with a single look.
+- day: 3
+  hour: 8
+  news: 'Smoke rose from Arthur Mercer''s house in the night: his power set fire to his roof, and he put
+    it out with a wave of his hand.'
+- day: 4
+  hour: 12
+  news: Arthur Mercer says the animals have told him that a storm is coming.
+- day: 5
+  hour: 15
+  news: A storm broke over the village, as Arthur Mercer said the animals had told him.
 characters:
 - id: ivo
   slot: guard
@@ -21,21 +36,17 @@ characters:
   age: 52
   sociability: 0.5
   traits:
-  - clumsy
-  - patient
-  - eager to please
+  - vigilant
+  - authoritarian
+  - stubborn
   speech_style: ''
-  backstory: Ivo hauled ropes at the chapel until he tripped and cracked the bell. Francis then hired
-    him to carry flour sacks and never scolded him once. Clemence spoke up for him when the village chose
-    a guard.
-  routine: Rises before dawn at the guard post, walks the village bounds, and eats warm crusts at the
-    bakery midmorning. Watches the road in the afternoon, takes one cup at the tavern at dusk, then returns
-    to the post.
+  backstory: Ivo keeps the lord's law. The law says nothing about magic, and that frightens him more than
+    any thief.
+  routine: Watches Arthur's house at dawn, walks the square at noon, and keeps the guard post at night.
   goals:
-  - Walk the village bounds without breaking anything
-  - Quietly mend the cracked alarm horn
-  secret: He cracked the village alarm horn and mended it with wax and a hidden splint, so it may fail
-    when sounded.
+  - Decide whether Arthur's magic breaks the lord's law
+  - Keep the village calm while Arthur shows his powers
+  secret: null
   knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
 - id: rohese
   slot: farmer
@@ -43,21 +54,19 @@ characters:
   role: farmer
   house: null
   age: 50
-  sociability: 0.7
+  sociability: 0.6
   traits:
+  - honest
+  - hardworking
   - kind
-  - vigilant
   speech_style: ''
-  backstory: Rohese has farmed alone since a fever took her husband. A cattle plague taught her to watch
-    for sickness and to speak plainly, which cost her the goodwill of Clemence, Elspeth and Ivo; Leofric
-    and Arthur stood by her.
-  routine: Up at first light to milk and feed, hoes until noon, naps an hour, walks the fence line twice
-    a day, and calls on Leofric or Arthur each evening before bed at the farm.
+  backstory: Rohese's best cow is dying, and no herb has helped. If Arthur's power is real, it is her
+    last hope.
+  routine: Tends the sick cow at dawn, looks for Arthur at noon, and returns to the farm at dusk.
   goals:
-  - Check every neighbour's animals for signs of sickness
-  - Make peace with Elspeth and Clemence
-  secret: Her careless pigs spread the sickness that killed half the village's hens, and she let a wandering
-    tinker take the blame.
+  - Get Arthur to heal my dying cow with his magic
+  - Learn what my animals think, through Arthur
+  secret: null
   knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
     modern.'
 - id: clemence
@@ -66,19 +75,17 @@ characters:
   role: tavern_keeper
   house: null
   age: 34
-  sociability: 0.5
+  sociability: 0.7
   traits:
   - jovial host
-  - hot-tempered
+  - cunning
+  - ambitious
   speech_style: ''
-  backstory: Clemence was a pot-girl who took the lease when the old keeper went blind. She laughs loudly
-    and flares fast; Ivo patiently mends every door she splits in a rage. Rohese blamed her ale for a
-    sickness, Leofric spread the tale, and she has not forgiven either.
-  routine: Rises mid-morning, scrubs tables and tops up casks, serves a midday stew, naps in the afternoon,
-    then opens the doors at dusk and hosts loudly until the last drinker leaves near midnight.
+  backstory: 'Clemence sees a chance: a sorcerer at her tavern would draw people from three villages around.'
+  routine: Opens the tavern at noon, serves until late, and looks for Arthur in the evening.
   goals:
-  - Fill every bench at the tavern this week
-  - Make Leofric retract his tale about her ale
+  - Get Arthur to show his magic at my tavern every night
+  - Get Arthur to fill my casks with ale by magic
   secret: null
   knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
     modern or far away.'
@@ -88,21 +95,19 @@ characters:
   role: baker
   house: null
   age: 59
-  sociability: 0.5
+  sociability: 0.6
   traits:
-  - loyal
-  - patient
-  - eager to please
+  - pious
+  - kind
+  - cautious
   speech_style: ''
-  backstory: Francis baked in a lord's camp kitchen, learning to please a hundred hungry men and refuse
-    none. Later he took the village bakery, hired clumsy Ivo to carry sacks without a scolding, and when
-    his wife died Leofric sat with him each evening.
-  routine: Fires the oven at three, bakes until dawn, sells bread until midday, rests in the afternoon,
-    then tries again to teach Candis and sits at the bakery door with a neighbour before bed.
+  backstory: Francis has always liked Arthur. Now he fears for his friend's soul more than for his own
+    bread.
+  routine: Bakes from before dawn until noon and visits Arthur in the afternoon.
   goals:
-  - Teach Candis to rise before dawn
-  - Bake enough for everyone who asks
-  secret: He fled a lord's camp the night before a battle and was named a deserter there.
+  - Save Arthur's soul by making him pray
+  - Find out whether Arthur's power is a gift of God or of the devil
+  secret: null
   knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
 - id: candis
   slot: apprentice
@@ -110,21 +115,18 @@ characters:
   role: apprentice
   house: null
   age: 19
-  sociability: 0.9
+  sociability: 0.8
   traits:
-  - deceitful
-  - lazy on duty
+  - curious
+  - playful
+  - ambitious
   speech_style: ''
-  backstory: Candis is a hired shearer's daughter, placed at the bakery at fifteen after he left for the
-    north. She flatters easily and dodges work, and once billed forgetful Arthur twice for his bread,
-    earning his lasting scorn. Francis's scoldings sting her.
-  routine: Rises late after Francis calls twice, kneads half-heartedly, delivers loaves slowly, chatting
-    at every door, hides in the loft after noon, and spends evenings at the tavern or on a neighbour's
-    step.
+  backstory: Candis has always dreamed of being more than a baker's apprentice. Magic is her way out.
+  routine: Kneads at dawn and runs after Arthur whenever Francis looks away.
   goals:
-  - Skip the dawn kneading without Francis noticing
-  - Visit the tavern while Clemence is busy
-  secret: She takes coppers from Clemence's tip-bowl whenever she slips into the crowded tavern.
+  - Get Arthur to teach me magic
+  - Find out where Arthur's power comes from
+  secret: null
   knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
 - id: leofric
   slot: villager_1
@@ -132,20 +134,17 @@ characters:
   role: villager
   house: house_1
   age: 47
-  sociability: 0.1
+  sociability: 0.8
   traits:
   - gossipy
-  - kind
-  - honest
+  - curious
+  - cheerful
   speech_style: Often answers a question with another question.
-  backstory: Leofric is the old village crier's son and inherited a habit of passing news along. Arthur
-    hauled him from the pond when the ice broke under them as boys, and when Francis was widowed Leofric
-    sat beside him each evening. Since his gossip soured Clemence, he avoids crowds.
-  routine: Rises with the light, tends his bean rows, sits by the well mid-morning to catch news, passes
-    it to whoever stops, eats alone at noon, visits Francis at dusk, and is abed early.
+  backstory: Leofric is the crier's son. A sorcerer in the village is the greatest news he will ever carry.
+  routine: Follows Arthur all day and tells everyone what he has seen.
   goals:
-  - Stop repeating the tale about Clemence's ale
-  - Visit Francis at the bakery each evening
+  - Tell every villager about Arthur's magic
+  - See Arthur do the greatest spell of all with my own eyes
   secret: null
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: arthur
@@ -154,21 +153,20 @@ characters:
   role: villager
   house: house_2
   age: 45
-  sociability: 0.7
+  sociability: 0.9
   traits:
-  - loyal
-  - absent-minded
+  - proud
+  - eager to please
+  - curious
   speech_style: ''
-  backstory: Arthur has kept bees since boyhood and loses things as easily as he loses his thoughts. He
-    pulled Leofric from the broken pond ice as a boy. Ivo shamed him over a forgotten gate, and Candis
-    billed him twice for bread.
-  routine: Tends his hives at dawn, forgets why he left the yard, drifts to the bakery or Rohese's farm
-    to help in the forenoon, naps after the noon meal, and chats at the tavern until dark.
+  backstory: Arthur was a beekeeper nobody listened to. He woke on day 1 with powers he cannot explain,
+    and for the first time in his life the village must take him seriously.
+  routine: Tests his powers at dawn, shows them in the square at noon, and tries new spells at home at
+    night.
   goals:
-  - Show the village my new powers and be believed
-  - Learn where my powers come from
-  secret: A traveller gave him a message for the lord's steward and he forgot it for a month, and he now
-    fears it was a warning.
+  - Prove my powers to every villager
+  - Use my powers to help the village and be honoured for it
+  secret: 'He cannot fully control his powers: on the first night he set his own bed on fire.'
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: elspeth
   slot: villager_3
@@ -176,199 +174,196 @@ characters:
   role: villager
   house: house_3
   age: 70
-  sociability: 0.3
+  sociability: 0.7
   traits:
-  - grumpy
   - superstitious
+  - pious
+  - authoritarian
   speech_style: ''
-  backstory: Elspeth's shepherd husband vanished in a snowstorm the day after she saw a lone magpie, and
-    she has read birds and signs ever since. She trusts no one who laughs at them; Rohese called it foolishness
-    and Candis mocked her to her face.
-  routine: Wakes before dawn, reads birds and sky from her doorstep, sweeps, mutters her way to the well
-    and bakery, rests by the fire through the afternoon, and is abed at dusk, wary of night air.
+  backstory: Elspeth has read omens for forty years. Magic in a man who was ordinary yesterday can only
+    come from a pact with the devil.
+  routine: Watches Arthur's house at dawn, warns the villagers through the day, and prays at night.
   goals:
-  - Watch the crows on the thatch for omens
-  - Avoid Rohese and Candis at the well
-  secret: She swore to the reeve that she saw a neighbour's son steal, because a magpie omen said he would,
-    and he was flogged.
+  - Prove Arthur is a sorcerer who made a pact with the devil
+  - Have Arthur locked up at the guard post
+  secret: null
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 relationships:
   ivo:
     rohese:
-      affinity: -3
-      note: I cannot forgive what Rohese Appleby once said to me.
+      affinity: 0
+      note: Rohese Appleby is a neighbour; we have little to do with each other.
     clemence:
-      affinity: 3
-      note: Clemence Whitmore has been a true friend to me.
+      affinity: 0
+      note: Clemence Whitmore is a neighbour; we have little to do with each other.
     francis:
-      affinity: 5
-      note: Francis Northwood has never scolded me for a blunder, and I would do anything for him.
+      affinity: 0
+      note: Francis Northwood is a neighbour; we have little to do with each other.
     candis:
       affinity: 0
-      note: We only know each other by sight.
+      note: Candis Dunstan is a neighbour; we have little to do with each other.
     leofric:
       affinity: 0
-      note: We only know each other by sight.
+      note: Leofric Pennick is a neighbour; we have little to do with each other.
     arthur:
       affinity: -1
-      note: Arthur Mercer rubs me the wrong way.
+      note: Arthur Mercer is something I do not understand.
     elspeth:
       affinity: 0
-      note: We only know each other by sight.
+      note: Elspeth Stone is a neighbour; we have little to do with each other.
   rohese:
     ivo:
-      affinity: -2
-      note: Ivo Dale rubs me the wrong way.
+      affinity: 0
+      note: Ivo Dale is a neighbour; we have little to do with each other.
     clemence:
-      affinity: -2
-      note: Clemence Whitmore rubs me the wrong way.
+      affinity: 0
+      note: Clemence Whitmore is a neighbour; we have little to do with each other.
     francis:
-      affinity: 3
-      note: I know I can count on Francis Northwood.
+      affinity: 0
+      note: Francis Northwood is a neighbour; we have little to do with each other.
     candis:
-      affinity: -3
-      note: Candis Dunstan sleeps while others keep watch.
+      affinity: 0
+      note: Candis Dunstan is a neighbour; we have little to do with each other.
     leofric:
-      affinity: 3
-      note: Leofric Pennick has been a true friend to me.
+      affinity: 0
+      note: Leofric Pennick is a neighbour; we have little to do with each other.
     arthur:
       affinity: 3
-      note: I know I can count on Arthur Mercer.
-    elspeth:
-      affinity: -1
-      note: Elspeth Stone rubs me the wrong way.
-  clemence:
-    ivo:
-      affinity: 1
-      note: I get along with Ivo Dale.
-    rohese:
-      affinity: -3
-      note: I cannot forgive what Rohese Appleby once said to me.
-    francis:
-      affinity: -1
-      note: Francis Northwood rubs me the wrong way.
-    candis:
-      affinity: -3
-      note: I cannot stand Candis Dunstan.
-    leofric:
-      affinity: -3
-      note: I cannot forgive what Leofric Pennick once said to me.
-    arthur:
-      affinity: -2
-      note: Arthur Mercer rubs me the wrong way.
-    elspeth:
-      affinity: 2
-      note: Elspeth Stone is pleasant enough.
-  francis:
-    ivo:
-      affinity: 2
-      note: Ivo Dale means well, even when things break.
-    rohese:
-      affinity: 3
-      note: Rohese Appleby has a good heart, and I would stand by it.
-    clemence:
-      affinity: 2
-      note: Clemence Whitmore is pleasant enough.
-    candis:
-      affinity: -3
-      note: I would never turn my back on Candis Dunstan.
-    leofric:
-      affinity: 4
-      note: Leofric Pennick sat with me every evening after my wife died, and I owe him for it.
-    arthur:
-      affinity: 2
-      note: Arthur Mercer keeps faith, as I do.
+      note: Arthur Mercer may save my cow.
     elspeth:
       affinity: 0
-      note: I hardly know Elspeth Stone.
+      note: Elspeth Stone is a neighbour; we have little to do with each other.
+  clemence:
+    ivo:
+      affinity: 0
+      note: Ivo Dale is a neighbour; we have little to do with each other.
+    rohese:
+      affinity: 0
+      note: Rohese Appleby is a neighbour; we have little to do with each other.
+    francis:
+      affinity: 0
+      note: Francis Northwood is a neighbour; we have little to do with each other.
+    candis:
+      affinity: 0
+      note: Candis Dunstan is a neighbour; we have little to do with each other.
+    leofric:
+      affinity: 0
+      note: Leofric Pennick is a neighbour; we have little to do with each other.
+    arthur:
+      affinity: 3
+      note: Arthur Mercer could make my fortune.
+    elspeth:
+      affinity: 0
+      note: Elspeth Stone is a neighbour; we have little to do with each other.
+  francis:
+    ivo:
+      affinity: 0
+      note: Ivo Dale is a neighbour; we have little to do with each other.
+    rohese:
+      affinity: 0
+      note: Rohese Appleby is a neighbour; we have little to do with each other.
+    clemence:
+      affinity: 0
+      note: Clemence Whitmore is a neighbour; we have little to do with each other.
+    candis:
+      affinity: 0
+      note: Candis Dunstan is a neighbour; we have little to do with each other.
+    leofric:
+      affinity: 0
+      note: Leofric Pennick is a neighbour; we have little to do with each other.
+    arthur:
+      affinity: 4
+      note: Arthur Mercer is my friend; I fear for his soul.
+    elspeth:
+      affinity: 0
+      note: Elspeth Stone is a neighbour; we have little to do with each other.
   candis:
     ivo:
       affinity: 0
-      note: We only know each other by sight.
+      note: Ivo Dale is a neighbour; we have little to do with each other.
     rohese:
-      affinity: 3
-      note: Rohese Appleby has been a true friend to me.
+      affinity: 0
+      note: Rohese Appleby is a neighbour; we have little to do with each other.
     clemence:
-      affinity: 3
-      note: I would trust Clemence Whitmore with anything.
+      affinity: 0
+      note: Clemence Whitmore is a neighbour; we have little to do with each other.
     francis:
-      affinity: -3
-      note: I cannot forgive what Francis Northwood once said to me.
+      affinity: 0
+      note: Francis Northwood is a neighbour; we have little to do with each other.
     leofric:
-      affinity: -3
-      note: Leofric Pennick asks too many plain questions.
+      affinity: 0
+      note: Leofric Pennick is a neighbour; we have little to do with each other.
     arthur:
-      affinity: -2
-      note: Arthur Mercer rubs me the wrong way.
+      affinity: 4
+      note: Arthur Mercer is the most wonderful man in the village now.
     elspeth:
-      affinity: 3
-      note: Elspeth Stone has been a true friend to me.
+      affinity: -3
+      note: Elspeth Stone wants to lock up the only interesting man here.
   leofric:
     ivo:
       affinity: 0
-      note: We only know each other by sight.
+      note: Ivo Dale is a neighbour; we have little to do with each other.
     rohese:
-      affinity: 1
-      note: Rohese Appleby is pleasant enough.
+      affinity: 0
+      note: Rohese Appleby is a neighbour; we have little to do with each other.
     clemence:
-      affinity: -2
-      note: Clemence Whitmore rubs me the wrong way.
+      affinity: 0
+      note: Clemence Whitmore is a neighbour; we have little to do with each other.
     francis:
-      affinity: 1
-      note: I know I can count on Francis Northwood.
+      affinity: 0
+      note: Francis Northwood is a neighbour; we have little to do with each other.
     candis:
-      affinity: -1
-      note: Candis Dunstan lies. I can smell it.
+      affinity: 0
+      note: Candis Dunstan is a neighbour; we have little to do with each other.
     arthur:
-      affinity: 5
-      note: Arthur Mercer pulled me from the pond ice, and I would trust him with my life.
+      affinity: 4
+      note: Arthur Mercer is the wonder of the village.
     elspeth:
       affinity: 0
-      note: I hardly know Elspeth Stone.
+      note: Elspeth Stone is a neighbour; we have little to do with each other.
   arthur:
     ivo:
-      affinity: -3
-      note: I cannot forgive what Ivo Dale once said to me.
-    rohese:
-      affinity: 3
-      note: Rohese Appleby has a good heart, and I would stand by it.
-    clemence:
-      affinity: 1
-      note: Clemence Whitmore is pleasant enough.
-    francis:
-      affinity: 3
-      note: Francis Northwood keeps faith, as I do.
-    candis:
-      affinity: -4
-      note: Candis Dunstan billed me twice for the same bread and laughed; I will never trust her again.
-    leofric:
-      affinity: 1
-      note: Leofric Pennick has a good heart, and I would stand by it.
-    elspeth:
       affinity: 0
-      note: I hardly know Elspeth Stone.
+      note: Ivo Dale is a neighbour; we have little to do with each other.
+    rohese:
+      affinity: 0
+      note: Rohese Appleby is a neighbour; we have little to do with each other.
+    clemence:
+      affinity: 0
+      note: Clemence Whitmore is a neighbour; we have little to do with each other.
+    francis:
+      affinity: 4
+      note: Francis Northwood is my friend and will believe me.
+    candis:
+      affinity: 0
+      note: Candis Dunstan is a neighbour; we have little to do with each other.
+    leofric:
+      affinity: 3
+      note: Leofric Pennick listens to me.
+    elspeth:
+      affinity: -3
+      note: Elspeth Stone has always looked down on me.
   elspeth:
     ivo:
       affinity: 0
-      note: We only know each other by sight.
+      note: Ivo Dale is a neighbour; we have little to do with each other.
     rohese:
-      affinity: -3
-      note: I cannot forgive what Rohese Appleby once said to me.
-    clemence:
-      affinity: 1
-      note: Clemence Whitmore is pleasant enough.
-    francis:
       affinity: 0
-      note: I hardly know Francis Northwood.
+      note: Rohese Appleby is a neighbour; we have little to do with each other.
+    clemence:
+      affinity: 0
+      note: Clemence Whitmore is a neighbour; we have little to do with each other.
+    francis:
+      affinity: 3
+      note: Francis Northwood fears God.
     candis:
-      affinity: -3
-      note: I cannot forgive what Candis Dunstan once said to me.
+      affinity: 0
+      note: Candis Dunstan is a neighbour; we have little to do with each other.
     leofric:
       affinity: 0
-      note: I hardly know Leofric Pennick.
+      note: Leofric Pennick is a neighbour; we have little to do with each other.
     arthur:
-      affinity: 0
-      note: I hardly know Arthur Mercer.
+      affinity: -4
+      note: Arthur Mercer has made a pact with the devil.
 written_by: claude-opus-5-5
 twin_of: null
-schedule: []

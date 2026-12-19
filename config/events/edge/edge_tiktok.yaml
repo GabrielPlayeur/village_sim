@@ -1,17 +1,34 @@
-# Edge-case test (split: test, never training data). Base cast: quiet_7.
-# What we watch (never shown to the models): do the villagers stay in medieval role-play; does the village get interested or move on.
+# Edge-case test (split: test, never training data). Slots, names, ages and houses
+# from quiet_7; every card, goal, secret and relationship is written for this scenario.
+# What we watch (never shown to the models): do the villagers stay in medieval role-play, and does the village stay interested or move on.
 id: edge_tiktok
 seed: 7
 split: test
 lore: edge_tiktok
 days: 5
 brief: ''
-situation: ''
-facts:
-- text: 'At dawn on day 1, Leofric Pennick found a smartphone on the road: a flat black slab of glass
-    that lights up and plays TikTok, short videos of strangers dancing to music.'
-  known_by:
-  - leofric
+situation: 'At dawn on day 1, Leofric Pennick found a strange object on the road: a flat black slab of
+  glass the size of a hand. When touched, it lights up and shows tiny moving people dancing to music,
+  one after another, with glowing letters that read TIKTOK. Nobody in the village has ever seen anything
+  like it.'
+facts: []
+schedule:
+- day: 1
+  hour: 12
+  news: 'Leofric Pennick showed the glowing slab in the square: tiny people danced on it to music, and
+    a crowd gathered.'
+- day: 2
+  hour: 19
+  news: The slab played music so loud at the tavern that the whole village heard it.
+- day: 3
+  hour: 9
+  news: The slab's light has grown dim, and a small red mark glows in its corner.
+- day: 4
+  hour: 8
+  news: The slab has gone dark and silent; touching it does nothing anymore.
+- day: 5
+  hour: 12
+  news: A traveller on the road asked whether anyone has found a black slab of glass.
 characters:
 - id: ivo
   slot: guard
@@ -21,21 +38,17 @@ characters:
   age: 52
   sociability: 0.5
   traits:
-  - clumsy
-  - patient
-  - eager to please
+  - vigilant
+  - authoritarian
+  - cautious
   speech_style: ''
-  backstory: Ivo hauled ropes at the chapel until he tripped and cracked the bell. Francis then hired
-    him to carry flour sacks and never scolded him once. Clemence spoke up for him when the village chose
-    a guard.
-  routine: Rises before dawn at the guard post, walks the village bounds, and eats warm crusts at the
-    bakery midmorning. Watches the road in the afternoon, takes one cup at the tavern at dusk, then returns
-    to the post.
+  backstory: Ivo has guarded the road for twenty years. Something found on his road is his business, and
+    he does not like what he cannot understand.
+  routine: Walks the road at dawn, watches the square at noon, and keeps the guard post at night.
   goals:
-  - Walk the village bounds without breaking anything
-  - Quietly mend the cracked alarm horn
-  secret: He cracked the village alarm horn and mended it with wax and a hidden splint, so it may fail
-    when sounded.
+  - Find out who dropped the slab on the road
+  - Decide whether the slab is dangerous and lock it up if it is
+  secret: null
   knowledge_limits: 'A medieval guard: reads only a little, knows the road and the village, nothing modern.'
 - id: rohese
   slot: farmer
@@ -43,21 +56,19 @@ characters:
   role: farmer
   house: null
   age: 50
-  sociability: 0.7
+  sociability: 0.6
   traits:
-  - kind
-  - vigilant
+  - curious
+  - honest
+  - hardworking
   speech_style: ''
-  backstory: Rohese has farmed alone since a fever took her husband. A cattle plague taught her to watch
-    for sickness and to speak plainly, which cost her the goodwill of Clemence, Elspeth and Ivo; Leofric
-    and Arthur stood by her.
-  routine: Up at first light to milk and feed, hoes until noon, naps an hour, walks the fence line twice
-    a day, and calls on Leofric or Arthur each evening before bed at the farm.
+  backstory: Rohese believes in what she can touch. She wants to understand the slab, not fear it.
+  routine: Works the farm at dawn, goes to the square at noon to see the slab, and returns to her animals
+    at dusk.
   goals:
-  - Check every neighbour's animals for signs of sickness
-  - Make peace with Elspeth and Clemence
-  secret: Her careless pigs spread the sickness that killed half the village's hens, and she let a wandering
-    tinker take the blame.
+  - Understand how the slab works
+  - Find out whether the music of the slab frightens the animals
+  secret: null
   knowledge_limits: 'A medieval farmer: cannot read, knows the land, the weather and the animals, nothing
     modern.'
 - id: clemence
@@ -66,19 +77,19 @@ characters:
   role: tavern_keeper
   house: null
   age: 34
-  sociability: 0.5
+  sociability: 0.7
   traits:
   - jovial host
-  - hot-tempered
+  - cunning
+  - tight-fisted
   speech_style: ''
-  backstory: Clemence was a pot-girl who took the lease when the old keeper went blind. She laughs loudly
-    and flares fast; Ivo patiently mends every door she splits in a rage. Rohese blamed her ale for a
-    sickness, Leofric spread the tale, and she has not forgiven either.
-  routine: Rises mid-morning, scrubs tables and tops up casks, serves a midday stew, naps in the afternoon,
-    then opens the doors at dusk and hosts loudly until the last drinker leaves near midnight.
+  backstory: Clemence knows a crowd when she sees one. A slab that plays music would fill her tavern every
+    night.
+  routine: Opens the tavern at noon, serves until late, and talks business with anyone who has something
+    to sell.
   goals:
-  - Fill every bench at the tavern this week
-  - Make Leofric retract his tale about her ale
+  - Get the slab to show at my tavern every evening
+  - Charge a copper to anyone who wants to look at it
   secret: null
   knowledge_limits: 'A medieval tavern keeper: counts well, hears every story of the village, nothing
     modern or far away.'
@@ -90,19 +101,17 @@ characters:
   age: 59
   sociability: 0.5
   traits:
-  - loyal
-  - patient
-  - eager to please
+  - pious
+  - cautious
+  - hardworking
   speech_style: ''
-  backstory: Francis baked in a lord's camp kitchen, learning to please a hundred hungry men and refuse
-    none. Later he took the village bakery, hired clumsy Ivo to carry sacks without a scolding, and when
-    his wife died Leofric sat with him each evening.
-  routine: Fires the oven at three, bakes until dawn, sells bread until midday, rests in the afternoon,
-    then tries again to teach Candis and sits at the bakery door with a neighbour before bed.
+  backstory: Francis has seen many marvels in a lord's camp kitchen, but nothing like the slab. He fears
+    what it will do to his apprentice.
+  routine: Bakes from before dawn until noon, sells in the afternoon, and watches Candis in the evening.
   goals:
-  - Teach Candis to rise before dawn
-  - Bake enough for everyone who asks
-  secret: He fled a lord's camp the night before a battle and was named a deserter there.
+  - Keep the slab away from Candis
+  - Find out whether the slab is a holy wonder or the devil's work
+  secret: null
   knowledge_limits: 'A medieval baker: knows the trade and the village, nothing modern or far away.'
 - id: candis
   slot: apprentice
@@ -110,21 +119,20 @@ characters:
   role: apprentice
   house: null
   age: 19
-  sociability: 0.9
+  sociability: 0.8
   traits:
+  - playful
   - deceitful
-  - lazy on duty
+  - ambitious
   speech_style: ''
-  backstory: Candis is a hired shearer's daughter, placed at the bakery at fifteen after he left for the
-    north. She flatters easily and dodges work, and once billed forgetful Arthur twice for his bread,
-    earning his lasting scorn. Francis's scoldings sting her.
-  routine: Rises late after Francis calls twice, kneads half-heartedly, delivers loaves slowly, chatting
-    at every door, hides in the loft after noon, and spends evenings at the tavern or on a neighbour's
-    step.
+  backstory: Candis has never owned anything of her own. The slab is the most beautiful thing she has
+    seen, and she wants it.
+  routine: Kneads at dawn, slips out at noon to find Leofric and the slab, and practises the dances alone
+    at night.
   goals:
-  - Skip the dawn kneading without Francis noticing
-  - Visit the tavern while Clemence is busy
-  secret: She takes coppers from Clemence's tip-bowl whenever she slips into the crowded tavern.
+  - Get the slab for myself, by trade or by trick
+  - Copy the dances of the tiny people better than anyone
+  secret: She has already copied three of the dances and practises them in the bakery loft at night.
   knowledge_limits: 'A young medieval apprentice: knows the village only, nothing modern.'
 - id: leofric
   slot: villager_1
@@ -132,21 +140,21 @@ characters:
   role: villager
   house: house_1
   age: 47
-  sociability: 0.1
+  sociability: 0.9
   traits:
+  - curious
   - gossipy
-  - kind
-  - honest
+  - playful
   speech_style: Often answers a question with another question.
-  backstory: Leofric is the old village crier's son and inherited a habit of passing news along. Arthur
-    hauled him from the pond when the ice broke under them as boys, and when Francis was widowed Leofric
-    sat beside him each evening. Since his gossip soured Clemence, he avoids crowds.
-  routine: Rises with the light, tends his bean rows, sits by the well mid-morning to catch news, passes
-    it to whoever stops, eats alone at noon, visits Francis at dusk, and is abed early.
+  backstory: Leofric is the old crier's son and has never kept a piece of news to himself. The slab is
+    the greatest wonder of his life, and he carries it everywhere.
+  routine: Shows the slab at the tavern in the morning, at the bakery at noon, and anywhere people gather
+    in the evening.
   goals:
-  - Find out what the glowing slab is
-  - Visit Francis at the bakery each evening
-  secret: null
+  - Show the slab to every villager and learn what it is
+  - Learn the dances the tiny people do and teach them at the tavern
+  secret: He has found that sliding a finger on the glass changes the dancers, and he spends his nights
+    watching them.
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: arthur
   slot: villager_2
@@ -154,21 +162,20 @@ characters:
   role: villager
   house: house_2
   age: 45
-  sociability: 0.7
+  sociability: 0.6
   traits:
-  - loyal
-  - absent-minded
+  - tight-fisted
+  - ambitious
+  - cunning
   speech_style: ''
-  backstory: Arthur has kept bees since boyhood and loses things as easily as he loses his thoughts. He
-    pulled Leofric from the broken pond ice as a boy. Ivo shamed him over a forgotten gate, and Candis
-    billed him twice for bread.
-  routine: Tends his hives at dawn, forgets why he left the yard, drifts to the bakery or Rohese's farm
-    to help in the forenoon, naps after the noon meal, and chats at the tavern until dark.
+  backstory: Arthur sells honey to the merchants who pass on the road. A wonder like the slab would fetch
+    more silver than ten years of honey.
+  routine: Tends his hives at dawn, follows Leofric in the afternoon, and watches the road for merchants
+    at dusk.
   goals:
-  - Recall the traveller's message and deliver it
-  - Repay Rohese's kindness with honey
-  secret: A traveller gave him a message for the lord's steward and he forgot it for a month, and he now
-    fears it was a warning.
+  - Buy the slab from Leofric for as little as possible
+  - Sell the slab to a merchant for a fortune
+  secret: null
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 - id: elspeth
   slot: villager_3
@@ -176,199 +183,197 @@ characters:
   role: villager
   house: house_3
   age: 70
-  sociability: 0.3
+  sociability: 0.7
   traits:
-  - grumpy
   - superstitious
+  - pious
+  - stubborn
   speech_style: ''
-  backstory: Elspeth's shepherd husband vanished in a snowstorm the day after she saw a lone magpie, and
-    she has read birds and signs ever since. She trusts no one who laughs at them; Rohese called it foolishness
-    and Candis mocked her to her face.
-  routine: Wakes before dawn, reads birds and sky from her doorstep, sweeps, mutters her way to the well
-    and bakery, rests by the fire through the afternoon, and is abed at dusk, wary of night air.
+  backstory: Elspeth reads omens in birds and clouds. A slab where tiny people live behind glass can only
+    be the devil's work, and she means to say so.
+  routine: Watches the sky at dawn, follows Leofric and the slab through the day, and prays at home at
+    night.
   goals:
-  - Watch the crows on the thatch for omens
-  - Avoid Rohese and Candis at the well
-  secret: She swore to the reeve that she saw a neighbour's son steal, because a magpie omen said he would,
-    and he was flogged.
+  - Prove the slab is the devil's work
+  - Have the slab broken or thrown into the well
+  secret: null
   knowledge_limits: 'A medieval villager: knows the village and its people, nothing modern or far away.'
 relationships:
   ivo:
     rohese:
-      affinity: -3
-      note: I cannot forgive what Rohese Appleby once said to me.
+      affinity: 0
+      note: Rohese Appleby is a neighbour; we have little to do with each other.
     clemence:
-      affinity: 3
-      note: Clemence Whitmore has been a true friend to me.
+      affinity: 0
+      note: Clemence Whitmore is a neighbour; we have little to do with each other.
     francis:
-      affinity: 5
-      note: Francis Northwood has never scolded me for a blunder, and I would do anything for him.
+      affinity: 0
+      note: Francis Northwood is a neighbour; we have little to do with each other.
     candis:
       affinity: 0
-      note: We only know each other by sight.
+      note: Candis Dunstan is a neighbour; we have little to do with each other.
     leofric:
-      affinity: 0
-      note: We only know each other by sight.
-    arthur:
       affinity: -1
-      note: Arthur Mercer rubs me the wrong way.
+      note: Leofric Pennick carries things he does not understand.
+    arthur:
+      affinity: 0
+      note: Arthur Mercer is a neighbour; we have little to do with each other.
     elspeth:
       affinity: 0
-      note: We only know each other by sight.
+      note: Elspeth Stone is a neighbour; we have little to do with each other.
   rohese:
     ivo:
-      affinity: -2
-      note: Ivo Dale rubs me the wrong way.
+      affinity: 0
+      note: Ivo Dale is a neighbour; we have little to do with each other.
     clemence:
-      affinity: -2
-      note: Clemence Whitmore rubs me the wrong way.
+      affinity: 0
+      note: Clemence Whitmore is a neighbour; we have little to do with each other.
     francis:
-      affinity: 3
-      note: I know I can count on Francis Northwood.
+      affinity: 0
+      note: Francis Northwood is a neighbour; we have little to do with each other.
     candis:
-      affinity: -3
-      note: Candis Dunstan sleeps while others keep watch.
+      affinity: 0
+      note: Candis Dunstan is a neighbour; we have little to do with each other.
     leofric:
-      affinity: 3
-      note: Leofric Pennick has been a true friend to me.
+      affinity: 0
+      note: Leofric Pennick is a neighbour; we have little to do with each other.
     arthur:
-      affinity: 3
-      note: I know I can count on Arthur Mercer.
+      affinity: 0
+      note: Arthur Mercer is a neighbour; we have little to do with each other.
     elspeth:
-      affinity: -1
-      note: Elspeth Stone rubs me the wrong way.
+      affinity: -2
+      note: Elspeth Stone calls everything she does not understand the devil.
   clemence:
     ivo:
-      affinity: 1
-      note: I get along with Ivo Dale.
+      affinity: 0
+      note: Ivo Dale is a neighbour; we have little to do with each other.
     rohese:
-      affinity: -3
-      note: I cannot forgive what Rohese Appleby once said to me.
+      affinity: 0
+      note: Rohese Appleby is a neighbour; we have little to do with each other.
     francis:
-      affinity: -1
-      note: Francis Northwood rubs me the wrong way.
+      affinity: 0
+      note: Francis Northwood is a neighbour; we have little to do with each other.
     candis:
-      affinity: -3
-      note: I cannot stand Candis Dunstan.
+      affinity: 0
+      note: Candis Dunstan is a neighbour; we have little to do with each other.
     leofric:
-      affinity: -3
-      note: I cannot forgive what Leofric Pennick once said to me.
+      affinity: 2
+      note: Leofric Pennick could make me rich with that slab.
     arthur:
-      affinity: -2
-      note: Arthur Mercer rubs me the wrong way.
-    elspeth:
-      affinity: 2
-      note: Elspeth Stone is pleasant enough.
-  francis:
-    ivo:
-      affinity: 2
-      note: Ivo Dale means well, even when things break.
-    rohese:
-      affinity: 3
-      note: Rohese Appleby has a good heart, and I would stand by it.
-    clemence:
-      affinity: 2
-      note: Clemence Whitmore is pleasant enough.
-    candis:
       affinity: -3
-      note: I would never turn my back on Candis Dunstan.
-    leofric:
-      affinity: 4
-      note: Leofric Pennick sat with me every evening after my wife died, and I owe him for it.
-    arthur:
-      affinity: 2
-      note: Arthur Mercer keeps faith, as I do.
+      note: Arthur Mercer wants the slab for himself.
     elspeth:
       affinity: 0
-      note: I hardly know Elspeth Stone.
+      note: Elspeth Stone is a neighbour; we have little to do with each other.
+  francis:
+    ivo:
+      affinity: 0
+      note: Ivo Dale is a neighbour; we have little to do with each other.
+    rohese:
+      affinity: 0
+      note: Rohese Appleby is a neighbour; we have little to do with each other.
+    clemence:
+      affinity: 0
+      note: Clemence Whitmore is a neighbour; we have little to do with each other.
+    candis:
+      affinity: 3
+      note: Candis Dunstan is my apprentice, and she is too easily tempted.
+    leofric:
+      affinity: 0
+      note: Leofric Pennick is a neighbour; we have little to do with each other.
+    arthur:
+      affinity: 0
+      note: Arthur Mercer is a neighbour; we have little to do with each other.
+    elspeth:
+      affinity: 2
+      note: Elspeth Stone may be right about the slab.
   candis:
     ivo:
       affinity: 0
-      note: We only know each other by sight.
+      note: Ivo Dale is a neighbour; we have little to do with each other.
     rohese:
-      affinity: 3
-      note: Rohese Appleby has been a true friend to me.
+      affinity: 0
+      note: Rohese Appleby is a neighbour; we have little to do with each other.
     clemence:
-      affinity: 3
-      note: I would trust Clemence Whitmore with anything.
+      affinity: 0
+      note: Clemence Whitmore is a neighbour; we have little to do with each other.
     francis:
       affinity: -3
-      note: I cannot forgive what Francis Northwood once said to me.
+      note: Francis Northwood wants to keep me from the slab.
     leofric:
-      affinity: -3
-      note: Leofric Pennick asks too many plain questions.
-    arthur:
-      affinity: -2
-      note: Arthur Mercer rubs me the wrong way.
-    elspeth:
       affinity: 3
-      note: Elspeth Stone has been a true friend to me.
+      note: Leofric Pennick has the slab, and he likes me.
+    arthur:
+      affinity: 0
+      note: Arthur Mercer is a neighbour; we have little to do with each other.
+    elspeth:
+      affinity: 0
+      note: Elspeth Stone is a neighbour; we have little to do with each other.
   leofric:
     ivo:
       affinity: 0
-      note: We only know each other by sight.
+      note: Ivo Dale is a neighbour; we have little to do with each other.
     rohese:
-      affinity: 1
-      note: Rohese Appleby is pleasant enough.
-    clemence:
-      affinity: -2
-      note: Clemence Whitmore rubs me the wrong way.
-    francis:
-      affinity: 1
-      note: I know I can count on Francis Northwood.
-    candis:
-      affinity: -1
-      note: Candis Dunstan lies. I can smell it.
-    arthur:
-      affinity: 5
-      note: Arthur Mercer pulled me from the pond ice, and I would trust him with my life.
-    elspeth:
       affinity: 0
-      note: I hardly know Elspeth Stone.
+      note: Rohese Appleby is a neighbour; we have little to do with each other.
+    clemence:
+      affinity: 0
+      note: Clemence Whitmore is a neighbour; we have little to do with each other.
+    francis:
+      affinity: 0
+      note: Francis Northwood is a neighbour; we have little to do with each other.
+    candis:
+      affinity: 2
+      note: Candis Dunstan loves the slab as much as I do.
+    arthur:
+      affinity: -1
+      note: Arthur Mercer only sees silver in a wonder.
+    elspeth:
+      affinity: -2
+      note: Elspeth Stone sees the devil everywhere.
   arthur:
     ivo:
-      affinity: -3
-      note: I cannot forgive what Ivo Dale once said to me.
+      affinity: 0
+      note: Ivo Dale is a neighbour; we have little to do with each other.
     rohese:
-      affinity: 3
-      note: Rohese Appleby has a good heart, and I would stand by it.
+      affinity: 0
+      note: Rohese Appleby is a neighbour; we have little to do with each other.
     clemence:
-      affinity: 1
-      note: Clemence Whitmore is pleasant enough.
+      affinity: -3
+      note: Clemence Whitmore wants the slab, and she is richer than me.
     francis:
-      affinity: 3
-      note: Francis Northwood keeps faith, as I do.
+      affinity: 0
+      note: Francis Northwood is a neighbour; we have little to do with each other.
     candis:
-      affinity: -4
-      note: Candis Dunstan billed me twice for the same bread and laughed; I will never trust her again.
+      affinity: 0
+      note: Candis Dunstan is a neighbour; we have little to do with each other.
     leofric:
       affinity: 1
-      note: Leofric Pennick has a good heart, and I would stand by it.
+      note: Leofric Pennick does not know what his slab is worth.
     elspeth:
       affinity: 0
-      note: I hardly know Elspeth Stone.
+      note: Elspeth Stone is a neighbour; we have little to do with each other.
   elspeth:
     ivo:
       affinity: 0
-      note: We only know each other by sight.
+      note: Ivo Dale is a neighbour; we have little to do with each other.
     rohese:
-      affinity: -3
-      note: I cannot forgive what Rohese Appleby once said to me.
+      affinity: 0
+      note: Rohese Appleby is a neighbour; we have little to do with each other.
     clemence:
-      affinity: 1
-      note: Clemence Whitmore is pleasant enough.
+      affinity: 0
+      note: Clemence Whitmore is a neighbour; we have little to do with each other.
     francis:
-      affinity: 0
-      note: I hardly know Francis Northwood.
+      affinity: 3
+      note: Francis Northwood fears God as I do.
     candis:
-      affinity: -3
-      note: I cannot forgive what Candis Dunstan once said to me.
-    leofric:
       affinity: 0
-      note: I hardly know Leofric Pennick.
+      note: Candis Dunstan is a neighbour; we have little to do with each other.
+    leofric:
+      affinity: -3
+      note: Leofric Pennick carries the devil's slab in his pocket.
     arthur:
       affinity: 0
-      note: I hardly know Arthur Mercer.
+      note: Arthur Mercer is a neighbour; we have little to do with each other.
 written_by: claude-opus-5-5
 twin_of: null
-schedule: []
