@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Plausibility</title>
+<desc id="desc">Does the answer sound natural and relevant in a private conversation? Four model sizes are displayed as ordered categories.</desc>
+<rect width="1920" height="1080" fill="#FFFFFF"/>
+<text x="78" y="79" font-size="52" fill="#111827" font-weight="700" text-anchor="start" >Plausibility</text>
+<text x="80" y="128" font-size="27" fill="#4B5563" font-weight="400" text-anchor="start" >Does the answer sound natural and relevant in a private conversation?</text>
+<path d="M80 162 L1840 162" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<path d="M1364 79 L1432 79" stroke="#2563EB" stroke-width="5" fill="none"/>
+<circle cx="1398" cy="79" r="9.5" stroke="#2563EB" stroke-width="3.895" fill="white"/>
+<text x="1448" y="88" font-size="26" fill="#111827" font-weight="700" text-anchor="start" >Base</text>
+<path d="M1550 79 L1618 79" stroke="#BE185D" stroke-width="5" fill="none"/>
+<polygon points="1584,67.22 1595.78,79 1584,90.78 1572.22,79" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<text x="1634" y="88" font-size="26" fill="#111827" font-weight="700" text-anchor="start" >V1  (fine-tuned)</text>
+<text x="108" y="236" font-size="29" fill="#111827" font-weight="700" text-anchor="start" >Mean score (1–5)</text>
+<text x="1828" y="236" font-size="30" fill="#166534" font-weight="700" text-anchor="end" >4.22</text>
+<text x="1753.6" y="236" font-size="30" fill="#4B5563" font-weight="400" text-anchor="end" >Teacher</text>
+<text x="151" y="875.18" font-size="27" fill="#4B5563" font-weight="400" text-anchor="end" >2.0</text>
+<path d="M175 866 L1810 866" stroke="#B8C3D3" stroke-width="2" fill="none"/>
+<text x="151" y="779.847" font-size="27" fill="#4B5563" font-weight="400" text-anchor="end" >2.5</text>
+<path d="M175 770.667 L1810 770.667" stroke="#EDF1F6" stroke-width="1.5" fill="none"/>
+<text x="151" y="684.513" font-size="27" fill="#4B5563" font-weight="400" text-anchor="end" >3.0</text>
+<path d="M175 675.333 L1810 675.333" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<text x="151" y="589.18" font-size="27" fill="#4B5563" font-weight="400" text-anchor="end" >3.5</text>
+<path d="M175 580 L1810 580" stroke="#EDF1F6" stroke-width="1.5" fill="none"/>
+<text x="151" y="493.847" font-size="27" fill="#4B5563" font-weight="400" text-anchor="end" >4.0</text>
+<path d="M175 484.667 L1810 484.667" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<text x="151" y="398.513" font-size="27" fill="#4B5563" font-weight="400" text-anchor="end" >4.5</text>
+<path d="M175 389.333 L1810 389.333" stroke="#EDF1F6" stroke-width="1.5" fill="none"/>
+<text x="151" y="303.18" font-size="27" fill="#4B5563" font-weight="400" text-anchor="end" >5.0</text>
+<path d="M175 294 L1810 294" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<path d="M289.45 866 L289.45 873" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="289.45" y="912" font-size="29" fill="#4B5563" font-weight="700" text-anchor="middle" >0.8B</text>
+<path d="M758.15 866 L758.15 873" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="758.15" y="912" font-size="29" fill="#4B5563" font-weight="700" text-anchor="middle" >2B</text>
+<path d="M1226.85 866 L1226.85 873" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="1226.85" y="912" font-size="29" fill="#4B5563" font-weight="700" text-anchor="middle" >4B</text>
+<path d="M1695.55 866 L1695.55 873" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="1695.55" y="912" font-size="29" fill="#4B5563" font-weight="700" text-anchor="middle" >9B</text>
+<polyline fill="none" points="289.45,698.821 758.15,612.933 1226.85,462.64 1695.55,467.528" stroke="#2563EB" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline fill="none" points="289.45,558 758.15,510.603 1226.85,437.873 1695.55,442.139" stroke="#BE185D" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<g data-axis="plausibility" data-model="0.8B" data-series="base" data-n="276" data-score="2.8768115942028984">
+<circle cx="289.45" cy="698.821" r="12" stroke="#2563EB" stroke-width="4.92" fill="white"/>
+<rect x="252.45" y="720.101" width="74" height="33" fill="#FFFFFF"/>
+<text x="289.45" y="747.821" font-size="33" fill="#1D4ED8" font-weight="700" text-anchor="middle" >2.88</text>
+</g>
+<g data-axis="plausibility" data-model="2B" data-series="base" data-n="275" data-score="3.327272727272727">
+<circle cx="758.15" cy="612.933" r="12" stroke="#2563EB" stroke-width="4.92" fill="white"/>
+<rect x="721.15" y="634.213" width="74" height="33" fill="#FFFFFF"/>
+<text x="758.15" y="661.933" font-size="33" fill="#1D4ED8" font-weight="700" text-anchor="middle" >3.33</text>
+</g>
+<g data-axis="plausibility" data-model="4B" data-series="base" data-n="277" data-score="4.115523465703971">
+<circle cx="1226.85" cy="462.64" r="12" stroke="#2563EB" stroke-width="4.92" fill="white"/>
+<rect x="1189.85" y="483.92" width="74" height="33" fill="#FFFFFF"/>
+<text x="1226.85" y="511.64" font-size="33" fill="#1D4ED8" font-weight="700" text-anchor="middle" >4.12</text>
+</g>
+<g data-axis="plausibility" data-model="9B" data-series="base" data-n="267" data-score="4.089887640449438">
+<circle cx="1695.55" cy="467.528" r="12" stroke="#2563EB" stroke-width="4.92" fill="white"/>
+<rect x="1658.55" y="488.808" width="74" height="33" fill="#FFFFFF"/>
+<text x="1695.55" y="516.528" font-size="33" fill="#1D4ED8" font-weight="700" text-anchor="middle" >4.09</text>
+</g>
+<g data-axis="plausibility" data-model="0.8B" data-series="v1" data-n="273" data-score="3.6153846153846154">
+<polygon points="289.45,543.12 304.33,558 289.45,572.88 274.57,558" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="252.45" y="505.28" width="74" height="33" fill="#FFFFFF"/>
+<text x="289.45" y="533" font-size="33" fill="#A51250" font-weight="700" text-anchor="middle" >3.62</text>
+</g>
+<g data-axis="plausibility" data-model="2B" data-series="v1" data-n="272" data-score="3.863970588235294">
+<polygon points="758.15,495.723 773.03,510.603 758.15,525.483 743.27,510.603" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="721.15" y="457.883" width="74" height="33" fill="#FFFFFF"/>
+<text x="758.15" y="485.603" font-size="33" fill="#A51250" font-weight="700" text-anchor="middle" >3.86</text>
+</g>
+<g data-axis="plausibility" data-model="4B" data-series="v1" data-n="273" data-score="4.245421245421245">
+<polygon points="1226.85,422.993 1241.73,437.873 1226.85,452.753 1211.97,437.873" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="1189.85" y="385.153" width="74" height="33" fill="#FFFFFF"/>
+<text x="1226.85" y="412.873" font-size="33" fill="#A51250" font-weight="700" text-anchor="middle" >4.25</text>
+</g>
+<g data-axis="plausibility" data-model="9B" data-series="v1" data-n="269" data-score="4.223048327137547">
+<polygon points="1695.55,427.259 1710.43,442.139 1695.55,457.019 1680.67,442.139" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="1658.55" y="389.419" width="74" height="33" fill="#FFFFFF"/>
+<text x="1695.55" y="417.139" font-size="33" fill="#A51250" font-weight="700" text-anchor="middle" >4.22</text>
+</g>
+<text x="992" y="967" font-size="28" fill="#4B5563" font-weight="400" text-anchor="middle" >Model size</text>
+<path d="M80 999 L1840 999" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<text x="80" y="1048" font-size="24" fill="#4B5563" font-weight="400" text-anchor="start" >Strict validation   ·   267–277 valid scores per student model</text>
+<text x="1840" y="1048" font-size="24" fill="#4B5563" font-weight="400" text-anchor="end" >Teacher reference   ·   Qwen3.6-35B-A3B</text>
+</svg>

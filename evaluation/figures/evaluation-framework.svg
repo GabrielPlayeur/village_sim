@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Interview evaluation framework</title>
+<desc id="desc">Judge each end interview, then assess continuity in an independent conversation. Validate each pass. Compare models and check human agreement.</desc>
+<rect width="1920" height="1080" fill="#FFFFFF"/>
+<text x="78" y="79" font-size="52" fill="#111827" font-weight="700" text-anchor="start" >Interview evaluation framework</text>
+<text x="80" y="128" font-size="27" fill="#4B5563" font-weight="400" text-anchor="start" >36 simulations   ·   9 model configurations × 2 story instances × 2 seeds</text>
+<path d="M80 162 L1840 162" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<rect x="1152" y="69" width="30" height="23" rx="3" stroke="#15803D" stroke-width="2" fill="#DCFCE7"/>
+<text x="1195" y="90" font-size="25" fill="#111827" font-weight="400" text-anchor="start" >Data</text>
+<rect x="1301" y="69" width="30" height="23" rx="3" stroke="#2563EB" stroke-width="2" fill="#DBEAFE"/>
+<text x="1344" y="90" font-size="25" fill="#111827" font-weight="400" text-anchor="start" >Code</text>
+<rect x="1456" y="69" width="30" height="23" rx="3" stroke="#BE185D" stroke-width="2" fill="#FBCFE8"/>
+<text x="1499" y="90" font-size="25" fill="#111827" font-weight="400" text-anchor="start" >LLM judge</text>
+<rect x="1675" y="69" width="30" height="23" rx="3" stroke="#B45309" stroke-width="2" fill="#FEF3C7"/>
+<text x="1718" y="90" font-size="25" fill="#111827" font-weight="400" text-anchor="start" >Human</text>
+<text x="255" y="230" font-size="32" fill="#111827" font-weight="700" text-anchor="middle" >Interview data</text>
+<text x="745" y="230" font-size="32" fill="#111827" font-weight="700" text-anchor="middle" >DeepSeek Flash</text>
+<text x="1240" y="230" font-size="32" fill="#111827" font-weight="700" text-anchor="middle" >Strict validation</text>
+<text x="1665" y="230" font-size="32" fill="#111827" font-weight="700" text-anchor="middle" >Model comparison</text>
+<path d="M255 436 V516" fill="none" stroke="#526075" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="255,528 247.5,513 262.5,513" fill="#526075"/>
+<path d="M430 609 H460 Q470 609 470 599 V369 Q470 357 482 357 H498" fill="none" stroke="#526075" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="510,357 495,349.5 495,364.5" fill="#526075"/>
+<path d="M457 609 H498" fill="none" stroke="#526075" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="510,609 495,601.5 495,616.5" fill="#526075"/>
+<path d="M980 357 H1050" fill="none" stroke="#526075" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1062,357 1047,349.5 1047,364.5" fill="#526075"/>
+<path d="M980 609 H1050" fill="none" stroke="#526075" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1062,609 1047,601.5 1047,616.5" fill="#526075"/>
+<path d="M1418 357 H1445 Q1457 357 1457 369 V471 Q1457 483 1469 483 H1478" fill="none" stroke="#526075" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1490,483 1475,475.5 1475,490.5" fill="#526075"/>
+<path d="M1418 609 H1445 Q1457 609 1457 597 V475" fill="none" stroke="#526075" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M255 690 V815" fill="none" stroke="#526075" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="255,827 247.5,812 262.5,812" fill="#526075"/>
+<path d="M980 896 H1050" fill="none" stroke="#526075" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1062,896 1047,888.5 1047,903.5" fill="#526075"/>
+<path d="M1457 586 V815" fill="none" stroke="#526075" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1457,827 1449.5,812 1464.5,812" fill="#526075"/>
+<rect x="80" y="278" width="350" height="158" rx="7" stroke="#15803D" stroke-width="2.5" fill="#DCFCE7"/>
+<text x="255" y="324" font-size="29" fill="#111827" font-weight="700" text-anchor="middle" >2,520 interview pairs</text>
+<text x="255" y="368" font-size="25" fill="#111827" font-weight="400" text-anchor="middle" >Same NPC and question</text>
+<text x="255" y="402" font-size="25" fill="#111827" font-weight="400" text-anchor="middle" >at the start and end</text>
+<rect x="80" y="528" width="350" height="184" rx="7" stroke="#2563EB" stroke-width="2.5" fill="#DBEAFE"/>
+<text x="255" y="572" font-size="29" fill="#111827" font-weight="700" text-anchor="middle" >Blind the inputs</text>
+<text x="255" y="613" font-size="25" fill="#111827" font-weight="400" text-anchor="middle" >Keep visible memories.</text>
+<text x="255" y="647" font-size="25" fill="#111827" font-weight="400" text-anchor="middle" >Hide model names and</text>
+<text x="255" y="679" font-size="25" fill="#111827" font-weight="400" text-anchor="middle" >memory citation IDs.</text>
+<rect x="510" y="258" width="470" height="198" rx="7" stroke="#BE185D" stroke-width="2.5" fill="#FBCFE8"/>
+<text x="745" y="306" font-size="31" fill="#111827" font-weight="700" text-anchor="middle" >End interview</text>
+<text x="745" y="351" font-size="26" fill="#111827" font-weight="400" text-anchor="middle" >Faithfulness</text>
+<text x="745" y="386" font-size="26" fill="#111827" font-weight="400" text-anchor="middle" >Character consistency</text>
+<text x="745" y="421" font-size="26" fill="#111827" font-weight="400" text-anchor="middle" >Plausibility</text>
+<rect x="510" y="510" width="470" height="198" rx="7" stroke="#BE185D" stroke-width="2.5" fill="#FBCFE8"/>
+<text x="745" y="559" font-size="31" fill="#111827" font-weight="700" text-anchor="middle" >Start–end comparison</text>
+<text x="745" y="604" font-size="26" fill="#111827" font-weight="400" text-anchor="middle" >Temporal coherence</text>
+<text x="745" y="647" font-size="24" fill="#111827" font-weight="400" text-anchor="middle" >Does the experience explain</text>
+<text x="745" y="678" font-size="24" fill="#111827" font-weight="400" text-anchor="middle" >continuity or change?</text>
+<rect x="1062" y="278" width="356" height="158" rx="7" stroke="#2563EB" stroke-width="2.5" fill="#DBEAFE"/>
+<text x="1240" y="325" font-size="29" fill="#111827" font-weight="700" text-anchor="middle" >2,457 valid passes</text>
+<text x="1240" y="369" font-size="25" fill="#111827" font-weight="400" text-anchor="middle" >Valid JSON and exact</text>
+<text x="1240" y="403" font-size="25" fill="#111827" font-weight="400" text-anchor="middle" >quotes from the supplied text</text>
+<rect x="1062" y="530" width="356" height="158" rx="7" stroke="#2563EB" stroke-width="2.5" fill="#DBEAFE"/>
+<text x="1240" y="577" font-size="29" fill="#111827" font-weight="700" text-anchor="middle" >2,502 valid passes</text>
+<text x="1240" y="621" font-size="25" fill="#111827" font-weight="400" text-anchor="middle" >Valid JSON and exact</text>
+<text x="1240" y="655" font-size="25" fill="#111827" font-weight="400" text-anchor="middle" >quotes from both answers</text>
+<rect x="1490" y="335" width="350" height="296" rx="7" stroke="#15803D" stroke-width="2.5" fill="#DCFCE7"/>
+<text x="1665" y="386" font-size="31" fill="#111827" font-weight="700" text-anchor="middle" >Four mean scores</text>
+<text x="1665" y="428" font-size="25" fill="#111827" font-weight="400" text-anchor="middle" >1–5 per dimension</text>
+<text x="1665" y="491" font-size="26" fill="#111827" font-weight="700" text-anchor="middle" >Matched differences</text>
+<text x="1665" y="536" font-size="26" fill="#111827" font-weight="400" text-anchor="middle" >V1 vs. Base</text>
+<text x="1665" y="575" font-size="26" fill="#111827" font-weight="400" text-anchor="middle" >Students vs. teacher</text>
+<path d="M1525 455 L1805 455" stroke="#90C9A6" stroke-width="1.8" fill="none"/>
+<text x="510" y="790" font-size="31" fill="#111827" font-weight="700" text-anchor="start" >Human calibration</text>
+<rect x="80" y="827" width="900" height="138" rx="7" stroke="#B45309" stroke-width="2.5" fill="#FEF3C7"/>
+<text x="530" y="878" font-size="30" fill="#111827" font-weight="700" text-anchor="middle" >One reviewer scored 48 blinded cases</text>
+<text x="530" y="926" font-size="25" fill="#111827" font-weight="400" text-anchor="middle" >Six cases per student model, using the same four dimensions</text>
+<rect x="1062" y="827" width="778" height="138" rx="7" stroke="#2563EB" stroke-width="2.5" fill="#DBEAFE"/>
+<text x="1451" y="878" font-size="30" fill="#111827" font-weight="700" text-anchor="middle" >Human–judge agreement</text>
+<text x="1451" y="926" font-size="23" fill="#111827" font-weight="400" text-anchor="middle" >45 valid comparisons per dimension   ·   Weighted κ 0.255–0.463</text>
+<path d="M80 999 L1840 999" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<text x="80" y="1048" font-size="24" fill="#4B5563" font-weight="400" text-anchor="start" >Model comparisons match the story instance, seed, villager and question.</text>
+<text x="1840" y="1048" font-size="24" fill="#4B5563" font-weight="400" text-anchor="end" >Interview judge v0.4</text>
+</svg>

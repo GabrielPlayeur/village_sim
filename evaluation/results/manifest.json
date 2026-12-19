@@ -1,0 +1,15 @@
+{
+  "archive_commit": "a66e7f0de55e419c9a254c0aeb5dd2816405c89a",
+  "source_sha256": {
+    "metadata.jsonl": "3d4393706925bb2ae86ec2ae12277380751f685e9e44fa12e16bb55df2eda8bd",
+    "pairs.csv": "5531950568886822d60dd124ef02068150fa0d5267a3da1105e1e1416d32cc19",
+    "samples.jsonl": "3d828257456ab0ee1afdc4859522f9f53a7b0bc248d9130d3b66965d40f7e0ec"
+  },
+  "prompt_sha256": {
+    "single": "3dcf7a5d9867ea638cf39e926c9d97978e96fc6f5247c10b32cbd24da222da53",
+    "pair": "fbc4004508de692583c89520a7161ca261ece3fac3654571b7fb46aedc513c0d"
+  },
+  "requests_sha256": "12d1cac9b55a233d110f07d0b91d75519f3c63dcc28365718eb9bf8fad78d879",
+  "ratings_sha256": "af28a97fe7d302cda391b31ac549b054a3ef1f6d252e48dfe19b46539827f098",
+  "summary_sha256": "f0d1287b3cf7d78ee4542c2d73b84fa7bc262ed250735c8c40acc0e55207b3af"
+}
