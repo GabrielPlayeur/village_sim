@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the edge-case events on every model, one after the other: the teacher, then each
 # student trained (models/<student>-v1/merged) and base. Serves each model with vLLM, runs
-# scripts/edge_runs.sh, stops the server. Runs land in runs/edge/<name>/.
+# scripts/edge_runs.sh, stops the server. Runs land in runs/eval/edge/<name>/.
 #
 #   nohup bash scripts/edge_all.sh > runs/logs/edge_all.log 2>&1 &
 #   DAYS=3 MODELS="teacher Qwen3.5-9B-v1" bash scripts/edge_all.sh     # shorter, fewer models

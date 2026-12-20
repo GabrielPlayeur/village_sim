@@ -6,8 +6,9 @@ Examples:
   python scripts/runs_archive.py pack --force      # pack again what is already archived
 
 Only runs/eval/ is archived: it holds the runs played by the server's models for the
-evaluation. Pilot runs never are. A run folder (the folder with an events.jsonl) becomes one
-archive, and so does runs/eval/reports/, at the same relative path under archives/eval/.
+evaluation, with the edge-case events in edge/. Pilot runs never are. A run folder (the folder
+with an events.jsonl) becomes one archive, and so does runs/eval/reports/, at the same relative
+path under archives/eval/.
 Runs are text and compress about 80 times, so nothing is left out. One archive per run means
 that adding a run adds a file and never changes the others: the repository stays light.
 Archives that already exist, and folders that are already unpacked, are left alone.
@@ -22,9 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "runs" / "eval"
 ARCHIVES = ROOT / "archives" / "eval"
 SUFFIX = ".tar.xz"
-EXTRA_FOLDERS = (
-    "reports",
-)  # folders of runs/eval/ that are not runs but are delivered
+# folders of runs/eval/ that are not runs but are delivered
+EXTRA_FOLDERS = ("reports",)
 
 
 def units(root: Path) -> list[Path]:
@@ -61,9 +61,8 @@ def unpack(
         if folder.exists() and not force:
             continue
         with tarfile.open(source, "r:xz") as archive:
-            archive.extractall(
-                folder.parent, filter="data"
-            )  # refuses paths that escape
+            # the filter refuses paths that escape
+            archive.extractall(folder.parent, filter="data")
         created.append(folder)
     return created
 
