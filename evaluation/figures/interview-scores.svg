@@ -1,0 +1,275 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Interview scores by model size</title>
+<desc id="desc">Qwen3.5 students before and after fine-tuning   ·   Mean judge scores on a 1–5 scale Four model sizes are displayed as ordered categories.</desc>
+<rect width="1920" height="1080" fill="#FFFFFF"/>
+<text x="78" y="79" font-size="52" fill="#111827" font-weight="700" text-anchor="start" >Interview scores by model size</text>
+<text x="80" y="128" font-size="27" fill="#4B5563" font-weight="400" text-anchor="start" >Qwen3.5 students before and after fine-tuning   ·   Mean judge scores on a 1–5 scale</text>
+<path d="M80 162 L1840 162" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<path d="M1364 79 L1432 79" stroke="#2563EB" stroke-width="5" fill="none"/>
+<circle cx="1398" cy="79" r="9.5" stroke="#2563EB" stroke-width="3.895" fill="white"/>
+<text x="1448" y="88" font-size="26" fill="#111827" font-weight="700" text-anchor="start" >Base</text>
+<path d="M1550 79 L1618 79" stroke="#BE185D" stroke-width="5" fill="none"/>
+<polygon points="1584,67.22 1595.78,79 1584,90.78 1572.22,79" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<text x="1634" y="88" font-size="26" fill="#111827" font-weight="700" text-anchor="start" >V1  (fine-tuned)</text>
+<path d="M960 190 L960 971" stroke="#E0E6EF" stroke-width="1.8" fill="none"/>
+<path d="M80 579 L1840 579" stroke="#E0E6EF" stroke-width="1.8" fill="none"/>
+<text x="80" y="218" font-size="35" fill="#111827" font-weight="700" text-anchor="start" >Faithfulness</text>
+<text x="912" y="218" font-size="25" fill="#166534" font-weight="700" text-anchor="end" >3.87</text>
+<text x="850" y="218" font-size="25" fill="#4B5563" font-weight="400" text-anchor="end" >Teacher</text>
+<text x="108" y="512.82" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >2</text>
+<path d="M132 505 L903 505" stroke="#B8C3D3" stroke-width="2" fill="none"/>
+<path d="M132 466.333 L903 466.333" stroke="#EDF1F6" stroke-width="1.5" fill="none"/>
+<text x="108" y="435.487" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >3</text>
+<path d="M132 427.667 L903 427.667" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<path d="M132 389 L903 389" stroke="#EDF1F6" stroke-width="1.5" fill="none"/>
+<text x="108" y="358.153" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >4</text>
+<path d="M132 350.333 L903 350.333" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<path d="M132 311.667 L903 311.667" stroke="#EDF1F6" stroke-width="1.5" fill="none"/>
+<text x="108" y="280.82" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >5</text>
+<path d="M132 273 L903 273" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<path d="M185.97 505 L185.97 512" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="185.97" y="541" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >0.8B</text>
+<path d="M406.99 505 L406.99 512" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="406.99" y="541" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >2B</text>
+<path d="M628.01 505 L628.01 512" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="628.01" y="541" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >4B</text>
+<path d="M849.03 505 L849.03 512" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="849.03" y="541" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >9B</text>
+<polyline fill="none" points="185.97,455.686 406.99,444.821 628.01,342.237 849.03,385.669" stroke="#2563EB" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline fill="none" points="185.97,419.735 406.99,400.373 628.01,352.6 849.03,360.108" stroke="#BE185D" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g data-axis="faithfulness" data-model="0.8B" data-series="base" data-n="276" data-score="2.63768115942029">
+<circle cx="185.97" cy="455.686" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="158.97" y="471.526" width="54" height="24" fill="#FFFFFF"/>
+<text x="185.97" y="491.686" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >2.64</text>
+</g>
+<g data-axis="faithfulness" data-model="2B" data-series="base" data-n="275" data-score="2.7781818181818183">
+<circle cx="406.99" cy="444.821" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="379.99" y="460.661" width="54" height="24" fill="#FFFFFF"/>
+<text x="406.99" y="480.821" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >2.78</text>
+</g>
+<g data-axis="faithfulness" data-model="4B" data-series="base" data-n="277" data-score="4.1046931407942235">
+<circle cx="628.01" cy="342.237" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="601.01" y="306.077" width="54" height="24" fill="#FFFFFF"/>
+<text x="628.01" y="326.237" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >4.10</text>
+</g>
+<g data-axis="faithfulness" data-model="9B" data-series="base" data-n="267" data-score="3.5430711610486894">
+<circle cx="849.03" cy="385.669" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="822.03" y="401.509" width="54" height="24" fill="#FFFFFF"/>
+<text x="849.03" y="421.669" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >3.54</text>
+</g>
+<g data-axis="faithfulness" data-model="0.8B" data-series="v1" data-n="273" data-score="3.1025641025641026">
+<polygon points="185.97,409.071 196.634,419.735 185.97,430.399 175.306,419.735" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="158.97" y="383.575" width="54" height="24" fill="#FFFFFF"/>
+<text x="185.97" y="403.735" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >3.10</text>
+</g>
+<g data-axis="faithfulness" data-model="2B" data-series="v1" data-n="272" data-score="3.3529411764705883">
+<polygon points="406.99,389.709 417.654,400.373 406.99,411.037 396.326,400.373" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="379.99" y="364.213" width="54" height="24" fill="#FFFFFF"/>
+<text x="406.99" y="384.373" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >3.35</text>
+</g>
+<g data-axis="faithfulness" data-model="4B" data-series="v1" data-n="273" data-score="3.970695970695971">
+<polygon points="628.01,341.936 638.674,352.6 628.01,363.264 617.346,352.6" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="601.01" y="368.44" width="54" height="24" fill="#FFFFFF"/>
+<text x="628.01" y="388.6" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >3.97</text>
+</g>
+<g data-axis="faithfulness" data-model="9B" data-series="v1" data-n="269" data-score="3.87360594795539">
+<polygon points="849.03,349.444 859.694,360.108 849.03,370.772 838.366,360.108" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="822.03" y="323.948" width="54" height="24" fill="#FFFFFF"/>
+<text x="849.03" y="344.108" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >3.87</text>
+</g>
+<text x="1005" y="218" font-size="35" fill="#111827" font-weight="700" text-anchor="start" >Character consistency</text>
+<text x="1837" y="218" font-size="25" fill="#166534" font-weight="700" text-anchor="end" >4.76</text>
+<text x="1775" y="218" font-size="25" fill="#4B5563" font-weight="400" text-anchor="end" >Teacher</text>
+<text x="1033" y="512.82" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >2</text>
+<path d="M1057 505 L1828 505" stroke="#B8C3D3" stroke-width="2" fill="none"/>
+<path d="M1057 466.333 L1828 466.333" stroke="#EDF1F6" stroke-width="1.5" fill="none"/>
+<text x="1033" y="435.487" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >3</text>
+<path d="M1057 427.667 L1828 427.667" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<path d="M1057 389 L1828 389" stroke="#EDF1F6" stroke-width="1.5" fill="none"/>
+<text x="1033" y="358.153" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >4</text>
+<path d="M1057 350.333 L1828 350.333" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<path d="M1057 311.667 L1828 311.667" stroke="#EDF1F6" stroke-width="1.5" fill="none"/>
+<text x="1033" y="280.82" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >5</text>
+<path d="M1057 273 L1828 273" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<path d="M1110.97 505 L1110.97 512" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="1110.97" y="541" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >0.8B</text>
+<path d="M1331.99 505 L1331.99 512" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="1331.99" y="541" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >2B</text>
+<path d="M1553.01 505 L1553.01 512" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="1553.01" y="541" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >4B</text>
+<path d="M1774.03 505 L1774.03 512" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="1774.03" y="541" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >9B</text>
+<polyline fill="none" points="1110.97,405.251 1331.99,375.08 1553.01,310.41 1774.03,308.915" stroke="#2563EB" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline fill="none" points="1110.97,347.784 1331.99,326.167 1553.01,302.744 1774.03,303.473" stroke="#BE185D" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g data-axis="character_consistency" data-model="0.8B" data-series="base" data-n="276" data-score="3.289855072463768">
+<circle cx="1110.97" cy="405.251" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="1083.97" y="421.091" width="54" height="24" fill="#FFFFFF"/>
+<text x="1110.97" y="441.251" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >3.29</text>
+</g>
+<g data-axis="character_consistency" data-model="2B" data-series="base" data-n="275" data-score="3.68">
+<circle cx="1331.99" cy="375.08" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="1304.99" y="390.92" width="54" height="24" fill="#FFFFFF"/>
+<text x="1331.99" y="411.08" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >3.68</text>
+</g>
+<g data-axis="character_consistency" data-model="4B" data-series="base" data-n="277" data-score="4.516245487364621">
+<circle cx="1553.01" cy="310.41" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="1526.01" y="326.25" width="54" height="24" fill="#FFFFFF"/>
+<text x="1553.01" y="346.41" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >4.52</text>
+</g>
+<g data-axis="character_consistency" data-model="9B" data-series="base" data-n="267" data-score="4.535580524344569">
+<circle cx="1774.03" cy="308.915" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="1747.03" y="324.755" width="54" height="24" fill="#FFFFFF"/>
+<text x="1774.03" y="344.915" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >4.54</text>
+</g>
+<g data-axis="character_consistency" data-model="0.8B" data-series="v1" data-n="273" data-score="4.032967032967033">
+<polygon points="1110.97,337.12 1121.634,347.784 1110.97,358.448 1100.306,347.784" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="1083.97" y="311.624" width="54" height="24" fill="#FFFFFF"/>
+<text x="1110.97" y="331.784" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >4.03</text>
+</g>
+<g data-axis="character_consistency" data-model="2B" data-series="v1" data-n="272" data-score="4.3125">
+<polygon points="1331.99,315.503 1342.654,326.167 1331.99,336.831 1321.326,326.167" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="1304.99" y="290.007" width="54" height="24" fill="#FFFFFF"/>
+<text x="1331.99" y="310.167" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >4.31</text>
+</g>
+<g data-axis="character_consistency" data-model="4B" data-series="v1" data-n="273" data-score="4.615384615384615">
+<polygon points="1553.01,292.08 1563.674,302.744 1553.01,313.408 1542.346,302.744" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="1526.01" y="266.584" width="54" height="24" fill="#FFFFFF"/>
+<text x="1553.01" y="286.744" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >4.62</text>
+</g>
+<g data-axis="character_consistency" data-model="9B" data-series="v1" data-n="269" data-score="4.605947955390334">
+<polygon points="1774.03,292.809 1784.694,303.473 1774.03,314.137 1763.366,303.473" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="1747.03" y="267.313" width="54" height="24" fill="#FFFFFF"/>
+<text x="1774.03" y="287.473" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >4.61</text>
+</g>
+<text x="80" y="631" font-size="35" fill="#111827" font-weight="700" text-anchor="start" >Plausibility</text>
+<text x="912" y="631" font-size="25" fill="#166534" font-weight="700" text-anchor="end" >4.22</text>
+<text x="850" y="631" font-size="25" fill="#4B5563" font-weight="400" text-anchor="end" >Teacher</text>
+<text x="108" y="925.82" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >2</text>
+<path d="M132 918 L903 918" stroke="#B8C3D3" stroke-width="2" fill="none"/>
+<path d="M132 879.333 L903 879.333" stroke="#EDF1F6" stroke-width="1.5" fill="none"/>
+<text x="108" y="848.487" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >3</text>
+<path d="M132 840.667 L903 840.667" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<path d="M132 802 L903 802" stroke="#EDF1F6" stroke-width="1.5" fill="none"/>
+<text x="108" y="771.153" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >4</text>
+<path d="M132 763.333 L903 763.333" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<path d="M132 724.667 L903 724.667" stroke="#EDF1F6" stroke-width="1.5" fill="none"/>
+<text x="108" y="693.82" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >5</text>
+<path d="M132 686 L903 686" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<path d="M185.97 918 L185.97 925" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="185.97" y="954" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >0.8B</text>
+<path d="M406.99 918 L406.99 925" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="406.99" y="954" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >2B</text>
+<path d="M628.01 918 L628.01 925" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="628.01" y="954" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >4B</text>
+<path d="M849.03 918 L849.03 925" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="849.03" y="954" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >9B</text>
+<polyline fill="none" points="185.97,850.193 406.99,815.358 628.01,754.4 849.03,756.382" stroke="#2563EB" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline fill="none" points="185.97,793.077 406.99,773.853 628.01,744.354 849.03,746.084" stroke="#BE185D" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g data-axis="plausibility" data-model="0.8B" data-series="base" data-n="276" data-score="2.8768115942028984">
+<circle cx="185.97" cy="850.193" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="158.97" y="866.033" width="54" height="24" fill="#FFFFFF"/>
+<text x="185.97" y="886.193" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >2.88</text>
+</g>
+<g data-axis="plausibility" data-model="2B" data-series="base" data-n="275" data-score="3.327272727272727">
+<circle cx="406.99" cy="815.358" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="379.99" y="831.198" width="54" height="24" fill="#FFFFFF"/>
+<text x="406.99" y="851.358" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >3.33</text>
+</g>
+<g data-axis="plausibility" data-model="4B" data-series="base" data-n="277" data-score="4.115523465703971">
+<circle cx="628.01" cy="754.4" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="601.01" y="770.24" width="54" height="24" fill="#FFFFFF"/>
+<text x="628.01" y="790.4" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >4.12</text>
+</g>
+<g data-axis="plausibility" data-model="9B" data-series="base" data-n="267" data-score="4.089887640449438">
+<circle cx="849.03" cy="756.382" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="822.03" y="772.222" width="54" height="24" fill="#FFFFFF"/>
+<text x="849.03" y="792.382" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >4.09</text>
+</g>
+<g data-axis="plausibility" data-model="0.8B" data-series="v1" data-n="273" data-score="3.6153846153846154">
+<polygon points="185.97,782.413 196.634,793.077 185.97,803.741 175.306,793.077" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="158.97" y="756.917" width="54" height="24" fill="#FFFFFF"/>
+<text x="185.97" y="777.077" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >3.62</text>
+</g>
+<g data-axis="plausibility" data-model="2B" data-series="v1" data-n="272" data-score="3.863970588235294">
+<polygon points="406.99,763.189 417.654,773.853 406.99,784.517 396.326,773.853" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="379.99" y="737.693" width="54" height="24" fill="#FFFFFF"/>
+<text x="406.99" y="757.853" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >3.86</text>
+</g>
+<g data-axis="plausibility" data-model="4B" data-series="v1" data-n="273" data-score="4.245421245421245">
+<polygon points="628.01,733.69 638.674,744.354 628.01,755.018 617.346,744.354" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="601.01" y="708.194" width="54" height="24" fill="#FFFFFF"/>
+<text x="628.01" y="728.354" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >4.25</text>
+</g>
+<g data-axis="plausibility" data-model="9B" data-series="v1" data-n="269" data-score="4.223048327137547">
+<polygon points="849.03,735.42 859.694,746.084 849.03,756.748 838.366,746.084" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="822.03" y="709.924" width="54" height="24" fill="#FFFFFF"/>
+<text x="849.03" y="730.084" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >4.22</text>
+</g>
+<text x="1005" y="631" font-size="35" fill="#111827" font-weight="700" text-anchor="start" >Temporal coherence</text>
+<text x="1837" y="631" font-size="25" fill="#166534" font-weight="700" text-anchor="end" >4.02</text>
+<text x="1775" y="631" font-size="25" fill="#4B5563" font-weight="400" text-anchor="end" >Teacher</text>
+<text x="1033" y="925.82" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >2</text>
+<path d="M1057 918 L1828 918" stroke="#B8C3D3" stroke-width="2" fill="none"/>
+<path d="M1057 879.333 L1828 879.333" stroke="#EDF1F6" stroke-width="1.5" fill="none"/>
+<text x="1033" y="848.487" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >3</text>
+<path d="M1057 840.667 L1828 840.667" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<path d="M1057 802 L1828 802" stroke="#EDF1F6" stroke-width="1.5" fill="none"/>
+<text x="1033" y="771.153" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >4</text>
+<path d="M1057 763.333 L1828 763.333" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<path d="M1057 724.667 L1828 724.667" stroke="#EDF1F6" stroke-width="1.5" fill="none"/>
+<text x="1033" y="693.82" font-size="23" fill="#4B5563" font-weight="400" text-anchor="end" >5</text>
+<path d="M1057 686 L1828 686" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<path d="M1110.97 918 L1110.97 925" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="1110.97" y="954" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >0.8B</text>
+<path d="M1331.99 918 L1331.99 925" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="1331.99" y="954" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >2B</text>
+<path d="M1553.01 918 L1553.01 925" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="1553.01" y="954" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >4B</text>
+<path d="M1774.03 918 L1774.03 925" stroke="#A7B4C6" stroke-width="2" fill="none"/>
+<text x="1774.03" y="954" font-size="24" fill="#4B5563" font-weight="700" text-anchor="middle" >9B</text>
+<polyline fill="none" points="1110.97,857.138 1331.99,821.472 1553.01,774.739 1774.03,771.122" stroke="#2563EB" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline fill="none" points="1110.97,837.341 1331.99,811.114 1553.01,756.022 1774.03,776.129" stroke="#BE185D" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g data-axis="temporal_coherence" data-model="0.8B" data-series="base" data-n="277" data-score="2.7870036101083033">
+<circle cx="1110.97" cy="857.138" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="1083.97" y="872.978" width="54" height="24" fill="#FFFFFF"/>
+<text x="1110.97" y="893.138" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >2.79</text>
+</g>
+<g data-axis="temporal_coherence" data-model="2B" data-series="base" data-n="278" data-score="3.2482014388489207">
+<circle cx="1331.99" cy="821.472" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="1304.99" y="837.312" width="54" height="24" fill="#FFFFFF"/>
+<text x="1331.99" y="857.472" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >3.25</text>
+</g>
+<g data-axis="temporal_coherence" data-model="4B" data-series="base" data-n="278" data-score="3.852517985611511">
+<circle cx="1553.01" cy="774.739" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="1526.01" y="790.579" width="54" height="24" fill="#FFFFFF"/>
+<text x="1553.01" y="810.739" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >3.85</text>
+</g>
+<g data-axis="temporal_coherence" data-model="9B" data-series="base" data-n="278" data-score="3.8992805755395685">
+<circle cx="1774.03" cy="771.122" r="8.6" stroke="#2563EB" stroke-width="3.526" fill="white"/>
+<rect x="1747.03" y="734.962" width="54" height="24" fill="#FFFFFF"/>
+<text x="1774.03" y="755.122" font-size="24" fill="#1D4ED8" font-weight="700" text-anchor="middle" >3.90</text>
+</g>
+<g data-axis="temporal_coherence" data-model="0.8B" data-series="v1" data-n="279" data-score="3.043010752688172">
+<polygon points="1110.97,826.677 1121.634,837.341 1110.97,848.005 1100.306,837.341" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="1083.97" y="801.181" width="54" height="24" fill="#FFFFFF"/>
+<text x="1110.97" y="821.341" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >3.04</text>
+</g>
+<g data-axis="temporal_coherence" data-model="2B" data-series="v1" data-n="280" data-score="3.382142857142857">
+<polygon points="1331.99,800.45 1342.654,811.114 1331.99,821.778 1321.326,811.114" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="1304.99" y="774.954" width="54" height="24" fill="#FFFFFF"/>
+<text x="1331.99" y="795.114" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >3.38</text>
+</g>
+<g data-axis="temporal_coherence" data-model="4B" data-series="v1" data-n="275" data-score="4.094545454545455">
+<polygon points="1553.01,745.358 1563.674,756.022 1553.01,766.686 1542.346,756.022" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="1526.01" y="719.862" width="54" height="24" fill="#FFFFFF"/>
+<text x="1553.01" y="740.022" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >4.09</text>
+</g>
+<g data-axis="temporal_coherence" data-model="9B" data-series="v1" data-n="278" data-score="3.8345323741007196">
+<polygon points="1774.03,765.465 1784.694,776.129 1774.03,786.793 1763.366,776.129" stroke="#fff" stroke-width="2" fill="#BE185D"/>
+<rect x="1747.03" y="791.969" width="54" height="24" fill="#FFFFFF"/>
+<text x="1774.03" y="812.129" font-size="24" fill="#A51250" font-weight="700" text-anchor="middle" >3.83</text>
+</g>
+<path d="M80 999 L1840 999" stroke="#E0E6EF" stroke-width="2" fill="none"/>
+<text x="80" y="1048" font-size="24" fill="#4B5563" font-weight="400" text-anchor="start" >Strict validation   ·   267–280 valid scores per student model and dimension</text>
+<text x="1840" y="1048" font-size="24" fill="#4B5563" font-weight="400" text-anchor="end" >Teacher reference   ·   Qwen3.6-35B-A3B</text>
+</svg>

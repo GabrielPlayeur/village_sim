@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Arial, Helvetica, sans-serif">
+<title>Matched V1 score differences</title>
+<rect width="1600" height="900" fill="#fafbf8"/>
+<text x="52" y="64" font-size="46" font-weight="700" fill="#132f33" text-anchor="start">How does V1 compare with Base and the teacher?</text>
+<text x="53" y="109" font-size="26" font-weight="400" fill="#486361" text-anchor="start">Mean difference on the 1–5 scale   ·   Positive values favor V1</text>
+<path d="M52 139H1548" stroke="#132f33" stroke-width="1.5"/>
+<text x="54" y="186" font-size="23" font-weight="700" fill="#486361" text-anchor="start">Reference</text>
+<text x="310" y="186" font-size="23" font-weight="700" fill="#486361" text-anchor="middle">V1</text>
+<text x="533" y="186" font-size="23" font-weight="700" fill="#486361" text-anchor="middle">Faithfulness</text>
+<text x="821" y="186" font-size="23" font-weight="700" fill="#486361" text-anchor="middle">Character consistency</text>
+<text x="1109" y="186" font-size="23" font-weight="700" fill="#486361" text-anchor="middle">Plausibility</text>
+<text x="1397" y="186" font-size="23" font-weight="700" fill="#486361" text-anchor="middle">Temporal coherence</text>
+<path d="M52 211H1548" stroke="#132f33" stroke-width="1.5"/>
+<text x="53" y="335" font-size="34" font-weight="700" fill="#132f33" text-anchor="start">Base</text>
+<text x="54" y="372" font-size="23" font-weight="400" fill="#486361" text-anchor="start">Same size</text>
+<text x="310" y="256" font-size="27" font-weight="700" fill="#132f33" text-anchor="middle">0.8B</text>
+<text x="489" y="257" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.47</text>
+<text x="596" y="255" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=269</text>
+<text x="777" y="257" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.75</text>
+<text x="884" y="255" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=269</text>
+<text x="1065" y="257" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.75</text>
+<text x="1172" y="255" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=269</text>
+<text x="1353" y="257" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.24</text>
+<text x="1460" y="255" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=276</text>
+<path d="M260 281H1548" stroke="#d1dedb"/>
+<text x="310" y="326" font-size="27" font-weight="700" fill="#132f33" text-anchor="middle">2B</text>
+<text x="489" y="327" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.57</text>
+<text x="596" y="325" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=267</text>
+<text x="777" y="327" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.63</text>
+<text x="884" y="325" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=267</text>
+<text x="1065" y="327" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.54</text>
+<text x="1172" y="325" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=267</text>
+<text x="1353" y="327" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.14</text>
+<text x="1460" y="325" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=278</text>
+<path d="M260 351H1548" stroke="#d1dedb"/>
+<text x="310" y="396" font-size="27" font-weight="700" fill="#132f33" text-anchor="middle">4B</text>
+<text x="489" y="397" font-size="33" font-weight="700" fill="#913e36" text-anchor="middle">−0.14</text>
+<text x="596" y="395" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=271</text>
+<text x="777" y="397" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.10</text>
+<text x="884" y="395" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=271</text>
+<text x="1065" y="397" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.13</text>
+<text x="1172" y="395" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=271</text>
+<text x="1353" y="397" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.25</text>
+<text x="1460" y="395" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=273</text>
+<path d="M260 421H1548" stroke="#d1dedb"/>
+<text x="310" y="466" font-size="27" font-weight="700" fill="#132f33" text-anchor="middle">9B</text>
+<text x="489" y="467" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.33</text>
+<text x="596" y="465" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=257</text>
+<text x="777" y="467" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.07</text>
+<text x="884" y="465" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=257</text>
+<text x="1065" y="467" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.14</text>
+<text x="1172" y="465" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=257</text>
+<text x="1353" y="467" font-size="33" font-weight="700" fill="#913e36" text-anchor="middle">−0.05</text>
+<text x="1460" y="465" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=276</text>
+<path d="M52 491H1548" stroke="#132f33" stroke-width="1.5"/>
+<text x="53" y="615" font-size="34" font-weight="700" fill="#132f33" text-anchor="start">Teacher</text>
+<text x="54" y="652" font-size="23" font-weight="400" fill="#486361" text-anchor="start">35B-A3B</text>
+<text x="310" y="536" font-size="27" font-weight="700" fill="#132f33" text-anchor="middle">0.8B</text>
+<text x="489" y="537" font-size="33" font-weight="700" fill="#913e36" text-anchor="middle">−0.78</text>
+<text x="596" y="535" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=268</text>
+<text x="777" y="537" font-size="33" font-weight="700" fill="#913e36" text-anchor="middle">−0.73</text>
+<text x="884" y="535" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=268</text>
+<text x="1065" y="537" font-size="33" font-weight="700" fill="#913e36" text-anchor="middle">−0.61</text>
+<text x="1172" y="535" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=268</text>
+<text x="1353" y="537" font-size="33" font-weight="700" fill="#913e36" text-anchor="middle">−0.97</text>
+<text x="1460" y="535" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=278</text>
+<path d="M260 561H1548" stroke="#d1dedb"/>
+<text x="310" y="606" font-size="27" font-weight="700" fill="#132f33" text-anchor="middle">2B</text>
+<text x="489" y="607" font-size="33" font-weight="700" fill="#913e36" text-anchor="middle">−0.52</text>
+<text x="596" y="605" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=267</text>
+<text x="777" y="607" font-size="33" font-weight="700" fill="#913e36" text-anchor="middle">−0.45</text>
+<text x="884" y="605" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=267</text>
+<text x="1065" y="607" font-size="33" font-weight="700" fill="#913e36" text-anchor="middle">−0.36</text>
+<text x="1172" y="605" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=267</text>
+<text x="1353" y="607" font-size="33" font-weight="700" fill="#913e36" text-anchor="middle">−0.63</text>
+<text x="1460" y="605" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=279</text>
+<path d="M260 631H1548" stroke="#d1dedb"/>
+<text x="310" y="676" font-size="27" font-weight="700" fill="#132f33" text-anchor="middle">4B</text>
+<text x="489" y="677" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.10</text>
+<text x="596" y="675" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=268</text>
+<text x="777" y="677" font-size="33" font-weight="700" fill="#913e36" text-anchor="middle">−0.14</text>
+<text x="884" y="675" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=268</text>
+<text x="1065" y="677" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.02</text>
+<text x="1172" y="675" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=268</text>
+<text x="1353" y="677" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.09</text>
+<text x="1460" y="675" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=274</text>
+<path d="M260 701H1548" stroke="#d1dedb"/>
+<text x="310" y="746" font-size="27" font-weight="700" fill="#132f33" text-anchor="middle">9B</text>
+<text x="489" y="747" font-size="33" font-weight="700" fill="#132f33" text-anchor="middle">0.00</text>
+<text x="596" y="745" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=264</text>
+<text x="777" y="747" font-size="33" font-weight="700" fill="#913e36" text-anchor="middle">−0.15</text>
+<text x="884" y="745" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=264</text>
+<text x="1065" y="747" font-size="33" font-weight="700" fill="#106458" text-anchor="middle">+0.01</text>
+<text x="1172" y="745" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=264</text>
+<text x="1353" y="747" font-size="33" font-weight="700" fill="#913e36" text-anchor="middle">−0.18</text>
+<text x="1460" y="745" font-size="20" font-weight="400" fill="#486361" text-anchor="middle">n=277</text>
+<path d="M52 771H1548" stroke="#132f33" stroke-width="1.5"/>
+<text x="53" y="820" font-size="25" font-weight="400" fill="#132f33" text-anchor="start">Each pair matches the story instance, seed, villager and question.</text>
+<text x="53" y="860" font-size="23" font-weight="400" fill="#486361" text-anchor="start">n counts pairs with two valid scores on that dimension. Differences use unrounded scores.</text>
+</svg>
