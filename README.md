@@ -7,6 +7,16 @@ works offline in a browser: the project and its decisions, 22 diagrams, the rule
 the prompts as the code has them, examples from a real run, how events are written, and how the
 teacher and the students are run.
 
+| Folder | Content |
+|---|---|
+| `src/village/` | the engine, the interviews, the judge (`evaluation/`) and the graphic replay (`visual_replay/`) |
+| `config/` | the world, the roles, the lores, the events and the interview questions |
+| `scripts/` | event generation, dataset, training, evaluation, analysis |
+| `evaluation/` | method and results of the interview judge |
+| `archives/eval/` | the evaluation runs, compressed |
+| `assets/` | map and characters of the graphic replay |
+| `tests/` | `pytest`, no model needed |
+
 ## Install
 
 Python 3.11 or newer.
@@ -163,6 +173,12 @@ Move a finished file to `config/events/`, which only holds events ready to run.
 in an event file they are already replaced by names. Use absolute dates ("the evening of day 2"):
 these texts are still read days later.
 
+`config/events/edge/` holds five unusual situations, to see how far the models stay in their role: a
+binding promise (`edge_ball`), a forbidden love (`edge_hidden_love`), real magic (`edge_magic`), an
+oracle who is always wrong (`edge_oracle`) and a phone found on the road (`edge_tiktok`). They are
+test events, never training data. On the server, `scripts/edge_all.sh` plays them on every model and
+`scripts/edge_runs.sh` on the one already served.
+
 ## Output
 
 Each run creates `runs/<timestamp>_<event>_<model>_<seed>/` (in `runs/pilot/` with `--pilot`):
@@ -241,7 +257,8 @@ python scripts/analyse_run.py runs/pilot/<run> --trace hilda --days 4
 # into runs/eval/ first; pilot runs are never shown.
 python scripts/runs_archive.py unpack
 
-# Graphic replay (pip install -e ".[viz]"): pick a run in the window, or name one. H: tips.
+# Graphic replay (pip install -e ".[viz]"): pick a run in the window (type to search, or use
+# the filters), or name one. H: tips.
 # Click a villager for their sheet, an icon for their thought. S skips a conversation
 # (then Continue) or the end of a day, Space plays or pauses, T shows the timeline,
 # Escape opens the menu.
