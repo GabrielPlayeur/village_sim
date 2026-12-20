@@ -26,3 +26,10 @@ scripts/showcase_metrics.py
 scripts/rebuild_summary.py
 scripts/replay_smoke.py
 tests/test_diagrams.py
+
+# Only the submitted files; their sources (Typst, slides.js, figures) stay local
+deliverables/*
+!deliverables/report.pdf
+!deliverables/slides.pptx
+!deliverables/demo.mp4
+!deliverables/team_task_allocation.pdf
