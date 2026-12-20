@@ -17,8 +17,9 @@ def write_table(path, rows):
     writer = csv.DictWriter(table, fieldnames=list(rows[0]), lineterminator="\n")
     writer.writeheader()
     for row in rows:
-        writer.writerow({k: f"{v:.8f}" if isinstance(v, float) else v
-                         for k, v in row.items()})
+        writer.writerow(
+            {k: f"{v:.8f}" if isinstance(v, float) else v for k, v in row.items()}
+        )
     content = table.getvalue().encode()
     if path.exists():
         if path.read_bytes() != content:

@@ -9,8 +9,18 @@ BASE, V1 = "Qwen3.5-4B-base", "Qwen3.5-4B-v1"
 
 
 def row(model=BASE, seed=1, **changes):
-    return dict(model=model, event="coin", seed=seed, npc="ada", question_id="story",
-                retry_free=True, **dict.fromkeys(AXES, 3)) | changes
+    return (
+        dict(
+            model=model,
+            event="coin",
+            seed=seed,
+            npc="ada",
+            question_id="story",
+            retry_free=True,
+            **dict.fromkeys(AXES, 3),
+        )
+        | changes
+    )
 
 
 def test_each_axis_uses_its_own_observed_scores_and_matched_pairs():
@@ -36,8 +46,14 @@ def test_each_axis_uses_its_own_observed_scores_and_matched_pairs():
     comparison = report["v1_minus_base"][V1]
     assert comparison["matched_conditions"] == 4
     assert comparison["axes"]["faithfulness"] == dict(
-        n=3, missing=1, mean_left=10 / 3, mean_right=7 / 3,
-        mean_delta=1, wins=1, ties=1, losses=1,
+        n=3,
+        missing=1,
+        mean_left=10 / 3,
+        mean_right=7 / 3,
+        mean_delta=1,
+        wins=1,
+        ties=1,
+        losses=1,
     )
     assert comparison["axes"]["temporal_coherence"]["ties"] == 4
     assert report["student_minus_teacher"] == {}
@@ -63,10 +79,16 @@ def test_unmatched_conditions_and_absent_scores_never_supply_defaults():
     assert summarize([]) == dict(
         by_model={}, v1_minus_base={}, student_minus_teacher={}
     )
-    report = summarize([
-        row(BASE, event="bread"), row(BASE, seed=2), row(BASE, npc="ben"),
-        row(BASE, question_id="news"), row(V1, temporal_coherence=None), row(TEACHER),
-    ])
+    report = summarize(
+        [
+            row(BASE, event="bread"),
+            row(BASE, seed=2),
+            row(BASE, npc="ben"),
+            row(BASE, question_id="news"),
+            row(V1, temporal_coherence=None),
+            row(TEACHER),
+        ]
+    )
     assert report["v1_minus_base"][V1]["matched_conditions"] == 0
     assert report["v1_minus_base"][V1]["axes"]["faithfulness"]["n"] == 0
     assert report["by_model"][V1]["temporal_coherence"] == dict(
@@ -75,8 +97,14 @@ def test_unmatched_conditions_and_absent_scores_never_supply_defaults():
     pair = report["student_minus_teacher"][V1]
     assert pair["matched_conditions"] == 1
     assert pair["axes"]["temporal_coherence"] == dict(
-        n=0, missing=1, mean_left=None, mean_right=None,
-        mean_delta=None, wins=0, ties=0, losses=0,
+        n=0,
+        missing=1,
+        mean_left=None,
+        mean_right=None,
+        mean_delta=None,
+        wins=0,
+        ties=0,
+        losses=0,
     )
 
 
@@ -85,14 +113,27 @@ def test_retry_status_does_not_distinguish_duplicate_conditions():
         summarize([row(), row(retry_free=False, faithfulness=1)])
 
 
-@pytest.mark.parametrize("invalid", [
-    None, {}, [None], [row(extra=True)], [row(model="unknown")],
-    [row(event=" ")], [row(npc=2)], [row(question_id=None)],
-    [row(seed=True)], [row(seed="1")], [row(retry_free=1)],
-    [row(faithfulness=True)], [row(character_consistency=4.0)],
-    [row(plausibility=0)], [row(temporal_coherence=6)],
-    [{k: v for k, v in row().items() if k != "faithfulness"}],
-])
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        None,
+        {},
+        [None],
+        [row(extra=True)],
+        [row(model="unknown")],
+        [row(event=" ")],
+        [row(npc=2)],
+        [row(question_id=None)],
+        [row(seed=True)],
+        [row(seed="1")],
+        [row(retry_free=1)],
+        [row(faithfulness=True)],
+        [row(character_consistency=4.0)],
+        [row(plausibility=0)],
+        [row(temporal_coherence=6)],
+        [{k: v for k, v in row().items() if k != "faithfulness"}],
+    ],
+)
 def test_reject_invalid_input(invalid):
     with pytest.raises(ValueError):
         summarize(invalid)

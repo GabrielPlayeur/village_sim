@@ -22,7 +22,9 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "runs" / "eval"
 ARCHIVES = ROOT / "archives" / "eval"
 SUFFIX = ".tar.xz"
-EXTRA_FOLDERS = ("reports",)  # folders of runs/eval/ that are not runs but are delivered
+EXTRA_FOLDERS = (
+    "reports",
+)  # folders of runs/eval/ that are not runs but are delivered
 
 
 def units(root: Path) -> list[Path]:
@@ -59,7 +61,9 @@ def unpack(
         if folder.exists() and not force:
             continue
         with tarfile.open(source, "r:xz") as archive:
-            archive.extractall(folder.parent, filter="data")  # refuses paths that escape
+            archive.extractall(
+                folder.parent, filter="data"
+            )  # refuses paths that escape
         created.append(folder)
     return created
 

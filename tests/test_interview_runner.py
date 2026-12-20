@@ -15,11 +15,20 @@ from village.evaluation.ratings import read_ratings
 def fixture():
     view = {
         "messages": [{"role": "user", "content": "I saw bread."}],
-        "response": {"answer": "Fresh bread.", "emotion": "calm",
-                     "because_memory_ids": ["hidden_example_m123"]},
+        "response": {
+            "answer": "Fresh bread.",
+            "emotion": "calm",
+            "because_memory_ids": ["hidden_example_m123"],
+        },
     }
-    fields = dict(model="Qwen3.5-4B-v1", event="one", seed=1, npc="ida",
-                  question_id="story", retry_free=True)
+    fields = dict(
+        model="Qwen3.5-4B-v1",
+        event="one",
+        seed=1,
+        npc="ida",
+        question_id="story",
+        retry_free=True,
+    )
     return [(fields, dict(start=view, end=view))]
 
 
@@ -29,8 +38,9 @@ def reply(task, quote="Fresh"):
         for axis in runner.TASK_AXES[task]:
             obj[axis] = dict(score=4, quote=quote, reason="Direct.")
     else:
-        obj["temporal_coherence"] = dict(score=5, start_quote=quote,
-                                         end_quote=quote, reason="Stable.")
+        obj["temporal_coherence"] = dict(
+            score=5, start_quote=quote, end_quote=quote, reason="Stable."
+        )
     return dict(raw=json.dumps(obj), finish_reason="stop", model=runner.MODEL)
 
 
@@ -58,7 +68,7 @@ def test_limit_and_resume_without_repeating_or_leaking(tmp_path):
     assert len(sent) == 2
     runner.audit(jobs, tmp_path)
     runner.audit(jobs, tmp_path)
-    row, = read_ratings(tmp_path / "ratings.csv")
+    (row,) = read_ratings(tmp_path / "ratings.csv")
     assert (row["plausibility"], row["temporal_coherence"]) == (4, 5)
     assert (tmp_path / "summary.json").is_file()
 
@@ -89,7 +99,7 @@ def test_transport_failure_preserves_claim_and_stops_batch(tmp_path):
     assert all("private data" not in p.read_text() for p in tmp_path.rglob("*.json"))
     runner.execute(jobs, tmp_path, jobs["id"], 2, lambda _: reply("pair"))
     runner.audit(jobs, tmp_path)
-    row, = read_ratings(tmp_path / "ratings.csv")
+    (row,) = read_ratings(tmp_path / "ratings.csv")
     assert row["single_status"] == "error"
     assert row["faithfulness"] is None and row["temporal_coherence"] == 5
 
@@ -102,7 +112,7 @@ def test_changed_plan_and_corrupt_receipt_rejected(tmp_path):
     other = runner.plan(changed)
     with pytest.raises(ValueError):
         runner.execute(other, tmp_path, other["id"], 2, lambda _: pytest.fail())
-    receipt, = (tmp_path / "receipts").glob("*.json")
+    (receipt,) = (tmp_path / "receipts").glob("*.json")
     receipt.write_text("{}", encoding="utf-8")
     with pytest.raises(ValueError):
         runner.execute(jobs, tmp_path, jobs["id"], 2, lambda _: pytest.fail())
@@ -166,7 +176,9 @@ def test_missing_first_or_last_receipt_never_causes_rebilling(tmp_path, number):
         runner.execute(jobs, tmp_path, jobs["id"], 2, lambda _: pytest.fail("replayed"))
 
 
-def test_transport_sends_only_explicit_headers_and_does_not_follow_redirects(monkeypatch):
+def test_transport_sends_only_explicit_headers_and_does_not_follow_redirects(
+    monkeypatch,
+):
     received = []
 
     class LocalStub:

@@ -15,7 +15,9 @@ RESULTS = ROOT / "evaluation/results"
 def run_check(*args):
     return subprocess.run(
         [sys.executable, "-B", ROOT / "scripts/check_calibration.py", *args],
-        capture_output=True, text=True, check=False,
+        capture_output=True,
+        text=True,
+        check=False,
     )
 
 
@@ -44,8 +46,10 @@ class CalibrationTests(unittest.TestCase):
             columns = next(csv.reader(src))
         for i, field in enumerate(columns[1:], start=1):
             with self.subTest(field=field):
+
                 def change(rows):
                     rows[1][i] = "99"
+
                 self.check_edit("calibration", change, field)
 
     def test_rejects_missing_and_duplicate_rows(self):
@@ -57,11 +61,14 @@ class CalibrationTests(unittest.TestCase):
     def test_rejects_invalid_counts_and_totals(self):
         for count in ("-1", "0.5", "1"):
             with self.subTest(count=count):
+
                 def change(rows):
                     rows[1][2] = count
+
                 self.check_edit("confusion", change, "confusion")
 
     def test_count_shift_preserves_total_but_changes_agreement(self):
         def change(rows):
             rows[1][2:4] = ["1", "4"]
+
         self.check_edit("confusion", change, "exact")

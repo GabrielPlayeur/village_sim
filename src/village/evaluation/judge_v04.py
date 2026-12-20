@@ -12,8 +12,10 @@ def prompts(path: Path = RUBRIC) -> dict[str, str]:
     """Both passes are exact Markdown excerpts, with no hidden suffix."""
     text = path.read_text(encoding="utf-8")
     headings = (
-        "\n## Shared instructions\n", "\n## Pass 1 · End interview\n",
-        "\n## Pass 2 · Start–end comparison\n", "\n## Baseline procedure\n",
+        "\n## Shared instructions\n",
+        "\n## Pass 1 · End interview\n",
+        "\n## Pass 2 · Start–end comparison\n",
+        "\n## Baseline procedure\n",
     )
     if any(text.count(h) != 1 for h in headings):
         raise ValueError("missing or duplicate v0.4 prompt heading")
@@ -36,8 +38,9 @@ def _payload(item: dict, task: str) -> dict:
 
 def messages(item: dict, task: str) -> list[dict]:
     """Return a fresh two-message conversation for exactly one pass."""
-    content = json.dumps(_payload(item, task), ensure_ascii=False, allow_nan=False,
-                         separators=(",", ":"))
+    content = json.dumps(
+        _payload(item, task), ensure_ascii=False, allow_nan=False, separators=(",", ":")
+    )
     return [
         {"role": "system", "content": prompts()[task]},
         {"role": "user", "content": content},

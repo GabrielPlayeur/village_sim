@@ -10,14 +10,34 @@ def export():
     for i, answer in enumerate(["bread", "coin", "bread", "guard"]):
         phase = "start" if i < 2 else "end"
         samples[i] = dict(messages=["shared"], response={"answer": answer})
-        meta[i] = dict(model="A", seed=i % 2 + 1, phase=phase, event="event",
-                       question_id="q", npc="ida", valid=True, retry_count=0,
-                       served_model="A", temperature=0.7, settings_sha256="s")
+        meta[i] = dict(
+            model="A",
+            seed=i % 2 + 1,
+            phase=phase,
+            event="event",
+            question_id="q",
+            npc="ida",
+            valid=True,
+            retry_count=0,
+            served_model="A",
+            temperature=0.7,
+            settings_sha256="s",
+        )
     for kind, left, right in [
-        ("start_end", 0, 2), ("start_end", 1, 3), ("start_start", 0, 1)
+        ("start_end", 0, 2),
+        ("start_end", 1, 3),
+        ("start_start", 0, 1),
     ]:
-        pairs.append(dict(kind=kind, left_id=left, right_id=right, same_prompt="True",
-                          retry_free="True", both_valid="True"))
+        pairs.append(
+            dict(
+                kind=kind,
+                left_id=left,
+                right_id=right,
+                same_prompt="True",
+                retry_free="True",
+                both_valid="True",
+            )
+        )
     return samples, meta, pairs
 
 
@@ -59,13 +79,21 @@ def test_repeated_or_misaligned_pairs_are_rejected():
 
 def citations():
     ids = [["m1", "m1", "x", "x"], [], ["z"], ["m1"]]
-    samples = {i: dict(response=dict(because_memory_ids=values))
-               for i, values in enumerate(ids)}
-    meta = {i: dict(model="A", phase="end", valid=True,
-                    visible_memory_ids=["m1"] if i in (0, 3) else [],
-                    because_memory_ids=["m1"] if i in (0, 3) else [],
-                    dropped={"unknown_memory": count} if count else {})
-            for i, count in enumerate([2, 0, 1, 0])}
+    samples = {
+        i: dict(response=dict(because_memory_ids=values))
+        for i, values in enumerate(ids)
+    }
+    meta = {
+        i: dict(
+            model="A",
+            phase="end",
+            valid=True,
+            visible_memory_ids=["m1"] if i in (0, 3) else [],
+            because_memory_ids=["m1"] if i in (0, 3) else [],
+            dropped={"unknown_memory": count} if count else {},
+        )
+        for i, count in enumerate([2, 0, 1, 0])
+    }
     return samples, meta
 
 
@@ -75,7 +103,7 @@ def test_answer_and_id_units_and_overlapping_groups():
     assert model["with_kept"] == 2 and model["with_unknown"] == 2
     assert model["mixed"] == 1 and model["without_visible_with_unknown"] == 1
     assert model["unknown_ids"] == 3 and model["raw_ids"] == 6
-    assert model["unknown_answer_rate"] == .5
+    assert model["unknown_answer_rate"] == 0.5
     assert model["with_citations"] == 3
     assert pooled == dict(model, model="ALL")
 

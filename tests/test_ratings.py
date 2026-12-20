@@ -25,10 +25,22 @@ def test_archived_scores_reproduce_every_table():
 
 
 def example(model):
-    return dict(model=model, event="coin", seed=1, npc="mabel", question_id="trust",
-                retry_free=True, single_status="ok", single_rule="", pair_status="ok",
-                pair_rule="", faithfulness=4, character_consistency=5, plausibility=3,
-                temporal_coherence=3)
+    return dict(
+        model=model,
+        event="coin",
+        seed=1,
+        npc="mabel",
+        question_id="trust",
+        retry_free=True,
+        single_status="ok",
+        single_rule="",
+        pair_status="ok",
+        pair_rule="",
+        faithfulness=4,
+        character_consistency=5,
+        plausibility=3,
+        temporal_coherence=3,
+    )
 
 
 def table(tmp_path, *rows):
@@ -43,8 +55,14 @@ def table(tmp_path, *rows):
 def test_independent_denominators_and_no_imputation(tmp_path):
     key = "Qwen3.5-2B-v1"
     base = example("Qwen3.5-2B-base")
-    v1 = dict(example(key), pair_status="invalid_format", pair_rule="pair_nested_review",
-              temporal_coherence=5, faithfulness=3, retry_free=False)
+    v1 = dict(
+        example(key),
+        pair_status="invalid_format",
+        pair_rule="pair_nested_review",
+        temporal_coherence=5,
+        faithfulness=3,
+        retry_free=False,
+    )
     data = summaries(table(tmp_path, base, v1))
     strict = data["strict"]["v1_minus_base"][key]["axes"]
     assert strict["temporal_coherence"]["n"] == 0
@@ -57,13 +75,24 @@ def test_independent_denominators_and_no_imputation(tmp_path):
     assert data["recovered"]["by_model"][key]["temporal_coherence"]["mean"] is None
 
 
-@pytest.mark.parametrize("changes", [
-    dict(single_status="invalid_quote"), dict(single_status="invalid_format"),
-    dict(single_rule="single_extra_brace"), dict(temporal_coherence=6),
-    dict(pair_status="invalid_format", pair_rule="single_extra_brace"),
-    dict(faithfulness=""), dict(retry_free="no"), dict(plausibility=1.5),
-    dict(pair_status="invalid_format", pair_rule="pair_nested_review", temporal_coherence=""),
-])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        dict(single_status="invalid_quote"),
+        dict(single_status="invalid_format"),
+        dict(single_rule="single_extra_brace"),
+        dict(temporal_coherence=6),
+        dict(pair_status="invalid_format", pair_rule="single_extra_brace"),
+        dict(faithfulness=""),
+        dict(retry_free="no"),
+        dict(plausibility=1.5),
+        dict(
+            pair_status="invalid_format",
+            pair_rule="pair_nested_review",
+            temporal_coherence="",
+        ),
+    ],
+)
 def test_reject_inconsistent_rows(tmp_path, changes):
     with pytest.raises(ValueError):
         table(tmp_path, dict(example("Qwen3.5-2B-v1"), **changes))

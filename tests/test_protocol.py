@@ -43,8 +43,15 @@ def test_single_accepts_exact_quotes_and_rejects_invalid_fields():
             protocol.validate_output("single", item, json.dumps(result | change))
     axis = fields["faithfulness"]
     for field, value in (
-        ("score", "4"), ("score", True), ("score", 4.0), ("score", 0), ("score", 6),
-        ("quote", "calm"), ("quote", "dawn.I woke"), ("reason", " "), ("extra", 1),
+        ("score", "4"),
+        ("score", True),
+        ("score", 4.0),
+        ("score", 0),
+        ("score", 6),
+        ("quote", "calm"),
+        ("quote", "dawn.I woke"),
+        ("reason", " "),
+        ("extra", 1),
     ):
         changed = result | {"faithfulness": axis | {field: value}}
         with pytest.raises(ValueError):

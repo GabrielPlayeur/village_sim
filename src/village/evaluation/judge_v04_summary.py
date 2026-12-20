@@ -13,11 +13,17 @@ def _index(results: list[dict]) -> dict[str, Index]:
         raise ValueError("expected a list of results")
     models = {model: {} for model in MODELS}
     for i, row in enumerate(results):
-        if (not isinstance(row, dict) or row.keys() != FIELDS
-                or row["model"] not in MODELS or type(row["seed"]) is not int
-                or type(row["retry_free"]) is not bool
-                or any(not isinstance(row[k], str) or not row[k].strip()
-                       for k in ("event", "npc", "question_id"))):
+        if (
+            not isinstance(row, dict)
+            or row.keys() != FIELDS
+            or row["model"] not in MODELS
+            or type(row["seed"]) is not int
+            or type(row["retry_free"]) is not bool
+            or any(
+                not isinstance(row[k], str) or not row[k].strip()
+                for k in ("event", "npc", "question_id")
+            )
+        ):
             raise ValueError(f"invalid result row {i}")
         for axis in AXES:
             score = row[axis]
@@ -35,7 +41,9 @@ def _scores(rows: Index, axis: str) -> dict:
     scores = [row[axis] for row in rows.values() if row[axis] is not None]
     n = len(scores)
     return {
-        "n": n, "total": len(rows), "missing": len(rows) - n,
+        "n": n,
+        "total": len(rows),
+        "missing": len(rows) - n,
         "mean": sum(scores) / n if n else None,
     }
 
@@ -45,12 +53,16 @@ def _compare(models: dict[str, Index], left: str, right: str) -> dict:
     common = a.keys() & b.keys()
     axes = {}
     for axis in AXES:
-        pairs = [(a[k][axis], b[k][axis]) for k in common
-                 if a[k][axis] is not None and b[k][axis] is not None]
+        pairs = [
+            (a[k][axis], b[k][axis])
+            for k in common
+            if a[k][axis] is not None and b[k][axis] is not None
+        ]
         n = len(pairs)
         deltas = [x - y for x, y in pairs]
         axes[axis] = {
-            "n": n, "missing": len(common) - n,
+            "n": n,
+            "missing": len(common) - n,
             "mean_left": sum(x for x, _ in pairs) / n if n else None,
             "mean_right": sum(y for _, y in pairs) / n if n else None,
             "mean_delta": sum(deltas) / n if n else None,
@@ -59,7 +71,10 @@ def _compare(models: dict[str, Index], left: str, right: str) -> dict:
             "losses": sum(d < 0 for d in deltas),
         }
     return {
-        "left": left, "right": right, "matched_conditions": len(common), "axes": axes,
+        "left": left,
+        "right": right,
+        "matched_conditions": len(common),
+        "axes": axes,
     }
 
 
@@ -85,6 +100,7 @@ def summarize(results: list[dict]) -> dict:
         "v1_minus_base": comparisons,
         "student_minus_teacher": {
             model: _compare(models, model, TEACHER)
-            for model in STUDENTS if model in models and TEACHER in models
+            for model in STUDENTS
+            if model in models and TEACHER in models
         },
     }

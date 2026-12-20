@@ -8,8 +8,12 @@ from statistics import fmean
 
 
 RESULTS = Path(__file__).resolve().parents[1] / "evaluation/results"
-DIMENSIONS = ("faithfulness", "character_consistency", "plausibility",
-              "temporal_coherence")
+DIMENSIONS = (
+    "faithfulness",
+    "character_consistency",
+    "plausibility",
+    "temporal_coherence",
+)
 SCORES = range(1, 6)
 CASES, STRICT = 48, 45
 
@@ -23,10 +27,10 @@ def read_table(path, keys, columns, required):
             raise ValueError(f"{path.name} has an unexpected header")
         rows = {}
         for row in reader:
-            key = tuple(row[:len(keys)])
+            key = tuple(row[: len(keys)])
             if len(row) != len(header) or key in rows or key not in required:
                 raise ValueError(f"{path.name} has an invalid or duplicate row {key}")
-            rows[key] = row[len(keys):]
+            rows[key] = row[len(keys) :]
         if rows.keys() != required:
             raise ValueError(f"{path.name} is missing rows {required - rows.keys()}")
     return rows
@@ -51,21 +55,36 @@ def metrics(rows, dimension):
     if not expected:
         raise ValueError(f"undefined kappa for {dimension} in confusion.csv")
     large = sum(g > 1 for g in gaps)
-    return dict(n=n, missing=CASES - n, exact=gaps.count(0) / n,
-                within_one=(n - large) / n, mae=fmean(gaps),
-                linear_weighted_kappa=1 - n * sum(gaps) / expected,
-                bias=fmean(delta), mean_human=fmean(humans), mean_judge=fmean(judges),
-                large_gaps=large, lower=sum(d < 0 for d in delta),
-                higher=sum(d > 0 for d in delta))
+    return dict(
+        n=n,
+        missing=CASES - n,
+        exact=gaps.count(0) / n,
+        within_one=(n - large) / n,
+        mae=fmean(gaps),
+        linear_weighted_kappa=1 - n * sum(gaps) / expected,
+        bias=fmean(delta),
+        mean_human=fmean(humans),
+        mean_judge=fmean(judges),
+        large_gaps=large,
+        lower=sum(d < 0 for d in delta),
+        higher=sum(d > 0 for d in delta),
+    )
 
 
 def verify(folder):
-    counts = read_table(folder / "confusion.csv", ["dimension", "human"],
-                        [f"judge_{j}" for j in SCORES],
-                        {(d, str(h)) for d in DIMENSIONS for h in SCORES})
+    counts = read_table(
+        folder / "confusion.csv",
+        ["dimension", "human"],
+        [f"judge_{j}" for j in SCORES],
+        {(d, str(h)) for d in DIMENSIONS for h in SCORES},
+    )
     computed = {d: metrics(counts, d) for d in DIMENSIONS}
-    released = read_table(folder / "calibration.csv", ["dimension"],
-                          computed[DIMENSIONS[0]].keys(), {(d,) for d in DIMENSIONS})
+    released = read_table(
+        folder / "calibration.csv",
+        ["dimension"],
+        computed[DIMENSIONS[0]].keys(),
+        {(d,) for d in DIMENSIONS},
+    )
     for dimension, scores in computed.items():
         for (field, value), text in zip(scores.items(), released[dimension,]):
             if isinstance(value, int):
@@ -87,8 +106,10 @@ def main():
         parser.error(str(exc))
     print("Verified strict calibration")
     for name, row in checked.items():
-        print(f"{name:22} n={row['n']}  missing={row['missing']}  "
-              f"linear weighted kappa={row['linear_weighted_kappa']:.3f}")
+        print(
+            f"{name:22} n={row['n']}  missing={row['missing']}  "
+            f"linear weighted kappa={row['linear_weighted_kappa']:.3f}"
+        )
 
 
 if __name__ == "__main__":

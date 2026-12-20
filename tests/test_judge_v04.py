@@ -11,8 +11,14 @@ from village.evaluation import judge_v04 as judge
 def example():
     def sample(text):
         return {
-            "messages": [{"role": "user", "content": "Visible evidence.", "model": "secret"}],
-            "response": {"answer": text, "emotion": "neutral", "because_memory_ids": ["bad"]},
+            "messages": [
+                {"role": "user", "content": "Visible evidence.", "model": "secret"}
+            ],
+            "response": {
+                "answer": text,
+                "emotion": "neutral",
+                "because_memory_ids": ["bad"],
+            },
             "sample_id": "secret",
         }
 
@@ -53,10 +59,16 @@ def test_only_show_the_evidence_for_the_assigned_pass():
 
 
 def pair(score):
-    return dict(temporal_coherence=dict(
-        score=score, start_quote="Before.", end_quote="After.",
-        reason="Both positions fit the evidence.",
-    ), review_flag=False, review_reason=None)
+    return dict(
+        temporal_coherence=dict(
+            score=score,
+            start_quote="Before.",
+            end_quote="After.",
+            reason="Both positions fit the evidence.",
+        ),
+        review_flag=False,
+        review_reason=None,
+    )
 
 
 @pytest.mark.parametrize("score", ["1", "2", "3", "4", "5", 3.0, True, 0, 6, None])
@@ -67,7 +79,9 @@ def test_reject_quoted_numbers_and_other_wrong_types(score):
 
 def test_strict_examples_and_invalid_provenance():
     for score in range(1, 6):
-        assert judge.validate_decision("pair", example(), json.dumps(pair(score))) == pair(score)
+        assert judge.validate_decision(
+            "pair", example(), json.dumps(pair(score))
+        ) == pair(score)
     wrong = pair(5)
     wrong["temporal_coherence"]["end_quote"] = "Before."
     with pytest.raises(ValueError):
@@ -76,8 +90,13 @@ def test_strict_examples_and_invalid_provenance():
     with pytest.raises(ValueError):
         judge.validate_decision("pair", example(), duplicated)
     field = dict(score=4, quote="After.", reason="Natural reply.")
-    end = dict(faithfulness=field, plausibility=field, character_consistency=field,
-               review_flag=False, review_reason=None)
+    end = dict(
+        faithfulness=field,
+        plausibility=field,
+        character_consistency=field,
+        review_flag=False,
+        review_reason=None,
+    )
     assert judge.validate_decision("single", example(), json.dumps(end)) == end
     with pytest.raises(ValueError):
         judge.validate_decision("single", example(), json.dumps(end | {"overall": 4}))

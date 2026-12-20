@@ -22,15 +22,19 @@ def verify_inputs(folder, records, manifest):
     if actual != expected or len(cases) != len(records):
         raise ValueError("mismatched archive conditions")
     bodies = [c["request_sha256"] for c in plan(cases)["calls"]]
-    if (len(set(bodies)) != 2 * len(records)
-            or digest(sorted(bodies)) != manifest["requests_sha256"]):
+    if (
+        len(set(bodies)) != 2 * len(records)
+        or digest(sorted(bodies)) != manifest["requests_sha256"]
+    ):
         raise ValueError("incomplete or changed request set")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify-inputs", type=Path, metavar="EXPORT_DIR")
-    parser.add_argument("--out", type=Path, help="new output file for all summary tables")
+    parser.add_argument(
+        "--out", type=Path, help="new output file for all summary tables"
+    )
     args = parser.parse_args()
     manifest = json.loads((RESULTS / "manifest.json").read_text(encoding="utf-8"))
     path = RESULTS / "ratings.csv"
@@ -46,8 +50,10 @@ def main():
     print("Strict results by model (means with valid counts)")
     print("Model                 Faithfulness    Character   Plausibility     Temporal")
     for model, scores in report["strict"]["by_model"].items():
-        cells = [f"{v['mean']:.3f} ({v['n']})" if v["n"] else "missing"
-                 for v in scores.values()]
+        cells = [
+            f"{v['mean']:.3f} ({v['n']})" if v["n"] else "missing"
+            for v in scores.values()
+        ]
         print(f"{model:22}" + "".join(f"{cell:>13}" for cell in cells))
     if args.out:
         if args.out.exists():

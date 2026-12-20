@@ -11,11 +11,17 @@ from village.evaluation import judge_runner as runner
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--export", type=Path, default=Path("runs/interview_export"))
-    parser.add_argument("--run-name", default="judge-v04", help="folder name under runs/")
+    parser.add_argument(
+        "--run-name", default="judge-v04", help="folder name under runs/"
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--audit", action="store_true", help="only replay saved receipts")
-    mode.add_argument("--execute", metavar="BATCH_ID", help="send paid requests to DeepSeek")
-    parser.add_argument("--max-calls", type=int, help="new calls allowed in this invocation")
+    mode.add_argument(
+        "--execute", metavar="BATCH_ID", help="send paid requests to DeepSeek"
+    )
+    parser.add_argument(
+        "--max-calls", type=int, help="new calls allowed in this invocation"
+    )
     args = parser.parse_args(argv)
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}", args.run_name):
         parser.error("use a simple run name")
@@ -44,8 +50,13 @@ def main(argv=None):
     if not key:
         parser.error("DEEPSEEK_API_KEY is required for paid execution")
 
-    sent = runner.execute(jobs, folder, args.execute, args.max_calls,
-                          lambda body: runner.send_request(body, key))
+    sent = runner.execute(
+        jobs,
+        folder,
+        args.execute,
+        args.max_calls,
+        lambda body: runner.send_request(body, key),
+    )
     print(f"New calls: {sent}. Unsent requests: {remaining - sent}.")
 
 

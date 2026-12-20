@@ -23,7 +23,9 @@ def test_runs_come_back_identical_after_a_round_trip(tmp_path):
     run = make_run(runs / "teacher" / "20261204-100000_a")
     (runs / "reports").mkdir()
     (runs / "reports" / "loss.json").write_text("[1]")
-    before = {p.relative_to(runs): p.read_bytes() for p in runs.rglob("*") if p.is_file()}
+    before = {
+        p.relative_to(runs): p.read_bytes() for p in runs.rglob("*") if p.is_file()
+    }
 
     written = runs_archive.pack(runs, archives)
     assert sorted(p.relative_to(archives).as_posix() for p in written) == [
@@ -36,7 +38,9 @@ def test_runs_come_back_identical_after_a_round_trip(tmp_path):
         path.rmdir()
     created = runs_archive.unpack(runs, archives)
 
-    after = {p.relative_to(runs): p.read_bytes() for p in runs.rglob("*") if p.is_file()}
+    after = {
+        p.relative_to(runs): p.read_bytes() for p in runs.rglob("*") if p.is_file()
+    }
     assert len(created) == 2 and after == before
 
 

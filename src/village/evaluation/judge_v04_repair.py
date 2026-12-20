@@ -18,7 +18,7 @@ def _single(raw: str) -> tuple[str, str] | None:
         return None
     if not re.match(r'\s*,\s*"review_flag"\s*:', raw[end:]):
         return None
-    return "single_extra_brace", raw[:end - 1] + raw[end:]
+    return "single_extra_brace", raw[: end - 1] + raw[end:]
 
 
 def _pair(raw: str) -> tuple[str, str] | None:

@@ -10,7 +10,11 @@ from village.evaluation.judge_v04 import _unique_object, messages, validate_deci
 from village.evaluation.judge_v04_repair import recover
 from village.evaluation.judge_v04_summary import MODELS
 from village.evaluation.protocol import (
-    _PairDecision, _SingleDecision, _read_export, digest, save_json,
+    _PairDecision,
+    _SingleDecision,
+    _read_export,
+    digest,
+    save_json,
 )
 from village.evaluation.ratings import COLUMNS, CONDITION, TASK_AXES, summaries
 
@@ -19,8 +23,11 @@ MODEL = "deepseek-flash"
 
 def request(item, task):
     return {
-        "model": MODEL, "temperature": 0, "thinking": {"type": "disabled"},
-        "max_tokens": 8192, "response_format": {"type": "json_object"},
+        "model": MODEL,
+        "temperature": 0,
+        "thinking": {"type": "disabled"},
+        "max_tokens": 8192,
+        "response_format": {"type": "json_object"},
         "messages": messages(item, task),
     }
 
@@ -34,10 +41,16 @@ def read_cases(folder):
             continue
         a, b = pair["left_id"], pair["right_id"]
         start, end = meta[a], meta[b]
-        if (start["phase"] != "start" or end["phase"] != "end"
-                or pair["both_valid"] != "True" or start["valid"] is not True
-                or end["valid"] is not True or a in seen or b in seen
-                or any(start[k] != end[k] for k in (*CONDITION[:-1], "run_id", "question"))):
+        if (
+            start["phase"] != "start"
+            or end["phase"] != "end"
+            or pair["both_valid"] != "True"
+            or start["valid"] is not True
+            or end["valid"] is not True
+            or a in seen
+            or b in seen
+            or any(start[k] != end[k] for k in (*CONDITION[:-1], "run_id", "question"))
+        ):
             raise ValueError("invalid or repeated interview pair")
         seen.update((a, b))
         fields = {k: start[k] for k in CONDITION[:-1]}
@@ -69,9 +82,13 @@ def send_request(body, key):
     connection = http.client.HTTPSConnection("api.deepseek.com", timeout=150)
     try:
         connection.request(
-            "POST", "/chat/completions",
+            "POST",
+            "/chat/completions",
             body=json.dumps(body, allow_nan=False, ensure_ascii=False).encode(),
-            headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
+            headers={
+                "Authorization": "Bearer " + key,
+                "Content-Type": "application/json",
+            },
         )
         response = connection.getresponse()
         if response.status != 200:
@@ -86,11 +103,18 @@ def unpack(reply):
     choice = reply["choices"][0]
     usage = reply.get("usage") or {}
     details = usage.get("completion_tokens_details") or {}
-    if (reply["model"] != MODEL or choice["message"].get("reasoning_content")
-            or details.get("reasoning_tokens")):
+    if (
+        reply["model"] != MODEL
+        or choice["message"].get("reasoning_content")
+        or details.get("reasoning_tokens")
+    ):
         raise ValueError("unexpected response settings")
-    return dict(model=reply["model"], raw=choice["message"]["content"],
-                finish_reason=choice["finish_reason"], usage=usage)
+    return dict(
+        model=reply["model"],
+        raw=choice["message"]["content"],
+        finish_reason=choice["finish_reason"],
+        usage=usage,
+    )
 
 
 def assess(task, item, receipt):
@@ -100,7 +124,11 @@ def assess(task, item, receipt):
     if receipt["model"] != MODEL:
         raise ValueError("unexpected model")
     raw = receipt["raw"]
-    if receipt["finish_reason"] != "stop" or not isinstance(raw, str) or not raw.strip():
+    if (
+        receipt["finish_reason"] != "stop"
+        or not isinstance(raw, str)
+        or not raw.strip()
+    ):
         return "invalid_format", "", None
     try:
         json.loads(raw, object_pairs_hook=_unique_object)
@@ -139,10 +167,13 @@ def inspect_run(jobs, folder):
     progress = folder / "progress.json"
     if progress.exists():
         marker = json.loads(progress.read_bytes(), object_pairs_hook=_unique_object)
-        if (marker != dict(batch=jobs["id"], last_claimed=len(saved))
-                or set(saved) != set(range(1, len(saved) + 1))):
+        if marker != dict(batch=jobs["id"], last_claimed=len(saved)) or set(
+            saved
+        ) != set(range(1, len(saved) + 1)):
             raise ValueError("missing or mismatched receipt, inspect the run directory")
-    elif saved or (folder / "ratings.csv").exists() or (folder / "summary.json").exists():
+    elif (
+        saved or (folder / "ratings.csv").exists() or (folder / "summary.json").exists()
+    ):
         raise ValueError("missing batch progress record")
     return saved
 
@@ -203,7 +234,8 @@ def audit(jobs, folder: Path):
     writer.writerows(records)
     files = {
         "ratings.csv": table.getvalue(),
-        "summary.json": json.dumps(summaries(records), indent=2, allow_nan=False) + "\n",
+        "summary.json": json.dumps(summaries(records), indent=2, allow_nan=False)
+        + "\n",
     }
     for name, body in files.items():
         path = folder / name

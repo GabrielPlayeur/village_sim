@@ -20,13 +20,19 @@ AXES = ("faithfulness", "character_consistency", "plausibility")
 
 def single():
     reason = 'A literal }}, "review_flag": in a reason must survive.'
-    return {axis: dict(score=i, quote="After.", reason=reason)
-            for i, axis in enumerate(AXES, 1)}
+    return {
+        axis: dict(score=i, quote="After.", reason=reason)
+        for i, axis in enumerate(AXES, 1)
+    }
 
 
 def pair():
-    return dict(score=4, start_quote="Before.", end_quote="After.",
-                reason="The position changed.")
+    return dict(
+        score=4,
+        start_quote="Before.",
+        end_quote="After.",
+        reason="The position changed.",
+    )
 
 
 def check_recovery(task, raw, rule, expected):
@@ -54,13 +60,20 @@ def test_pair_require_both_fields_to_move_or_match_exactly(review):
     check_recovery("pair", redundant, "pair_redundant_review", expected)
 
 
-@pytest.mark.parametrize("inner, outer", [
-    (REVIEW, NO_REVIEW), (REVIEW, REVIEW | {"review_reason": "Another reason."}),
-    ({"review_flag": True}, REVIEW), (REVIEW, {"review_reason": "Check the source."}),
-    (NO_REVIEW | {"review_flag": 0}, NO_REVIEW), (REVIEW | {"review_flag": 1}, REVIEW),
-    (NO_REVIEW | {"review_reason": "Mismatch."}, {}),
-    (NO_REVIEW | {"extra": "unknown"}, {}), (NO_REVIEW, {"other": 1}),
-])
+@pytest.mark.parametrize(
+    "inner, outer",
+    [
+        (REVIEW, NO_REVIEW),
+        (REVIEW, REVIEW | {"review_reason": "Another reason."}),
+        ({"review_flag": True}, REVIEW),
+        (REVIEW, {"review_reason": "Check the source."}),
+        (NO_REVIEW | {"review_flag": 0}, NO_REVIEW),
+        (REVIEW | {"review_flag": 1}, REVIEW),
+        (NO_REVIEW | {"review_reason": "Mismatch."}, {}),
+        (NO_REVIEW | {"extra": "unknown"}, {}),
+        (NO_REVIEW, {"other": 1}),
+    ],
+)
 def test_reject_conflicts_partial_fields_and_unexpected_keys(inner, outer):
     raw = json.dumps({"temporal_coherence": pair() | inner} | outer)
     assert recover("pair", ITEM, raw) is None
@@ -82,8 +95,10 @@ def test_do_not_change_invalid_excerpts_even_with_a_recoverable_structure():
     raw = json.dumps(fields) + "," + json.dumps(NO_REVIEW)[1:]
     assert recover("single", ITEM, raw) is None
     wrong = pair() | {"end_quote": "Before."}
-    for obj in ({"temporal_coherence": wrong} | NO_REVIEW,
-                {"temporal_coherence": wrong | NO_REVIEW}):
+    for obj in (
+        {"temporal_coherence": wrong} | NO_REVIEW,
+        {"temporal_coherence": wrong | NO_REVIEW},
+    ):
         assert recover("pair", ITEM, json.dumps(obj)) is None
 
 
@@ -103,9 +118,16 @@ def test_no_general_json_rewriting_or_truncation_repair():
     raw = json.dumps(single()) + tail
     valid = json.dumps(single() | NO_REVIEW)
     early = valid.replace('}, "plausibility"', '}}, "plausibility"')
-    for text in (raw[:-1], raw + "}", raw + " trailing", raw + raw, early,
-                 json.dumps(single()) + "}" + tail, "```json\n" + raw + "\n```",
-                 json.dumps(single()) + ',"review_reason":null,"review_flag":false}'):
+    for text in (
+        raw[:-1],
+        raw + "}",
+        raw + " trailing",
+        raw + raw,
+        early,
+        json.dumps(single()) + "}" + tail,
+        "```json\n" + raw + "\n```",
+        json.dumps(single()) + ',"review_reason":null,"review_flag":false}',
+    ):
         assert recover("single", ITEM, text) is None
     misplaced = json.dumps({"temporal_coherence": pair() | REVIEW})
     for text in (misplaced[:-1], misplaced + "}", "[]", "null", "", None):
