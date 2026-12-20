@@ -13,7 +13,8 @@ teacher and the students are run.
 | `config/` | the world, the roles, the lores, the events and the interview questions |
 | `scripts/` | event generation, dataset, training, evaluation, analysis |
 | `evaluation/` | method and results of the interview judge |
-| `archives/eval/` | the evaluation runs, compressed |
+| `archives/eval/` | the 81 evaluation runs, compressed |
+| `deliverables/` | the report (PDF), the slides, the demo video and the team table |
 | `assets/` | map and characters of the graphic replay |
 | `tests/` | `pytest`, no model needed |
 
@@ -177,7 +178,7 @@ these texts are still read days later.
 binding promise (`edge_ball`), a forbidden love (`edge_hidden_love`), real magic (`edge_magic`), an
 oracle who is always wrong (`edge_oracle`) and a phone found on the road (`edge_tiktok`). They are
 test events, never training data. On the server, `scripts/edge_all.sh` plays them on every model and
-`scripts/edge_runs.sh` on the one already served.
+`scripts/edge_runs.sh` on the one already served. Their 45 runs are in `archives/eval/edge/`.
 
 ## Output
 
@@ -242,6 +243,19 @@ for the eight students and the teacher are in
 python scripts/score_interviews.py
 ```
 
+### Behaviour and GPU memory
+
+```
+python scripts/runs_archive.py unpack
+python scripts/behaviour_summary.py     # hours lost, conversations, plans: results/behaviour.csv
+python scripts/estimate_vram.py         # memory of each student in 4-bit: results/vram_estimate.csv
+
+# The same memory measured on an NVIDIA card, with the speed (needs llama.cpp and GGUF files)
+python scripts/measure_vram.py --server <llama-server> --run runs/eval/<model>/<run> <files>.gguf
+```
+
+[evaluation/behaviour_and_hardware.md](evaluation/behaviour_and_hardware.md) explains both.
+
 ## Scripts
 
 ```
@@ -253,7 +267,7 @@ python scripts/analyse_run.py runs/pilot/<run> [--only cost walks] [--days 4 5]
 # One NPC hour by hour: decisions, thoughts, plans, lines said to everyone
 python scripts/analyse_run.py runs/pilot/<run> --trace hilda --days 4
 
-# The evaluation runs are delivered as archives (archives/eval/, about 11 MB). Unpack them
+# The evaluation runs are delivered as archives (archives/eval/, about 23 MB). Unpack them
 # into runs/eval/ first; pilot runs are never shown.
 python scripts/runs_archive.py unpack
 
