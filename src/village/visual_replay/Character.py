@@ -63,7 +63,6 @@ ITINERARIES = {
                                 pygame.Vector2(719,705), pygame.Vector2(719,620), pygame.Vector2(793,620)],
 }
 
-HOUSES = ["house_1", "house_2", "house_3"]
 
 
 def direction_to_point(start: pygame.Vector2, end: pygame.Vector2) -> pygame.Vector2:

@@ -97,7 +97,7 @@ class Beat(Content):
 class Scenario(Content):
     """The story part of an event, as the engine uses it.
 
-    Everything is set before the first tick; then the village is left alone.
+    Everything is set before the first tick, the scheduled news included.
     """
 
     name: str  # the id of the event

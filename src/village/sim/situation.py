@@ -10,7 +10,7 @@ BACKGROUND = "background"
 
 
 def give_facts(sim: Simulation) -> None:
-    """Called once, before the first tick. Nothing comes from outside afterwards."""
+    """Called once, before the first tick. Afterwards only the schedule adds news."""
     for fact in sim.config.scenario.facts:
         _give(sim, fact)
     for npc in sim.state.npcs.values():

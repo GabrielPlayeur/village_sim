@@ -198,9 +198,6 @@ class Replay:
         if self.idx > 0:
             self.goto(self.idx - 1, animate=False)
 
-    def step_by(self, direction):
-        self.forward() if direction > 0 else self.back()
-
     def skip(self):
         """To the last line of the conversation, with its summary shown instead of the line;
         past the whole end of the day on a recap step."""

@@ -36,8 +36,6 @@ R_UP = (9, 5, ["..AA", ".ACA", ".ACA", ".ACA", "ACA.", "CA..", "BA.."])         
 R_CHIN = (8, 7, ["..AA", ".ACCA", "ACCA.", "CCA..", "CA...", "BA..."])           # hand at the chin
 R_OUT = (9, 11, ["CCCCA", "AAAAA"])                                              # arm stretched to the right
 L_UP = (-1, 5, ["AA..", "ACA.", "ACA.", "ACA.", ".ACA", "..AC", "..AB"])
-L_TABLE = (0, 12, [".AC", "ACC", "AA."])
-R_TABLE = (9, 12, ["CA.", "CCA", ".AA"])
 
 
 def put(surf, x, y, rows, pal):
