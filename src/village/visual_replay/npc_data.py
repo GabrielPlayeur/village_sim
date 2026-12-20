@@ -15,6 +15,10 @@ class Profile:
     name: str
     age: int | None
     role: str
+    backstory: str = ""
+    routine: str = ""
+    goals: tuple[str, ...] = ()
+    secret: str = ""
 
 
 def _memory(fields: dict) -> MemoryEntry:
@@ -64,6 +68,10 @@ class RunHistory:
             name=person.get("name") or npc.capitalize(),
             age=person.get("age"),
             role=person.get("role") or self._roles.get(npc, "?"),
+            backstory=person.get("backstory") or "",
+            routine=person.get("routine") or "",
+            goals=tuple(person.get("goals") or ()),
+            secret=person.get("secret") or "",
         )
 
     def relations(self, npc: str, tick: int) -> list[tuple[str, int]]:

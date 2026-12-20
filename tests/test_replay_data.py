@@ -30,6 +30,21 @@ def test_profile_has_name_age_and_job(history):
     assert (profile.name, profile.age, profile.role) == ("Eustace Fletcher", 43, "guard")
 
 
+def test_profile_has_the_context_of_the_card(history):
+    profile = history.profile("eustace")
+
+    assert profile.backstory.startswith("A soldier's son")
+    assert profile.routine.startswith("Walks the road")
+    assert profile.goals == ("Find the thief.", "Earn a captain's rank.")
+    assert profile.secret == "He once took a bribe."
+
+
+def test_a_card_without_context_gives_an_empty_profile(history):
+    profile = history.profile("hamon")
+
+    assert (profile.backstory, profile.routine, profile.goals, profile.secret) == ("", "", (), "")
+
+
 def test_relations_are_those_of_the_moment_best_first(history):
     before = [("Berenice Ravenscroft", 3), ("Hamon Fairchild", -2)]
     after = [("Berenice Ravenscroft", 3), ("Hamon Fairchild", -4)]

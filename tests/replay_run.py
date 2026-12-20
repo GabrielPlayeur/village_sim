@@ -131,6 +131,12 @@ def make_run(folder: Path, *, config=True, summary=True, start=True) -> Path:
             {"id": n, "name": name, "age": age, "role": role}
             for n, (name, age, role, _) in PEOPLE.items()
         ]
+        characters[0] |= {
+            "backstory": "A soldier's son who swore to keep the peace.",
+            "routine": "Walks the road at dawn and drinks at the tavern at night.",
+            "goals": ["Find the thief.", "Earn a captain's rank."],
+            "secret": "He once took a bribe.",
+        }
         scenario = {
             "name": "festival_2",
             "situation": "The festival begins on day 3.",

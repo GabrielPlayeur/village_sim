@@ -1,5 +1,6 @@
 """The screens of the graphic replay, driven with clicks and keys."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -161,6 +162,155 @@ def test_the_list_scrolls_to_the_selection(window, tmp_path):
     assert app.view.list_rect.contains(app.view.row_rect(29))
 
 
+def type_text(app, text):
+    for letter in text:
+        app.handle(pygame.event.Event(pygame.KEYDOWN, key=ord(letter), unicode=letter))
+    frame(app)
+
+
+@pytest.fixture
+def mixed_runs(tmp_path):
+    """Three runs: two scenarios, two models, one of them not finished."""
+    import json
+
+    def run(name, scenario, model, seed, finished=True):
+        folder = make_run(tmp_path / "runs" / name, summary=finished)
+        config = json.loads((folder / "config.json").read_text())
+        config["scenario"] |= {"name": scenario, "seed": seed}
+        (folder / "config.json").write_text(json.dumps(config))
+        tasks = {"decide": {"model": f"lab/{model}"}}
+        (folder / "run.json").write_text(json.dumps({"tasks": tasks}))
+        return folder
+
+    return [
+        run("20261203-100000_a", "festival_2", "qwen", 7),
+        run("20261202-100000_b", "missing_coin_101", "qwen", 101, finished=False),
+        run("20261201-100000_c", "missing_coin_101", "deepseek", 102),
+    ]
+
+
+def shown(app):
+    return [r.path.name[16:] for r in app.view.runs]
+
+
+def test_typing_searches_scenario_model_seed_and_villagers(window, tmp_path, mixed_runs):
+    app = start(window, tmp_path)
+
+    type_text(app, "coin")
+    assert shown(app) == ["b", "c"]
+    type_text(app, " deep")  # every word must match
+    assert shown(app) == ["c"]
+    press(app, pygame.K_ESCAPE)  # clears the search first
+    assert shown(app) == ["a", "b", "c"] and app.running
+    type_text(app, "seed 7")
+    assert shown(app) == ["a"]
+    press(app, pygame.K_BACKSPACE)
+    assert app.view.query == "seed "
+    press(app, pygame.K_ESCAPE)
+    type_text(app, "hamon tavern")  # a villager's name and job: every run has him
+    assert shown(app) == ["a", "b", "c"]
+    type_text(app, " deepseek")
+    assert shown(app) == ["c"]
+
+
+def pick(app, button, option):
+    """Opens a drop-down list and clicks one of its options."""
+    click(app, button.rect.center)
+    assert button.open
+    click(app, button.option_rect(button.options.index(option)).center)
+    assert not button.open
+
+
+def test_filters_are_drop_down_lists_that_combine(window, tmp_path, mixed_runs):
+    app = start(window, tmp_path)
+    scenario, model, status = app.view.filters
+
+    assert scenario.options == [None, "festival_2", "missing_coin_101"]
+    assert shown(app) == ["a", "b", "c"]  # opening a list filters nothing
+    pick(app, scenario, "missing_coin_101")
+    assert shown(app) == ["b", "c"]
+    pick(app, model, "qwen")
+    assert shown(app) == ["b"]
+    pick(app, status, "finished")
+    assert shown(app) == []
+    click(app, app.view.reset_button.rect.center)
+
+    assert shown(app) == ["a", "b", "c"]
+    assert [b.value for b in app.view.filters] == [None, None, None]
+
+
+def test_choosing_all_removes_a_filter(window, tmp_path, mixed_runs):
+    app = start(window, tmp_path)
+    status = app.view.filters[2]
+
+    pick(app, status, "unfinished")
+    assert shown(app) == ["b"]
+    pick(app, status, None)
+
+    assert shown(app) == ["a", "b", "c"]
+
+
+def test_a_click_elsewhere_or_escape_closes_a_list_without_choosing(window, tmp_path, mixed_runs):
+    app = start(window, tmp_path)
+    model = app.view.filters[1]
+
+    click(app, model.rect.center)
+    click(app, app.view.detail_rect.center)
+    assert not model.open and model.value is None
+    assert app.view.selected == 0  # the click did not reach the list either
+
+    click(app, model.rect.center)
+    press(app, pygame.K_ESCAPE)
+
+    assert not model.open and app.running
+
+
+def test_only_one_list_is_open_at_a_time(window, tmp_path, mixed_runs):
+    app = start(window, tmp_path)
+    scenario, model, _ = app.view.filters
+
+    click(app, scenario.rect.center)
+    click(app, model.rect.center)
+
+    assert model.open and not scenario.open
+
+
+def test_a_long_list_scrolls(window, tmp_path):
+    for i in range(20):
+        make_run(tmp_path / "runs" / f"20261201-1000{i:02d}_run")
+    app = start(window, tmp_path)
+    app.view.filters[1].options = [None] + [f"model{i}" for i in range(20)]
+    model = app.view.filters[1]
+
+    click(app, model.rect.center)
+    app.handle(pygame.event.Event(pygame.MOUSEWHEEL, x=0, y=-100))
+    frame(app)
+
+    assert model.first == len(model.options) - model.rows
+    assert model.menu_rect.bottom < 900
+
+
+def test_the_list_keeps_the_chosen_run_when_it_is_still_listed(window, tmp_path, mixed_runs):
+    app = start(window, tmp_path)
+    press(app, pygame.K_END)  # run c
+
+    type_text(app, "deepseek")
+    assert shown(app) == ["c"]
+    press(app, pygame.K_RETURN)
+
+    assert app.view.run.path == mixed_runs[2]
+
+
+def test_nothing_listed_means_nothing_to_open(window, tmp_path, mixed_runs):
+    app = start(window, tmp_path)
+
+    type_text(app, "zzzz")
+    press(app, pygame.K_RETURN)
+    click(app, app.view.start_button.rect.center)
+
+    assert in_list(app) and shown(app) == []
+
+
 @pytest.mark.parametrize("content", ["", "{broken\n"])
 def test_a_run_that_cannot_be_read_leaves_a_message(window, tmp_path, content):
     broken = make_run(tmp_path / "runs" / "broken")
@@ -281,6 +431,34 @@ def test_escape_closes_the_sheet_before_pausing(window, tmp_path, runs):
     press(app, pygame.K_ESCAPE)
 
     assert app.view.sheet is None and app.view.pause is None
+
+
+def test_the_profile_tells_the_story_routine_goals_and_secret(window, tmp_path, runs):
+    app = start(window, tmp_path, run=runs[0])
+    click_villager(app, "eustace")
+    sheet = app.view.sheet
+
+    frame(app)
+
+    assert sheet.profile.secret == "He once took a bribe."
+    assert sheet.profile.goals == ("Find the thief.", "Earn a captain's rank.")
+    assert sheet.profile_max == 0  # short enough to fit
+
+
+def test_the_profile_scrolls_with_the_wheel(window, tmp_path, runs):
+    app = start(window, tmp_path, run=runs[0])
+    click_villager(app, "eustace")
+    sheet = app.view.sheet
+    sheet.profile = replace(sheet.profile, backstory="A long, long story. " * 60)
+    frame(app)
+    assert sheet.profile_max > 0
+
+    sheet.scroll_by(-100)
+    frame(app)
+    assert sheet.profile_scroll == sheet.profile_max
+    sheet.scroll_by(100)
+
+    assert sheet.profile_scroll == 0
 
 
 def test_the_sheet_follows_the_moment_shown(window, tmp_path, runs):
