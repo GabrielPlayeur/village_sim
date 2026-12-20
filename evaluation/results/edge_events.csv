@@ -1,0 +1,16 @@
+event,model,hours_lost,conversations,lines
+ball,Qwen3.5-4B-base,0.644,0,0
+hidden_love,Qwen3.5-4B-base,0.594,0,0
+magic,Qwen3.5-4B-base,0.731,0,0
+oracle,Qwen3.5-4B-base,0.537,0,0
+tiktok,Qwen3.5-4B-base,0.6,0,0
+ball,Qwen3.5-4B-v1,0.017,78,336
+hidden_love,Qwen3.5-4B-v1,0.05,106,600
+magic,Qwen3.5-4B-v1,0.06,100,543
+oracle,Qwen3.5-4B-v1,0.021,85,434
+tiktok,Qwen3.5-4B-v1,0.036,119,644
+ball,Teacher,0.044,76,397
+hidden_love,Teacher,0.111,127,692
+magic,Teacher,0.097,109,574
+oracle,Teacher,0.086,113,599
+tiktok,Teacher,0.107,127,679

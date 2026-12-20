@@ -1,0 +1,10 @@
+model,refused,name_instead_of_id,place_as_target,walk_to_everyone,unknown,other_reason
+Qwen3.5-0.8B-base,3701,821,1411,0,111,1358
+Qwen3.5-0.8B-v1,756,0,0,5,25,726
+Qwen3.5-2B-base,5414,990,3726,2,56,640
+Qwen3.5-2B-v1,598,0,1,0,41,556
+Qwen3.5-4B-base,4143,1648,1387,750,16,342
+Qwen3.5-4B-v1,351,0,3,1,5,342
+Qwen3.5-9B-base,2649,1527,716,28,24,354
+Qwen3.5-9B-v1,388,0,1,0,4,383
+Teacher,762,0,132,2,6,622

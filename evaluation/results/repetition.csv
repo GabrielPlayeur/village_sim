@@ -1,0 +1,10 @@
+model,lines,repeated,share
+Qwen3.5-0.8B-base,646,115,0.178
+Qwen3.5-0.8B-v1,6084,374,0.0615
+Qwen3.5-2B-base,326,46,0.1411
+Qwen3.5-2B-v1,6187,221,0.0357
+Qwen3.5-4B-base,6,0,0.0
+Qwen3.5-4B-v1,4645,71,0.0153
+Qwen3.5-9B-base,875,7,0.008
+Qwen3.5-9B-v1,5428,40,0.0074
+Teacher,5000,15,0.003

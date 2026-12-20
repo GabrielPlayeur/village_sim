@@ -31,6 +31,10 @@ instead. Shares are pooled over the runs of a model.
   target: a person's name or a place, where the prompt asks for an identifier. The training
   taught the interface of the game. A more tolerant parser would help the base models; we did not
   measure by how much.
+- `python scripts/plot_deliverables.py` (needs matplotlib) details these runs:
+  [what refused decisions named](results/refusals.csv), [the five edge cases for the 4B and the
+  teacher](results/edge_events.csv) and [lines repeated within a conversation](results/repetition.csv).
+  It also draws the figures of the report.
 - More conversations are not always better: the 0.8B and 2B talk more than the teacher, and
   score lower in the interviews.
 
