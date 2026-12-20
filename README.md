@@ -215,6 +215,17 @@ A twin keeps backstories, traits, secrets and relationships; only the goals (and
 lore needs) are written again. `compare_interviews.py` puts the answers side by side, slot by slot,
 with the distance between their words.
 
+### Evaluating the answers
+
+[evaluation/README.md](evaluation/README.md) describes the interview judge: an LLM scores
+faithfulness, character consistency, plausibility and temporal coherence from 1 to 5. The results
+for the eight students and the teacher are in
+[evaluation/results/overview.md](evaluation/results/overview.md). Rebuild the tables offline:
+
+```
+python scripts/score_interviews.py
+```
+
 ## Scripts
 
 ```
