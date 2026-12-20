@@ -1,6 +1,6 @@
 # Interview evaluation
 
-[Results](results/overview.md) · [Rubric and prompts](interview_judge_v0_4.md) · [Sampling and citations](results/diagnostics.md) · [Four cases](results/cases.md) · [Ratings](results/ratings.csv) · [Calibration](results/calibration.csv)
+[Results](results/overview.md) · [Behaviour and hardware](behaviour_and_hardware.md) · [Rubric and prompts](interview_judge_v0_4.md) · [Sampling and citations](results/diagnostics.md) · [Four cases](results/cases.md) · [Ratings](results/ratings.csv) · [Calibration](results/calibration.csv)
 
 We ask how well a villager answers after a simulation and whether the answer
 fits the character's experience. The interviews measure one aspect of what
@@ -52,7 +52,7 @@ money and their outputs can differ from the released ratings.
 
 ## Design
 
-We used the archived answers from 36 simulations. Each of nine configurations
+We used the archived answers from the 36 Missing Coin simulations. The 45 edge-case runs were not interviewed. Each of nine configurations
 ran on two Missing Coin instances (101 and 102) with seeds 1 and 2. Each run
 yielded 70 matched interviews, for 280 cases per configuration. The students
 are Qwen3.5 at 0.8B, 2B, 4B and 9B, each with Base and V1 weights. Qwen3.6-35B-A3B

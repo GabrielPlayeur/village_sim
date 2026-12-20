@@ -1,0 +1,5 @@
+model,quantization,context,weights_gib,cache_gib,total_low_gib,total_high_gib
+Qwen3.5-0.8B,Q4_K_M,8192,0.496,0.11,1.1,1.4
+Qwen3.5-2B,Q4_K_M,8192,1.193,0.11,1.8,2.1
+Qwen3.5-4B,Q4_K_M,8192,2.553,0.3,3.3,3.6
+Qwen3.5-9B,Q4_K_M,8192,5.29,0.3,6.1,6.4
