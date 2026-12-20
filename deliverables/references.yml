@@ -1,0 +1,16 @@
+park:
+  type: Article
+  title: "Generative Agents: Interactive Simulacra of Human Behavior"
+  author: ["Park, J. S.", "O'Brien, J. C.", "Cai, C. J.", "Morris, M. R.", "Liang, P.", "Bernstein, M. S."]
+  date: 2023
+  url: https://arxiv.org/abs/2304.03442
+ally:
+  type: Web
+  title: "How KRAFTON Built PUBG Ally, a Co-Playable Character Powered by NVIDIA ACE"
+  author: NVIDIA Developer Blog
+  url: https://developer.nvidia.com/blog/how-krafton-built-pubg-ally-a-co-playable-character-powered-by-nvidia-ace/
+inzoi:
+  type: Web
+  title: "NVIDIA ACE Autonomous Game Characters Debut in inZOI and NARAKA: BLADEPOINT Mobile PC Version"
+  author: NVIDIA
+  url: https://www.nvidia.com/en-us/geforce/news/nvidia-ace-naraka-bladepoint-inzoi-launch-this-month/
